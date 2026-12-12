@@ -62,6 +62,70 @@ function setup(
   };
 }
 describe('Notion Tasks transport', () => {
+  it('initializes an empty Tasks description through the database endpoint and reuses that marker on later syncs', async () => {
+    let description: unknown[] = [];
+    const fetch = vi.fn<NotionFetch>().mockImplementation(async (url, init) => {
+      if (url.includes('/blocks/root/children'))
+        return Response.json({
+          results: [
+            {
+              id: 'tasks-db',
+              type: 'child_database',
+              child_database: { title: 'Tasks' },
+            },
+          ],
+          has_more: false,
+          next_cursor: null,
+        });
+      if (url.endsWith('/databases/tasks-db')) {
+        if (init.method === 'PATCH')
+          description = (
+            JSON.parse(String(init.body)) as { description: unknown[] }
+          ).description;
+        return Response.json({
+          id: 'tasks-db',
+          data_sources: [{ id: 'tasks-source' }],
+          description,
+        });
+      }
+      if (url.endsWith('/data_sources/tasks-source'))
+        return init.method === 'PATCH'
+          ? Response.json({ code: 'validation_error' }, { status: 400 })
+          : Response.json({ ...source, description: [] });
+      if (url.endsWith('/query'))
+        return Response.json({
+          results: [row()],
+          has_more: false,
+          next_cursor: null,
+        });
+      throw new Error('Unexpected request');
+    });
+    const gateway = new HttpTaskGateway(
+      new NotionClient('fake', fetch, async () => {}),
+      'root',
+    );
+    const first = await gateway.readTasks();
+    expect(first.rows[0]?.value.description).toBe('Buy bread');
+    expect(await gateway.readTasks()).toEqual(first);
+    const patches = fetch.mock.calls.filter(
+      ([, init]) => init.method === 'PATCH',
+    );
+    expect(patches).toHaveLength(1);
+    expect(patches[0]?.[0]).toBe(
+      'https://api.notion.com/v1/databases/tasks-db',
+    );
+    expect(JSON.parse(String(patches[0]?.[1].body))).toEqual({
+      description: [
+        {
+          type: 'text',
+          text: {
+            content: expect.stringContaining('RoutineLog daily tasks (v1)'),
+          },
+        },
+      ],
+    });
+  });
+
   it('reads the complete formatted description instead of Notion’s truncated title', async () => {
     const original = row();
     const formatted = {

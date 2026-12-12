@@ -274,7 +274,7 @@ export const screens: GuideScreen[] = [
       section(
         'S2',
         'Connection and sync',
-        'Connect/disconnect, last sync, Sync now, errors and conflict choices.',
+        'Connect/disconnect, last sync, Sync now, errors and conflict choices. Diagnostics distinguish database metadata from routine-column writes; failed sync keeps local data.',
       ),
       section(
         'S3',

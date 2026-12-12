@@ -1,9 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
-import { NotionClient, type NotionFetch } from './client';
+import { NotionClient, requestStage, type NotionFetch } from './client';
 import { HttpNotionGateway } from './gateway';
 import { notesColumnMarker } from './dailyNotes';
 
 describe('Notion API transport', () => {
+  it('distinguishes database metadata writes from schema changes in safe diagnostics', () => {
+    expect(requestStage('databases/db', 'PATCH')).toBe(
+      'saving synchronization metadata',
+    );
+    expect(requestStage('data_sources/ds', 'PATCH')).toBe(
+      'saving routine columns',
+    );
+  });
   it('reads free-form notes outside routine status parsing and fetches full paginated rich text', async () => {
     const request = vi
       .fn<NotionFetch>()
