@@ -22,6 +22,7 @@ const databaseSchema = z.object({
   id: z.string(),
   in_trash: z.boolean().optional(),
   data_sources: z.array(z.object({ id: z.string() })).length(1),
+  description: z.unknown().optional(),
 });
 const propertySchema = z.object({
   id: z.string().optional(),
@@ -93,15 +94,15 @@ export class HttpTaskGateway implements TaskGateway {
           `Restore the ${name} property in Tasks. Local tasks are safe.`,
         );
     }
-    const description = source.description
-      ? richTextString(source.description)
-      : '';
+    const description =
+      (database.description ? richTextString(database.description) : '') ||
+      (source.description ? richTextString(source.description) : '');
     if (description && !description.startsWith(marker))
       throw new Error(
         'The Tasks database is not a RoutineLog tasks database. It has not been changed.',
       );
     if (!description)
-      await this.client.call(`data_sources/${dataSourceId}`, 'PATCH', {
+      await this.client.call(`databases/${id}`, 'PATCH', {
         description: richText(
           `${marker}\nOne description per task. Date defaults to the creation day. Done toggles completion; Archived removes a task from the app. Keep Task ID unchanged.`,
         ),

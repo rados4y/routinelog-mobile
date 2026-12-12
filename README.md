@@ -220,6 +220,13 @@ Monthly tables are projections for daily results and notes, not definition edito
   are preserved. Existing monthly status cells and daily notes stay in place.
   The shared `Migration: complete` marker prevents later devices from importing
   stale monthly settings back over master definitions.
+  Synchronization markers are saved and read through the database description
+  (`PATCH /v1/databases/{id}`); schema changes alone use
+  `PATCH /v1/data_sources/{id}`. Legacy data-source markers remain readable, so
+  completed migrations are never repeated after an update. A failed marker write
+  leaves migration unfinished and safely resumable. See the Notion contracts for
+  [database metadata](https://developers.notion.com/reference/update-database)
+  and [data-source schemas](https://developers.notion.com/reference/update-a-data-source).
 - Master definitions merge field by field using a separate durable v2 ledger.
   Different fields merge automatically; simultaneous conflicting edits ask for
   the app or Notion version. Local edits made during a network request are kept.

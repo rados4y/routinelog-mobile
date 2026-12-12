@@ -60,21 +60,15 @@ export class HttpMasterGateway implements MasterGateway {
         }),
       ).id;
       // A failed create is never retried blindly; a subsequent sync finds this database.
-      const db = z
-        .object({
-          data_sources: z.array(z.object({ id: z.string() })).length(1),
-        })
-        .parse(await this.client.call(`databases/${databaseId}`));
-      await this.client.call(
-        `data_sources/${db.data_sources[0]!.id}`,
-        'PATCH',
-        { description: [{ type: 'text', text: { content: masterMarker } }] },
-      );
+      await this.client.call(`databases/${databaseId}`, 'PATCH', {
+        description: [{ type: 'text', text: { content: masterMarker } }],
+      });
     }
     const database = z
       .object({
         data_sources: z.array(z.object({ id: z.string() })).length(1),
         in_trash: z.boolean().optional(),
+        description: z.unknown().optional(),
       })
       .parse(await this.client.call(`databases/${databaseId}`));
     if (database.in_trash)
@@ -95,9 +89,16 @@ export class HttpMasterGateway implements MasterGateway {
           `Restore the ${name} property in the Routines database. No local data was removed.`,
         );
     }
-    const description = source.description
+    // Database descriptions are written through /databases, not the schema
+    // endpoint. Keep reading legacy source markers so completed migrations
+    // never run again when an existing installation receives this fix.
+    const databaseDescription = database.description
+      ? richTextString(database.description)
+      : '';
+    const sourceDescription = source.description
       ? richTextString(source.description)
       : '';
+    const description = databaseDescription || sourceDescription;
     // An empty marker is a recoverable create interrupted before writing its description.
     if (description && !description.startsWith(masterMarker))
       throw new Error(
@@ -152,7 +153,9 @@ export class HttpMasterGateway implements MasterGateway {
     return {
       databaseId,
       dataSourceId,
-      initialized: description.startsWith(masterReadyMarker),
+      initialized: [databaseDescription, sourceDescription].some((value) =>
+        value.startsWith(masterReadyMarker),
+      ),
       rows,
     };
   }
@@ -181,7 +184,7 @@ export class HttpMasterGateway implements MasterGateway {
     return z.object({ id: z.string() }).parse(response).id;
   }
   async finishRoutineMigration(table: MasterTable): Promise<void> {
-    await this.client.call(`data_sources/${table.dataSourceId}`, 'PATCH', {
+    await this.client.call(`databases/${table.databaseId}`, 'PATCH', {
       description: [
         {
           type: 'text',

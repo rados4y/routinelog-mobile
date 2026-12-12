@@ -29,6 +29,8 @@ export function requestStage(path: string, method: string): string {
     return 'reading table entries';
   if (path.startsWith('data_sources/') && method === 'PATCH')
     return 'saving routine columns';
+  if (path.startsWith('databases/') && method === 'PATCH')
+    return 'saving synchronization metadata';
   if (path.startsWith('pages/') && method === 'PATCH')
     return 'saving routine status';
   if (path.startsWith('blocks/')) return 'reading month pages';
