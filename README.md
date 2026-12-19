@@ -52,13 +52,10 @@ Aktualizacja SDK wymaga ponownego sprawdzenia zgodności Expo Go i nowego runtim
   lub sprzed importu rutyny. Nie zmienia to daty startu ani automatycznych terminów.
   Wybranie przyszłej daty pokazuje wyjaśnienie i blokuje zapis. Puste oznaczenie wcześniejszego dnia
   nadal może być wyliczane jako niewykonanie w historii.
-- Opcjonalna lista kroków w edytorze (do 30 pozycji): wykonanie otwiera panel,
-  w którym należy zaznaczyć wszystkie kroki. Anulowanie nie zmienia wyniku,
-  a niezapisane zaznaczenia nie są zachowywane. Każde kolejne wykonanie wymaga
-  nowego potwierdzenia. Historia zachowuje kopię potwierdzonych tekstów kroków.
+
 - Notatki: edycja bezpośrednio pod rutynami wybranego dnia, autosave i lista dat w zakładce Notes. Historia wyników pozostaje zachowana pod dotychczasową trasą `/history`, poza główną nawigacją.
   Edytor przewija aktywne pole ponad klawiaturę (również w panelu Notes), z przewijaniem długiego tekstu wewnątrz pola. Ikona notatki oznacza dni z treścią w pasku dat Today i kalendarzach; reaguje także na niezapisany tekst i znika po wyczyszczeniu notatki. Znacznik dzisiejszego dnia i statusy rutyn pozostają osobne.
-  Widget wyświetla krótki podgląd zapisanej notatki wybranego dnia, z przewijaniem listy przy małym rozmiarze. Dotknięcie wiersza notatki lub rutyny rozwija akcje w widgecie. Edit in app otwiera właściwy edytor Today bez zmiany statusu; osobny obszar ikony statusu nadal działa bezpośrednio w widgecie (checklista wymaga potwierdzenia w aplikacji). Zapisy notatek, w tym z Notion, odświeżają widget.
+  Widget wyświetla krótki podgląd zapisanej notatki wybranego dnia, z przewijaniem listy przy małym rozmiarze. Dotknięcie wiersza notatki lub rutyny rozwija akcje w widgecie. Edit in app otwiera właściwy edytor Today bez zmiany statusu; osobny obszar ikony statusu nadal działa bezpośrednio w widgecie. Zapisy notatek, w tym z Notion, odświeżają widget.
 - Statystyki: ostatnie siedem dni, wykonania/pominięcia/niewykonania, regularność, wykres.
 - Pięć rutyn z referencji: niedzielna książka, rozmowy z Pawłem (ostatni dzień),
   Piotrkiem (15.), rodzicami (15. i ostatni) oraz spacer z psem (1×/tydzień).
@@ -115,7 +112,7 @@ Historia i statystyki filtrują współdzielone logi po identyfikatorach wybrany
 ### Model danych
 
 `Routine`: `id`, `name`, `icon`, `category`, `active`, `schedule`, `target`, `unit`,
-`reminderTime`, `note`, opcjonalne `checklist: {id, text}[]`, `createdAt`, `updatedAt`. Dodatkowo `effectiveFrom`,
+`reminderTime`, `note`, `createdAt`, `updatedAt`. Dodatkowo `effectiveFrom`,
 `revisions` i `deletedAt` zachowują harmonogram i aktywność wcześniejszych dni.
 Zmiana działa od lokalnego dnia edycji; zmiany w tym samym dniu zastępują jego plan.
 Usuwanie jest miękkie, aby zachować historię.
@@ -126,46 +123,40 @@ AsyncStorage. To lokalna kolejność prezentacji, nie część edytowalnych pól
 `note`, `source`, `createdAt`, `updatedAt`; kopia nazwy i ikony zachowuje czytelność historii.
 `scheduledFor` to lokalna data kalendarzowa `YYYY-MM-DD`; znaczniki czasu są ISO UTC.
 Źródła: `app`, `chatgpt`, `automation`, `notion`. Jedna rutyna ma jeden jawny wynik na dzień.
-Opcjonalne `RoutineLog.checklist: {id, text, checked}[]` przechowuje potwierdzone
-kroki z chwili wykonania. Edycja listy nie zmienia wcześniejszych potwierdzeń.
-Store i domena odrzucają wykonania z niepełną, powieloną lub nieaktualną listą.
-Starsze wykonania bez listy pozostają poprawne.
+Retired checklist fields remain readable in archived records; no editor, confirmation gate or checklist sync is active.
 Pola `value`, `unit` i `target` są przygotowane do późniejszych celów ilościowych.
 
-### Harmonogramy i niewykonania
+### Frequencies and Must/Should
 
-Silnik w `src/domain/schedule` to czyste funkcje. `Schedule` jest unią dyskryminowaną:
-`daily`, `weekdays`, `interval`, `weeklyTarget`, `monthlyTarget`, `monthlyDays`,
-`monthlyWeekdays`, `yearlyDates`. Moduł `schedule/windows` centralizuje daty i okna.
-Nowe rodzaje okien/cykli należy
-rozszerzać tutaj, wraz z walidacją i testami, zamiast dodawać warunki do ekranów.
+The editor offers exactly four options. Both Today and the Android widget use the
+same pure scheduling engine, showing **Must** and **Should** beside pending habits.
 
-- `pending`: zaplanowane, bez decyzji, niezakończony termin.
-- `overdue`: osobna flaga dla dzisiejszej rutyny ze stałym terminem po jej godzinie.
-- `missed`: zakończony wcześniejszy dzień, w którym rutyna była aktywna i zaplanowana,
-  bez `done/skipped`.
-- Cel tygodniowy nie ma automatycznego dziennego `missed` ani `overdue`. Tydzień trwa Pn–Nd.
-  Po jego zakończeniu historia wylicza jeden wpis na niedzielę z liczbą brakujących wykonań.
-  Edycja celu w trakcie tygodnia stosuje cel obowiązujący na koniec okna.
-- Cel miesięczny rozliczamy na koniec miesiąca. Terminy elastyczne (dni tygodnia,
-  miesiąca i roku) są widoczne od terminu do wykonania lub pominięcia, najpóźniej
-  do następnego terminu. Dopiero zamknięcie okna może wyliczyć jedno niewykonanie.
-  Nie tworzymy zaległego okna sprzed początkowej daty harmonogramu; otwarte cele
-  tygodniowe/miesięczne mogą zacząć się w trakcie okresu. Kalendarz pozwala uzupełnić
-  wcześniejsze wykonania także po zamknięciu okna.
-- Dzień 31 nie jest automatycznie przesuwany na 30. lub 28.; temu służy osobna
-  opcja „Ostatni”. Data 29 lutego jest obsługiwana również w planie rocznym.
-- Automatyczne niewykonania są wyliczane; późniejsze oznaczenie zakończonego dnia
-  poprawia historię i statystyki. Ręczne `missed` z cyklu statusów jest trwałym
-  wpisem, także dla dzisiaj. Braki zamkniętego celu uwzględniają już zapisane
-  niewykonania, aby nie liczyć ich podwójnie.
-- Rutyny nie istnieją przed datą utworzenia; pauza i edycja nie przepisują wcześniejszych dni.
-- Kalendarz używa arytmetyki dat odpornej na zmianę czasu; bez dzielenia lokalnych timestampów przez 24h.
+| Option                  | Behavior                                                                                                                                                                                                                                                                                                            |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Daily                   | Must every day.                                                                                                                                                                                                                                                                                                     |
+| Selected days           | Must on each selected weekday; absent on other days.                                                                                                                                                                                                                                                                |
+| Times per selected days | Monday–Sunday target on selected weekdays only. Should while there is spare time; Must when eligible days remaining (including today) are no greater than missing completions. A completion counts once per assigned date, only on an eligible weekday. Reaching the goal hides the habit for the rest of the week. |
+| Every X days            | Must on the start date if never completed. Each done resets the clock using its assigned local date. Hidden before last done + X calendar days; Must on and after that date until completed. Skip/not-done do not reset it. Undo and backdated results recompute the next due date.                                 |
 
-Regularność = wykonane / (wykonane + pominięte + niewykonane + dzisiejsze oczekujące
-ze stałym terminem). Braki tygodniowe liczą niewykonane jednostki celu.
-Wykres przypisuje wykonania do `scheduledFor`. Statystyki są funkcją z parametrem
-liczby dni; kolejne zakresy i agregacje nie wymagają zmiany warstwy zapisu.
+Weekly deficits are inferred after the week closes, never as daily failures while
+it is open. An overdue interval generates one inferred missed deadline, rather
+than another failure every day. Explicit results remain visible and editable.
+The calendar allows deliberate manual entries outside automatic eligibility.
+Dates use calendar arithmetic across month ends, leap years, year ends and DST.
+
+A resumable v3 migration converts current definitions once and retains IDs,
+results, inactive/archive flags and historical schedule revisions. Piotrek uses
+30 days; Paweł and parents use 15 days; the dog walk remains once per week across
+all seven weekdays. Those preset overrides only convert legacy definitions;
+later edits are preserved. Other monthly goals convert using a 30-day interval
+basis; old schedule types remain readable for historical revisions. New interval
+records have `afterCompletion: true`; old fixed-anchor intervals retain their old
+meaning in history. Archived records are not rewritten.
+
+Checklists have been removed from the editor, completion, widget and Notion sync.
+Existing checklist text and historical proof are retained as archival data; the
+Notion Checklist property is optional and is never read or overwritten by sync.
+No APK/runtime change is required.
 
 ### Dalszy backend
 
@@ -204,20 +195,18 @@ użytkownikom należy zastąpić osobisty PAT publiczną integracją OAuth z bac
 `RoutineLog → Routines` is now the definition registry: one row per routine.
 Monthly tables are projections for daily results and notes, not definition editors.
 
-| Property               | Meaning                                                                                                                                                                                                                        |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Name / Icon / Category | Routine identity and category; categories use English labels.                                                                                                                                                                  |
-| Frequency              | Readable schedule, e.g. `Every day`, `Weekly days: Mon, Wed`, `3x/week`, `Every 7 days from 2026-11-01`, `Monthly days: 15, last; flexible`, `Monthly weeks: last; weekdays: Mon; flexible`, `Yearly dates: 29.2`, `4x/month`. |
-| Start date / End date  | Inclusive local dates; blank end means ongoing. A blank start is filled from the existing app routine or the Notion row's creation date. Both fields are editable in the app.                                                  |
-| Time / Description     | HH:MM, full routine description (up to 1,000 characters).                                                                                                                                                                      |
-| Checklist              | One step per line, up to 30 steps of 200 characters. Existing step IDs are preserved when the text matches; literal backslashes and line breaks within a step use `\\` and `\n`.                                               |
-| Active / Archived      | Active pauses/resumes; Archived retires without erasing results. Deleted master rows are restored as archived tombstones on the next sync, protecting other devices.                                                           |
-| Routine ID             | Stable link to local definitions and monthly columns. Do not edit it. New rows receive an ID automatically.                                                                                                                    |
-| Target / Unit          | Optional numeric target and unit.                                                                                                                                                                                              |
+| Property               | Meaning                                                                                                                                                                       |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Name / Icon / Category | Routine identity and category; categories use English labels.                                                                                                                 |
+| Frequency              | Readable schedule, e.g. `Every day`, `Weekly days: Mon, Wed`, `3x/week`, `1x/week on Sat, Sun`, `Every 15 days after completion from 2026-11-01`.                             |
+| Start date / End date  | Inclusive local dates; blank end means ongoing. A blank start is filled from the existing app routine or the Notion row's creation date. Both fields are editable in the app. |
+| Time / Description     | HH:MM, full routine description (up to 1,000 characters).                                                                                                                     |
+| Active / Archived      | Active pauses/resumes; Archived retires without erasing results. Deleted master rows are restored as archived tombstones on the next sync, protecting other devices.          |
+| Routine ID             | Stable link to local definitions and monthly columns. Do not edit it. New rows receive an ID automatically.                                                                   |
+| Target / Unit          | Optional numeric target and unit.                                                                                                                                             |
 
 - On first sync, a resumable migration imports existing month definitions and
-  local-only routines into the registry. Local checklists and full descriptions
-  are preserved. Existing monthly status cells and daily notes stay in place.
+  local-only routines into the registry. Full descriptions are preserved. Existing monthly status cells and daily notes stay in place.
   The shared `Migration: complete` marker prevents later devices from importing
   stale monthly settings back over master definitions.
   Synchronization markers are saved and read through the database description
@@ -244,23 +233,16 @@ Monthly tables are projections for daily results and notes, not definition edito
   routine keeps its existing monthly columns and history. Same-name replacements
   receive distinct columns and never inherit the retired routine's results.
 - Monthly columns contain only a short definition link, avoiding Notion's
-  280-character column-description limit. Full descriptions and checklists live
-  in master row properties. Legacy descriptions remain readable for migration.
+  280-character column-description limit. Full descriptions live in master row properties. Legacy descriptions remain readable for migration.
 - Statuses remain `Wykonane`, `Pominięte`, `Niewykonane` for compatibility; empty
   cells undo. Text cells also accept `done`, `skip`, `missed`, `x`, `✓`. Checkbox
-  columns transfer done/undo only. A Notion completion with a required checklist
-  still waits for step confirmation in the app; definition sync never fabricates
-  checklist proof.
+  columns transfer done/undo only. Completions synchronize directly.
 - Daily notes retain their independent v1 month ledger, clear tombstones,
   three-way conflicts and draft protection. There is no backend or new token.
 
 - Synchronizacja działa po otwarciu, po lokalnym zapisie i co minutę na pierwszym
   planie. Po zamknięciu procesu nie działa. Ręczny przycisk ponawia ją po błędzie.
   Nie jest to mechanizm powiadomień ani działanie w tle Androida.
-- Listy kroków i ich potwierdzenia pozostają lokalne (opis kolumny ma limit 280 znaków).
-  Zmiana nazwy lub harmonogramu w Notion ich nie usuwa. Nowe wykonanie z Notion
-  rutyny z listą czeka na potwierdzenie wszystkich kroków w aplikacji; pozostałe
-  komórki synchronizują się dalej. Po potwierdzeniu ponów synchronizację.
 - Tabele odtwarzają aktualne ustawienia rutyn i statusy, ale nie zastępują pełnej
   kopii danych: dokładny czas wykonania, wartości i notatki logów oraz historyczne
   rewizje rutyn pozostają lokalne. Czas wykonania importu to ostatnia edycja wiersza
@@ -402,7 +384,7 @@ The UI, dates, categories, schedule labels and error messages use English. Store
 
 Today uses the status circle for its four-state cycle and a pencil icon for editing. Routine cards open the editor directly through their pencil icon. Pause and delete are available in the editor, with deletion confirmed explicitly. Routine calendar cells cycle statuses directly; there are no duplicate status buttons below the grid.
 
-The main tabs are Today, Routines, Notes and Insights. The legacy `/history` route keeps routine results, undo and checklist snapshots available without occupying a main tab.
+The main tabs are Today, Routines, Notes and Insights. The legacy `/history` route keeps routine results, undo available without occupying a main tab.
 
 ## Daily notes
 
@@ -427,7 +409,7 @@ Version 1.2.0 (Android versionCode 3) adds a native, resizable RoutineLog Today 
 - The compact panel uses a 44dp header, 48dp rows, 14sp routine names and 24dp status circles. The light panel fills the entire launcher allocation regardless of the selected day. Normal date navigation has no notice slot; the list position stays fixed across dates; extra routines scroll. Day navigation redraws only the clicked instance once, rather than immediately rebuilding all widgets twice. Background store changes do not trigger a redundant app-observer refresh. Status changes refresh other instances without redrawing the clicked one again. Android still owns collection rendering; this reduces refresh flicker without native library changes.
 - The arrows browse previous/next days. Past/future days are read-only; tap the heading to return to Today and refresh. Each widget stores its own selected date separately from routine/log data and returns to Today after local midnight. Stale or duplicate arrow taps do not skip dates.
 - Routine definitions, logs and writes use the existing repository/store. The library’s background task shares the app’s React host; writes respect the store’s save guard. Background widget writes stay local and sync to Notion when the app next opens.
-- Required checklists open a confirmation sheet in the app. The background task cannot complete them without proof. Widget deep links only open this confirmation; they do not mark a routine complete by themselves.
+- All eligible routines complete directly from the widget status control. Retired checklist deep links only open Today without changing results.
 - Actions validate the displayed date and status against current data. Old-day taps and stale/double taps refresh the widget without applying another status change.
 - Widget views refresh after saved app changes, on app foreground, through the refresh icon and through Android’s periodic updates. Android limits periodic widget updates to at least 30 minutes and may delay them in power-saving mode. No exact-midnight alarm permission is requested. Tapping a stale widget refreshes it without recording yesterday’s routine.
 - Native-only code is guarded and registered before Expo Router through `index.ts`. Core screens still run in Expo Go and web; the home-screen widget needs the built Android runtime.

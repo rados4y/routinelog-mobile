@@ -55,111 +55,29 @@ test('daily checkbox and routine calendars share the four-state cycle', async ({
   await page.getByRole('button', { name: 'Close', exact: true }).click();
 });
 
-test('checklists require every step, cancel safely, persist and protect every completion entry point', async ({
+test('new routines have no checklist editor and complete with one tap', async ({
   page,
 }) => {
   await openApp(page, '/routines');
   await page.getByRole('button', { name: 'Add routine', exact: true }).click();
   await page
     .getByLabel('Routine name', { exact: true })
-    .fill('Wieczorne kroki');
-  await page.getByRole('button', { name: 'Add step', exact: true }).click();
-  await page.getByLabel('Step 1', { exact: true }).fill('Rozciąganie');
-  await page.getByRole('button', { name: 'Add step', exact: true }).click();
-  await page.getByLabel('Step 2', { exact: true }).fill('Oddech');
+    .fill('Simple completion');
+  await expect(
+    page.getByRole('button', { name: 'Add step', exact: true }),
+  ).toHaveCount(0);
   await page.getByRole('button', { name: 'Save routine', exact: true }).click();
-  const card = page
-    .locator('[data-testid^="routine-"]')
-    .filter({ hasText: 'Wieczorne kroki' });
-  await card.getByRole('button', { name: /^Status:.*\b2 November/ }).click();
-  await expect(
-    page.getByRole('button', { name: 'Confirm completion', exact: true }),
-  ).toBeDisabled();
-  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
-  await expect(
-    card.getByRole('button', { name: /^Status:.*\b2 November/ }),
-  ).toHaveAccessibleName(/\. Unchecked\./);
   await page.getByRole('tab', { name: 'Today', exact: true }).click();
   const row = page
     .locator('[data-testid^="occurrence-"]')
-    .filter({ hasText: 'Wieczorne kroki' });
+    .filter({ hasText: 'Simple completion' });
   await row.getByRole('checkbox').click();
-  await page
-    .getByRole('checkbox', { name: 'Rozciąganie', exact: true })
-    .click();
+  await expect(row.getByRole('checkbox')).toBeChecked();
   await expect(
     page.getByRole('button', { name: 'Confirm completion', exact: true }),
-  ).toBeDisabled();
-  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
-  await expect(row.getByRole('checkbox')).not.toBeChecked();
-  await row.getByRole('checkbox').click();
-  await expect(
-    page.getByRole('checkbox', { name: 'Rozciąganie', exact: true }),
-  ).not.toBeChecked();
-  await page
-    .getByRole('checkbox', { name: 'Rozciąganie', exact: true })
-    .click();
-  await page.getByRole('checkbox', { name: 'Oddech', exact: true }).click();
-  await page
-    .getByRole('button', { name: 'Confirm completion', exact: true })
-    .click();
-  await expect(row.getByRole('checkbox')).toBeChecked();
+  ).toHaveCount(0);
   await page.reload();
   await expect(row.getByRole('checkbox')).toBeChecked();
-  await page.goto('/history');
-  const history = page
-    .locator('[data-testid^="history-entry-"]')
-    .filter({ hasText: 'Wieczorne kroki' });
-  await history.getByRole('button', { name: /^History details:/ }).click();
-  await expect(page.getByText('✓ Rozciąganie', { exact: true })).toBeVisible();
-  await expect(page.getByText('✓ Oddech', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Close', exact: true }).click();
-  await page.getByRole('tab', { name: 'Routines', exact: true }).click();
-  await card
-    .getByRole('button', {
-      name: 'Open calendar: Wieczorne kroki',
-      exact: true,
-    })
-    .click();
-  const calendarDate = page
-    .getByRole('button', { name: /^Status: Wieczorne kroki,.*\b2 November/ })
-    .last();
-  for (let i = 0; i < 4; i++) await calendarDate.click();
-  await expect(
-    page.getByRole('button', { name: 'Confirm completion', exact: true }),
-  ).toBeDisabled();
-  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
-  await calendarDate.click();
-  await expect(
-    page.getByRole('button', { name: 'Confirm completion', exact: true }),
-  ).toBeDisabled();
-  await expect(
-    page.getByRole('checkbox', { name: 'Rozciąganie', exact: true }),
-  ).not.toBeChecked();
-  await page
-    .getByRole('checkbox', { name: 'Rozciąganie', exact: true })
-    .click();
-  await page.getByRole('checkbox', { name: 'Oddech', exact: true }).click();
-  await page
-    .getByRole('button', { name: 'Confirm completion', exact: true })
-    .click();
-  await page.getByRole('button', { name: 'Close', exact: true }).click();
-  await card
-    .getByRole('button', { name: 'Edit routine: Wieczorne kroki', exact: true })
-    .click();
-  await expect(page.getByLabel('Step 1', { exact: true })).toHaveValue(
-    'Rozciąganie',
-  );
-  await page.getByLabel('Step 1', { exact: true }).fill('Nowy krok');
-  await page
-    .getByRole('button', { name: 'Remove step 2', exact: true })
-    .click();
-  await page.getByRole('button', { name: 'Save routine', exact: true }).click();
-  await page.goto('/history');
-  await history.getByRole('button', { name: /^History details:/ }).click();
-  await expect(page.getByText('✓ Rozciąganie', { exact: true })).toBeVisible();
-  await expect(page.getByText('✓ Oddech', { exact: true })).toBeVisible();
-  await expect(page.getByText('✓ Nowy krok', { exact: true })).toHaveCount(0);
 });
 
 test.describe('touchscreen date buttons', () => {

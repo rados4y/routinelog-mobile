@@ -1,8 +1,7 @@
 import { createRoutine, updateRoutine } from '../domain/routine';
 import type { Repositories } from './repositories';
 import { referencePresets } from './presets';
-import { addDays, localDate } from '../domain/dates';
-import { monthStart } from '../domain/schedule/windows';
+import { localDate } from '../domain/dates';
 
 export const seedKey = '@routinelog/seed-version';
 export const seedVersion = '2';
@@ -28,11 +27,18 @@ export async function seedOnce(
   }
   for (const { id, input } of referencePresets) {
     if (!existing.some((routine) => routine.id === id)) {
-      const routine = createRoutine(input, id, now);
+      const routine = createRoutine(
+        {
+          ...input,
+          schedule:
+            input.schedule.kind === 'interval'
+              ? { ...input.schedule, anchor: localDate(now) }
+              : input.schedule,
+        },
+        id,
+        now,
+      );
       routine.sortOrder = referencePresets.findIndex((item) => item.id === id);
-      // These two reference habits already have an outstanding month-end due date.
-      if (id === 'preset-pawel' || id === 'preset-parents')
-        routine.effectiveFrom = addDays(monthStart(localDate(now)), -1);
       await repos.routines.save(routine);
     }
   }

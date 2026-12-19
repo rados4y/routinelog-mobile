@@ -202,118 +202,42 @@ describe('Notion column encoding', () => {
   });
 });
 
-describe('Notion checklist protection', () => {
-  const items = [{ id: 'one', text: 'Wymagany krok' }];
-  it('preserves local checklist definitions when importing a remote rename', async () => {
-    const { store, remote, sync } = await setup();
-    await sync().run();
-    await store
-      .getState()
-      .saveRoutine({ ...routine(), checklist: items }, 'test-routine');
-    remote.master.rows[0]!.input.name = 'Nowa nazwa';
-    await sync().run();
-    expect(store.getState().routines[0]).toMatchObject({
-      name: 'Nowa nazwa',
-      checklist: items,
-    });
-  });
-  it('leaves remote done awaiting checklist confirmation while syncing other cells', async () => {
+describe('Notion completion after checklist removal', () => {
+  it('imports a completion on a legacy routine without requiring obsolete steps', async () => {
     const { store, remote, sync } = await setup();
     await store
       .getState()
-      .saveRoutine({ ...routine(), checklist: items }, 'test-routine');
+      .saveRoutine(
+        { ...routine(), checklist: [{ id: 'old', text: 'Old step' }] },
+        'test-routine',
+      );
     await sync().run();
     remote.day.cells.column1 = 'done';
-    await store.getState().saveRoutine({ ...routine(), name: 'Druga rutyna' });
-    await expect(sync().run()).rejects.toThrow('Confirm the checklist');
-    const second = remote.table.columns.find((column) =>
-      column.name.includes('Druga rutyna'),
-    )!;
-    remote.day.cells[second.id] = 'done';
-    await expect(sync().run()).rejects.toThrow('Confirm the checklist');
-    expect(store.getState().logs).toHaveLength(1);
-    expect(store.getState().logs[0]).toMatchObject({
-      routineId: 'local-new',
-      status: 'done',
-    });
-    expect(remote.day.cells.column1).toBe('done');
-    expect(
-      remote.table.columns.some((column) =>
-        column.name.includes('Druga rutyna'),
-      ),
-    ).toBe(true);
-    await store.getState().setStatus(
-      'test-routine',
-      monday,
-      'done',
-      items.map((item) => ({ ...item, checked: true })),
-    );
-    await sync().run();
-    expect(
-      store.getState().logs.find((log) => log.routineId === 'test-routine')
-        ?.checklist,
-    ).toEqual([{ ...items[0], checked: true }]);
-  });
-  it('keeps legacy completions valid after adding checklist steps', async () => {
-    const { store, sync } = await setup();
-    await store.getState().setStatus('test-routine', monday, 'done');
-    await store
-      .getState()
-      .saveRoutine({ ...routine(), checklist: items }, 'test-routine');
     await expect(sync().run()).resolves.toBeUndefined();
+    expect(store.getState().logs[0]).toMatchObject({
+      status: 'done',
+      source: 'notion',
+    });
+  });
+  it('keeps retired columns and imports their historical results', async () => {
+    const { store, remote, sync } = await setup();
+    await sync().run();
+    remote.day.cells.column1 = 'done';
+    await store.getState().deleteRoutine('test-routine');
+    await sync().run();
+    expect(remote.table.columns.some((col) => col.id === 'column1')).toBe(true);
     expect(store.getState().logs[0]?.status).toBe('done');
+    remote.day.cells.column1 = 'skipped';
+    await sync().run();
+    expect(store.getState().logs[0]?.status).toBe('skipped');
   });
-});
-
-it('preserves retired monthly columns and waits for checklist confirmation', async () => {
-  const { store, remote, sync } = await setup();
-  await store
-    .getState()
-    .saveRoutine(
-      { ...routine(), checklist: [{ id: 'one', text: 'Krok' }] },
-      'test-routine',
+  it('imports a remote completion preceding local import without inventing steps', async () => {
+    const { store, remote, sync } = await setup();
+    remote.table.rows.find((row) => row.date === '2026-10-11')!.cells.column1 =
+      'done';
+    await sync().run();
+    expect(store.getState().logs).toContainEqual(
+      expect.objectContaining({ scheduledFor: '2026-10-11', status: 'done' }),
     );
-  await sync().run();
-  remote.day.cells.column1 = 'done';
-  await store.getState().deleteRoutine('test-routine');
-  await expect(sync().run()).rejects.toThrow('Confirm the checklist');
-  expect(remote.table.columns.some((column) => column.id === 'column1')).toBe(
-    true,
-  );
-  expect(remote.day.cells.column1).toBe('done');
-  remote.day.cells.column1 = 'skipped';
-  await sync().run();
-  expect(remote.table.columns.some((column) => column.id === 'column1')).toBe(
-    true,
-  );
-  expect(store.getState().logs[0]).toMatchObject({
-    routineId: 'test-routine',
-    status: 'skipped',
   });
-});
-
-it('requires checklist confirmation for a remote completion before the local import date', async () => {
-  const { store, remote, sync } = await setup();
-  await store
-    .getState()
-    .saveRoutine(
-      { ...routine(), checklist: [{ id: 'step', text: 'Krok' }] },
-      'test-routine',
-    );
-  remote.table.rows.find((row) => row.date === '2026-10-11')!.cells.column1 =
-    'done';
-  await expect(sync().run()).rejects.toThrow('Confirm the checklist');
-  expect(store.getState().logs).toEqual([]);
-  expect(
-    await store
-      .getState()
-      .setStatus(
-        'test-routine',
-        '2026-10-11',
-        'done',
-        [{ id: 'step', text: 'Krok', checked: true }],
-        'calendar',
-      ),
-  ).toBe(true);
-  await expect(sync().run()).resolves.toBeUndefined();
 });

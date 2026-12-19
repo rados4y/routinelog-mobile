@@ -166,16 +166,6 @@ export function HistoryScreen() {
           {!!selected.note && (
             <Text style={common.subtitle}>{selected.note}</Text>
           )}
-          {!!selected.checklist?.length && (
-            <View style={{ gap: 8 }}>
-              <Text style={common.label}>Confirmed steps</Text>
-              {selected.checklist.map((item) => (
-                <Text key={item.id} style={common.text}>
-                  ✓ {item.text}
-                </Text>
-              ))}
-            </View>
-          )}
           {selected.inferred && selected.missingCount > 1 && (
             <Text style={common.small}>Missed: {selected.missingCount}</Text>
           )}

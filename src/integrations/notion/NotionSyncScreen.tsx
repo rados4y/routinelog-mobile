@@ -32,8 +32,8 @@ export function NotionSyncScreen() {
         <Text style={common.heading}>Routines, tasks + monthly tables</Text>
         <Text style={common.subtitle}>
           Manage definitions in the Routines database: one row per routine, with
-          frequency, start/end dates, description and checklist. Edit here or in
-          the app; changes sync both ways.
+          frequency, start/end dates and description. Edit here or in the app;
+          changes sync both ways.
         </Text>
         <Text style={common.subtitle}>
           The Tasks database holds one-off tasks: Description, Date and Done.
@@ -162,7 +162,8 @@ export function NotionSyncScreen() {
           Monthly tables have days as rows and generated routine columns. New
           routines appear in the current month when their date range overlaps
           it. Column names follow the master list; adding a monthly column does
-          not create a routine. Checklist uses one step per line in Routines.
+          not create a routine. Frequency supports Daily, Selected days, Times
+          per selected days and Every X days.
         </Text>
         <Text style={common.subtitle}>
           Select columns support all statuses; clearing a cell undoes its
@@ -178,10 +179,9 @@ export function NotionSyncScreen() {
         </Text>
         <Text style={common.small}>
           Existing data migrates automatically on first sync. Notion can restore
-          routine definitions, checklists, date ranges, statuses and daily
-          notes. Exact completion times, checklist confirmations, log values and
-          historical schedule versions remain local. Completing a routine with a
-          checklist in Notion still requires step confirmation in the app.
+          routine definitions, date ranges, statuses and daily notes. Exact
+          completion times, log values and historical schedule versions remain
+          local. Routine completion syncs directly.
         </Text>
       </View>
     </Screen>

@@ -55,7 +55,7 @@ export async function cycleFromWidget(
   state: WidgetStore,
   payload: unknown,
   now = new Date(),
-): Promise<'saved' | 'stale' | 'busy' | 'unavailable' | 'checklist' | 'error'> {
+): Promise<'saved' | 'stale' | 'busy' | 'unavailable' | 'error'> {
   const parsed = widgetClickSchema.safeParse(payload);
   if (!parsed.success || parsed.data.date !== localDate(now)) return 'stale';
   if (!state.ready || state.saving) return 'busy';
@@ -71,7 +71,5 @@ export async function cycleFromWidget(
   // Multiple widget instances and rapid taps can still carry a previous view.
   if (current !== expectedStatus) return 'stale';
   const next = nextStatus(current);
-  if (next === 'done' && occurrence.routine.checklist?.length)
-    return 'checklist';
   return (await state.setStatus(routineId, date, next)) ? 'saved' : 'error';
 }

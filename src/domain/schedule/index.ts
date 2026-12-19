@@ -7,6 +7,8 @@ import type {
   Schedule,
 } from '../models';
 import { routineOn, routineStartDate } from '../routine';
+import { targetDays } from './simplify';
+import { intervalDueDate, isCompletionInterval } from './interval';
 import {
   isFlexible,
   matchesCalendar,
@@ -24,9 +26,11 @@ export function matchesSchedule(schedule: Schedule, date: LocalDate): boolean {
     case 'interval':
       return (
         date >= schedule.anchor &&
-        daysBetween(schedule.anchor, date) % schedule.every === 0
+        (schedule.afterCompletion === true ||
+          daysBetween(schedule.anchor, date) % schedule.every === 0)
       );
     case 'weeklyTarget':
+      return targetDays(schedule).includes(weekday(date));
     case 'monthlyTarget':
       return true;
     case 'monthlyDays':
@@ -40,7 +44,7 @@ export function scheduleLabel(schedule: Schedule): string {
     case 'daily':
       return 'Every day';
     case 'weeklyTarget':
-      return `${schedule.count}× per week · flexible`;
+      return `${schedule.count}× on ${scheduleLabel({ kind: 'weekdays', days: targetDays(schedule) })} per week`;
     case 'monthlyTarget':
       return `${schedule.count}× per month · flexible`;
     case 'monthlyDays':
@@ -50,6 +54,8 @@ export function scheduleLabel(schedule: Schedule): string {
     case 'yearlyDates':
       return `${schedule.dates.map((value) => `${value.day}.${String(value.month).padStart(2, '0')}`).join(', ')}${schedule.flexible ? ' · flexible' : ''}`;
     case 'interval':
+      if (schedule.afterCompletion)
+        return `Every ${schedule.every} ${schedule.every === 1 ? 'day' : 'days'} after completion`;
       return schedule.every === 1
         ? 'Every day'
         : `Every ${schedule.every} days`;
@@ -91,9 +97,15 @@ export function weeklyDone(
 export function routineForEntry(
   original: Routine,
   date: LocalDate,
+  logs: RoutineLog[] = [],
 ): Routine | undefined {
   const routine = routineOn(original, date);
   if (!routine?.active || !matchesSchedule(routine.schedule, date))
+    return undefined;
+  if (
+    isCompletionInterval(routine.schedule) &&
+    date < intervalDueDate(routine, logs, date)
+  )
     return undefined;
   const window = scheduleWindow(routine.schedule, date);
   if (
@@ -121,13 +133,15 @@ export function occurrencesForDate(
         (!log && (!routine.active || !matchesSchedule(routine.schedule, date)))
       )
         return [];
-      const weeklyProgress =
-        routine.schedule.kind === 'weeklyTarget'
-          ? {
-              done: weeklyDone(routine.id, date, logs),
-              target: routine.schedule.count,
-            }
-          : undefined;
+      const dueDate = isCompletionInterval(routine.schedule)
+        ? intervalDueDate(routine, logs, date)
+        : undefined;
+      if (
+        !log &&
+        dueDate &&
+        (date < dueDate || (date < today && date !== dueDate))
+      )
+        return [];
       const window = scheduleWindow(routine.schedule, date);
       const firstDate = routineStartDate(original);
       if (
@@ -140,6 +154,10 @@ export function occurrencesForDate(
       const windowProgress = window
         ? { ...window, done: windowDone(routine.id, window, logs) }
         : undefined;
+      const weeklyProgress =
+        routine.schedule.kind === 'weeklyTarget' && windowProgress
+          ? { done: windowProgress.done, target: windowProgress.target }
+          : undefined;
       // Flexible targets have no daily failure. Closed-window deficits live in history/statistics.
       if (
         window &&
@@ -150,12 +168,29 @@ export function occurrencesForDate(
         return [];
       const status =
         log?.status ?? (!window && date < today ? 'missed' : 'pending');
+      let priority: 'must' | 'suggested' = 'must';
+      if (routine.schedule.kind === 'weeklyTarget' && windowProgress) {
+        const remaining = Math.max(
+          0,
+          windowProgress.target - windowProgress.done,
+        );
+        let daysLeft = 0;
+        for (let day = date; day <= windowProgress.end; day = addDays(day, 1))
+          if (
+            matchesSchedule(routine.schedule, day) &&
+            routineOn(original, day)?.active
+          )
+            daysLeft++;
+        priority = daysLeft <= remaining ? 'must' : 'suggested';
+      }
       return [
         {
           routine,
           date,
           status,
           log,
+          priority,
+          dueDate,
           weeklyProgress,
           windowProgress,
           overdue:

@@ -135,77 +135,32 @@ describe('routine operations', () => {
   });
 });
 
-describe('checklist persistence and status cycle', () => {
-  const clock = () => new Date(`${monday}T12:00:00`);
-  const items = [
-    { id: 'one', text: 'Pierwszy krok' },
-    { id: 'two', text: 'Drugi krok' },
-  ];
-  const proof = items.map((item) => ({ ...item, checked: true }));
-  async function setup() {
+describe('retired checklist compatibility', () => {
+  it('completes legacy routines directly, persists results and accepts Notion completion', async () => {
     const repos = repositories(new MemoryStorage());
-    const store = createRoutineStore(repos, clock, () => 'checklist');
+    const clock = () => new Date(`${monday}T12:00:00`);
+    const store = createRoutineStore(repos, clock, () => 'legacy');
     await store.getState().load();
-    await store.getState().saveRoutine({ ...routine(), checklist: items });
-    return { store, repos };
-  }
-  it('rejects incomplete completion, preserves previous status, and persists complete proof', async () => {
-    const { store, repos } = await setup();
-    await store.getState().setStatus('checklist', monday, 'skipped');
-    expect(
-      await store
-        .getState()
-        .setStatus('checklist', monday, 'done', proof.slice(0, 1)),
-    ).toBe(false);
-    expect(store.getState().logs[0]?.status).toBe('skipped');
-    expect(
-      await store.getState().setStatus('checklist', monday, 'done', proof),
-    ).toBe(true);
+    await store.getState().saveRoutine({
+      ...routine(),
+      checklist: [{ id: 'old', text: 'Old step' }],
+    });
+    expect(await store.getState().setStatus('legacy', monday, 'done')).toBe(
+      true,
+    );
     const reload = createRoutineStore(repos, clock);
     await reload.getState().load();
-    expect(reload.getState().logs[0]?.checklist).toEqual(proof);
-    await reload
-      .getState()
-      .saveRoutine(
-        { ...routine(), checklist: [{ id: 'one', text: 'Zmieniony krok' }] },
-        'checklist',
-      );
-    expect(reload.getState().logs[0]?.checklist).toEqual(proof);
-    await reload.getState().setStatus('checklist', monday, 'pending');
-    expect(
-      await reload.getState().setStatus('checklist', monday, 'done', proof),
-    ).toBe(false);
-    expect(reload.getState().logs).toEqual([]);
-  });
-  it('persists the entire four-state cycle and clears old proof before a new attempt', async () => {
-    const { store, repos } = await setup();
-    for (const status of ['done', 'missed', 'skipped', 'pending'] as const) {
-      expect(
-        await store.getState().setStatus('checklist', monday, status, proof),
-      ).toBe(true);
-      const reload = createRoutineStore(repos, clock);
-      await reload.getState().load();
-      expect(reload.getState().logs[0]?.status ?? 'pending').toBe(status);
-      if (status !== 'done')
-        expect(reload.getState().logs[0]?.checklist).toBeUndefined();
-    }
-    expect(await store.getState().setStatus('checklist', monday, 'done')).toBe(
-      false,
-    );
-    expect(await repos.logs.list()).toEqual([]);
-  });
-  it('rejects a new synchronized done without checklist proof', async () => {
-    const { store } = await setup();
+    expect(reload.getState().logs[0]?.status).toBe('done');
+    await reload.getState().setStatus('legacy', monday, 'pending');
     const log = {
       ...createLog(routine(), monday, 'done', clock()),
-      id: `checklist:${monday}`,
-      routineId: 'checklist',
+      id: `legacy:${monday}`,
+      routineId: 'legacy',
       source: 'notion' as const,
     };
-    expect(await store.getState().applySyncedLog(undefined, log, log.id)).toBe(
-      false,
+    expect(await reload.getState().applySyncedLog(undefined, log, log.id)).toBe(
+      true,
     );
-    expect(store.getState().logs).toEqual([]);
   });
 });
 
@@ -245,7 +200,7 @@ describe('manual calendar persistence', () => {
       original,
     );
   });
-  it('enforces checklist proof before import and rejects future entries', async () => {
+  it('completes historical legacy routines directly and rejects future entries', async () => {
     const { store } = await setup();
     const original = store
       .getState()
@@ -256,7 +211,7 @@ describe('manual calendar persistence', () => {
       await store
         .getState()
         .setStatus(original.id, '2026-11-01', 'done', undefined, 'calendar'),
-    ).toBe(false);
+    ).toBe(true);
     expect(
       await store
         .getState()

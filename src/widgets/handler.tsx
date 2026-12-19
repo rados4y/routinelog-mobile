@@ -121,10 +121,7 @@ export async function widgetTaskHandler(
             ? toggleTaskFromWidget
             : cycleFromWidget
         )(routineStore.getState(), props.clickActionData);
-        if (result === 'checklist')
-          notice =
-            'Open the routine, then tap its status to confirm the checklist.';
-        else if (result === 'error' || result === 'unavailable')
+        if (result === 'error' || result === 'unavailable')
           notice = 'Open RoutineLog to review this routine.';
         else if (result === 'busy')
           notice = 'Saving changes. Tap refresh in a moment.';

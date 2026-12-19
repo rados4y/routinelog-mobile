@@ -1,5 +1,6 @@
 import type { KeyValueStorage } from '../../../data/repositories';
 import type { Routine } from '../../../domain/models';
+import { simplifySchedule } from '../../../domain/schedule/simplify';
 import {
   createRoutine,
   routineStartDate,
@@ -23,27 +24,16 @@ export function valueFromRoutine(routine: Routine): MasterValue {
     ...routine,
     startDate: routineStartDate(routine),
     endDate: routine.endDate ?? null,
-    checklist: routine.checklist ?? [],
+    checklist: [],
+    schedule: routine.deletedAt
+      ? routine.schedule
+      : simplifySchedule(
+          routine.schedule,
+          routineStartDate(routine),
+          routine.id,
+        ),
     archived: Boolean(routine.deletedAt),
   });
-}
-function alignChecklist(
-  value: MasterValue,
-  reference: MasterValue | undefined,
-): MasterValue {
-  const used = new Set<string>();
-  return {
-    ...value,
-    checklist: value.checklist.map((step, index) => {
-      const match =
-        reference?.checklist.find(
-          (item) => item.text === step.text && !used.has(item.id),
-        ) ?? reference?.checklist[index];
-      const id = match && !used.has(match.id) ? match.id : step.id;
-      used.add(id);
-      return { ...step, id };
-    }),
-  };
 }
 export async function syncMasterRoutines(
   root: string,
@@ -114,17 +104,21 @@ export async function syncMasterRoutines(
     const binding = ledger.bindings[id];
     const current = routine ? valueFromRoutine(routine) : undefined;
     const remoteValue = row
-      ? alignChecklist(
-          masterValueSchema.parse({
-            ...row.input,
-            startDate:
-              row.input.startDate ?? current?.startDate ?? row.createdDate,
-            endDate: row.input.endDate ?? null,
-            checklist: row.input.checklist ?? [],
-            archived: row.archived,
-          }),
-          binding?.base ?? current,
-        )
+      ? masterValueSchema.parse({
+          ...row.input,
+          schedule: row.archived
+            ? row.input.schedule
+            : simplifySchedule(
+                row.input.schedule,
+                row.input.startDate ?? current?.startDate ?? row.createdDate,
+                id,
+              ),
+          startDate:
+            row.input.startDate ?? current?.startDate ?? row.createdDate,
+          endDate: row.input.endDate ?? null,
+          checklist: [],
+          archived: row.archived,
+        })
       : undefined;
     let merged = current ?? remoteValue;
     if (!merged) continue;
@@ -133,7 +127,13 @@ export async function syncMasterRoutines(
       for (const field of Object.keys(current) as (keyof MasterValue)[]) {
         Object.assign(merged, {
           [field]: mergeValue(
-            binding?.base[field],
+            field === 'schedule' && binding?.base && !binding.base.archived
+              ? simplifySchedule(
+                  binding.base.schedule,
+                  binding.base.startDate,
+                  id,
+                )
+              : binding?.base[field],
             current[field],
             remoteValue[field],
             `${routine!.name}: ${field}`,
@@ -154,10 +154,16 @@ export async function syncMasterRoutines(
       !pageId ||
       !equal(valid, remoteValue) ||
       !row?.input.startDate ||
+      (row && !equal(valid.schedule, row.input.schedule)) ||
       row.needsIdentityWrite
     )
       pageId = await remote.writeRoutine(table, id, valid, pageId);
-    if (!current || !equal(current, valid)) {
+    if (
+      !current ||
+      !equal(current, valid) ||
+      !equal(routine?.schedule, valid.schedule) ||
+      Boolean(routine?.checklist?.length)
+    ) {
       const next = routine
         ? updateRoutine(routine, valid, clock())
         : createRoutine(valid, id, clock());

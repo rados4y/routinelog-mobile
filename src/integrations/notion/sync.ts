@@ -65,7 +65,6 @@ function projectedColumnName(
 }
 
 export class NotionSync {
-  private pendingChecklists = new Set<string>();
   constructor(
     private root: string,
     private remote: NotionGateway,
@@ -74,7 +73,6 @@ export class NotionSync {
     private clock = () => new Date(),
   ) {}
   async run(choice?: ConflictChoice): Promise<void> {
-    this.pendingChecklists.clear();
     await syncTasks(
       this.root,
       this.remote,
@@ -123,10 +121,6 @@ export class NotionSync {
       .filter((ref) => ref.databaseId)
       .sort((a, b) => b.month.localeCompare(a.month)))
       await this.month(ref, current, choice);
-    if (this.pendingChecklists.size)
-      throw new Error(
-        `Confirm the checklist in the app for: ${[...this.pendingChecklists].slice(0, 3).join(', ')}${this.pendingChecklists.size > 3 ? '…' : ''}. These Notion completions are awaiting confirmation. Other changes have synced.`,
-      );
   }
   private async month(
     ref: MonthRef,
@@ -315,14 +309,6 @@ export class NotionSync {
           `${routine.name} · ${row.date}`,
           choice,
         );
-        if (
-          merged === 'done' &&
-          existing?.status !== 'done' &&
-          (routineOn(routine, row.date) ?? routine).checklist?.length
-        ) {
-          this.pendingChecklists.add(`${routine.name} · ${row.date}`);
-          continue;
-        }
         if (merged !== remoteStatus)
           writes[column.id] = cellWrite(column, merged);
         if (merged !== localStatus) {

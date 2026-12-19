@@ -18,7 +18,10 @@ export function getStats(
     .filter((log) => log.status === 'missed')
     .reduce((sum, log) => sum + log.missingCount, 0);
   const pending = occurrencesForDate(routines, logs, end, now).filter(
-    (item) => item.status === 'pending' && !item.windowProgress,
+    (item) =>
+      item.status === 'pending' &&
+      !item.windowProgress &&
+      (!item.dueDate || item.dueDate >= end || item.dueDate < start),
   ).length;
   const denominator = done + skipped + missed + pending;
   return {

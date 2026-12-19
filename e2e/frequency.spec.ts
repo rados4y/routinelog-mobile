@@ -44,51 +44,166 @@ test('reference cards, calendar, statistics and search use real routines', async
   await page.getByRole('button', { name: 'Close', exact: true }).click();
 });
 
-test('monthly day grid, Last, Flexible, confirm and cancel persist the chosen frequency', async ({
+test('only four frequencies are offered; selected-day targets and completion intervals persist with cancel support', async ({
   page,
 }) => {
   await openApp(page, '/routines');
   await page.getByRole('button', { name: 'Add routine', exact: true }).click();
   await page
     .getByLabel('Routine name', { exact: true })
-    .fill('Test miesięczny');
+    .fill('Four frequencies');
   await page
     .getByRole('button', { name: 'Set frequency', exact: true })
     .click();
-  await page
-    .getByRole('radio', { name: 'Specific days of the month', exact: true })
-    .click();
+  await expect(page.getByRole('radio')).toHaveCount(4);
+  for (const name of [
+    'Daily',
+    'Selected days',
+    'Times per selected days',
+    'Every X days',
+  ])
+    await expect(page.getByRole('radio', { name, exact: true })).toBeVisible();
   await expect(
     page.getByRole('switch', { name: 'Flexible', exact: true }),
-  ).toBeChecked();
-  await page.getByRole('button', { name: 'Day 15', exact: true }).click();
-  await page.screenshot({ path: 'test-results/frequency-reference.png' });
+  ).toHaveCount(0);
+  await page
+    .getByRole('radio', { name: 'Times per selected days', exact: true })
+    .click();
+  await expect(
+    page.getByRole('button', { name: 'Sat', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(
+    page.getByRole('button', { name: 'Sun', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await page.getByLabel('Number of completions', { exact: true }).fill('3');
+  await expect(
+    page.getByRole('button', { name: 'Confirm frequency', exact: true }),
+  ).toBeDisabled();
+  await page.getByLabel('Number of completions', { exact: true }).fill('1');
   await page
     .getByRole('button', { name: 'Confirm frequency', exact: true })
     .click();
   await expect(
     page.getByRole('button', { name: 'Set frequency', exact: true }),
-  ).toContainText('15, last');
+  ).toContainText('Sat, Sun');
   await page
     .getByRole('button', { name: 'Set frequency', exact: true })
     .click();
-  await page.getByRole('radio', { name: 'Every day', exact: true }).click();
+  await page.getByRole('radio', { name: 'Every X days', exact: true }).click();
+  await page.getByLabel('Interval in days', { exact: true }).fill('15');
+  await page
+    .getByRole('button', { name: 'Confirm frequency', exact: true })
+    .click();
+  await expect(
+    page.getByRole('button', { name: 'Set frequency', exact: true }),
+  ).toContainText('Every 15 days');
+  await page
+    .getByRole('button', { name: 'Set frequency', exact: true })
+    .click();
+  await page.getByRole('radio', { name: 'Daily', exact: true }).click();
   await page
     .getByRole('button', { name: 'Cancel frequency', exact: true })
     .click();
   await expect(
     page.getByRole('button', { name: 'Set frequency', exact: true }),
-  ).toContainText('15, last');
+  ).toContainText('Every 15 days');
   await page.getByRole('button', { name: 'Save routine', exact: true }).click();
   await page.reload();
-  const card = page
-    .locator('[data-testid^="routine-"]')
-    .filter({ hasText: 'Test miesięczny' });
-  await expect(card).toContainText('15, last');
-  await page
-    .getByRole('button', { name: 'Edit routine: Test miesięczny', exact: true })
-    .click();
   await expect(
-    page.getByRole('button', { name: 'Set frequency', exact: true }),
-  ).toContainText('15, last');
+    page
+      .locator('[data-testid^="routine-"]')
+      .filter({ hasText: 'Four frequencies' }),
+  ).toContainText('Every 15 days');
+});
+
+test('Today shows Must/Should and respects the rest interval after actual completion', async ({
+  page,
+}) => {
+  await openApp(page);
+  await expect(page.getByTestId('occurrence-preset-parents')).toContainText(
+    'Must',
+  );
+  await expect(page.getByTestId('occurrence-preset-dog')).toContainText(
+    'Should',
+  );
+  await page.screenshot({
+    path: 'test-results/today-frequency-priorities.png',
+  });
+  await page.getByRole('tab', { name: 'Routines', exact: true }).click();
+  await page.getByRole('button', { name: 'Add routine', exact: true }).click();
+  await page
+    .getByLabel('Routine name', { exact: true })
+    .fill('Every three days');
+  await page
+    .getByRole('button', { name: 'Set frequency', exact: true })
+    .click();
+  await page.getByRole('radio', { name: 'Every X days', exact: true }).click();
+  await page.getByLabel('Interval in days', { exact: true }).fill('3');
+  await page.screenshot({ path: 'test-results/frequency-simplified.png' });
+  await page
+    .getByRole('button', { name: 'Confirm frequency', exact: true })
+    .click();
+  await page.screenshot({
+    path: 'test-results/editor-no-checklist.png',
+    fullPage: true,
+  });
+  await page.getByRole('button', { name: 'Save routine', exact: true }).click();
+  await page.getByRole('tab', { name: 'Today', exact: true }).click();
+  const row = page
+    .locator('[data-testid^="occurrence-"]')
+    .filter({ hasText: 'Every three days' });
+  await expect(row).toContainText('Must');
+  await row.getByRole('checkbox').click();
+  await expect(row.getByRole('checkbox')).toBeChecked();
+  await page.clock.setSystemTime(new Date('2026-11-03T12:00:00Z'));
+  await page.reload();
+  await expect(row).toHaveCount(0);
+  await page.clock.setSystemTime(new Date('2026-11-05T12:00:00Z'));
+  await page.reload();
+  await expect(row).toContainText('Must');
+  await page.clock.setSystemTime(new Date('2026-11-07T12:00:00Z'));
+  await page.reload();
+  await expect(row).toContainText('Must');
+  await row.getByRole('checkbox').click();
+  await expect(row.getByRole('checkbox')).toBeChecked();
+  await page.clock.setSystemTime(new Date('2026-11-08T12:00:00Z'));
+  await page.reload();
+  await expect(row).toHaveCount(0);
+});
+
+test('selected-day weekly target is Should on Saturday, Must on Sunday, and rests after completion', async ({
+  page,
+}) => {
+  await openApp(page, '/routines');
+  await page.getByRole('button', { name: 'Add routine', exact: true }).click();
+  await page.getByLabel('Routine name', { exact: true }).fill('Weekend goal');
+  await page
+    .getByRole('button', { name: 'Set frequency', exact: true })
+    .click();
+  await page
+    .getByRole('radio', { name: 'Times per selected days', exact: true })
+    .click();
+  await page
+    .getByRole('button', { name: 'Confirm frequency', exact: true })
+    .click();
+  await page.getByRole('button', { name: 'Save routine', exact: true }).click();
+  await page.clock.setSystemTime(new Date('2026-11-07T12:00:00Z'));
+  await page.goto('/');
+  const row = page
+    .locator('[data-testid^="occurrence-"]')
+    .filter({ hasText: 'Weekend goal' });
+  await expect(row).toContainText('Should');
+  await page.clock.setSystemTime(new Date('2026-11-08T12:00:00Z'));
+  await page.reload();
+  await expect(row).toContainText('Must');
+  await row.getByRole('checkbox').click();
+  await expect(row.getByRole('checkbox')).toBeChecked();
+  await page.clock.setSystemTime(new Date('2026-11-14T12:00:00Z'));
+  await page.reload();
+  await expect(row).toContainText('Should');
+  await row.getByRole('checkbox').click();
+  await expect(row.getByRole('checkbox')).toBeChecked();
+  await page.clock.setSystemTime(new Date('2026-11-15T12:00:00Z'));
+  await page.reload();
+  await expect(row).toHaveCount(0);
 });

@@ -8,6 +8,51 @@ import { createRoutine } from '../../../domain/routine';
 import { valueFromRoutine } from './sync';
 
 describe('master routine definitions and monthly projections', () => {
+  it('converts legacy frequency metadata and its merge base once, preserving identity and later edits', async () => {
+    const { store, remote, sync } = await setup();
+    await sync().run();
+    await store.getState().saveRoutine(
+      {
+        ...routine(),
+        schedule: {
+          kind: 'monthlyDays',
+          days: [],
+          lastDay: true,
+          flexible: true,
+        },
+      },
+      'test-routine',
+    );
+    await sync().run();
+    const row = remote.master.rows.find(
+      (item) => item.routineId === 'test-routine',
+    )!;
+    expect(row.input.schedule).toMatchObject({
+      kind: 'interval',
+      every: 30,
+      afterCompletion: true,
+    });
+    expect(
+      store.getState().routines.find((item) => item.id === 'test-routine')
+        ?.schedule,
+    ).toMatchObject({ kind: 'interval', every: 30, afterCompletion: true });
+    const pageId = row.pageId;
+    row.input.schedule = {
+      kind: 'interval',
+      every: 10,
+      anchor: '2026-10-12',
+      afterCompletion: true,
+    };
+    await sync().run();
+    expect(
+      store.getState().routines.find((item) => item.id === 'test-routine')
+        ?.schedule,
+    ).toMatchObject({ kind: 'interval', every: 10 });
+    expect(
+      remote.master.rows.find((item) => item.routineId === 'test-routine')
+        ?.pageId,
+    ).toBe(pageId);
+  });
   it('writes generated stable IDs even when a new Notion row already has a start date', async () => {
     const { remote, sync } = await setup();
     await sync().run();
@@ -57,7 +102,7 @@ describe('master routine definitions and monthly projections', () => {
     expect(remote.master.rows).toHaveLength(3);
     expect(
       remote.master.rows.find((row) => row.routineId === 'local-new')?.input,
-    ).toMatchObject({ note: 'x'.repeat(1000), checklist });
+    ).toMatchObject({ note: 'x'.repeat(1000), checklist: [] });
     expect(store.getState().logs).toContainEqual(
       expect.objectContaining({ status: 'done', source: 'notion' }),
     );
@@ -97,7 +142,7 @@ describe('master routine definitions and monthly projections', () => {
     ).toMatchObject({
       name: 'New from Notion',
       note: 'Description',
-      checklist: [{ id: 'remote-step', text: 'One step' }],
+      checklist: [],
     });
     expect(
       remote.table.columns.some((col) => col.name === '✅ New from Notion'),
@@ -196,31 +241,6 @@ describe('master routine definitions and monthly projections', () => {
     expect(store.getState().logs).toEqual([
       expect.objectContaining({ routineId: 'test-routine', status: 'done' }),
     ]);
-  });
-  it('merges checklist definitions both ways without changing IDs on unchanged steps', async () => {
-    const { store, remote, sync } = await setup();
-    const checklist = [{ id: 'stable', text: 'First step' }];
-    await store
-      .getState()
-      .saveRoutine({ ...routine(), checklist }, 'test-routine');
-    await sync().run();
-    remote.master.rows[0]!.input.checklist = [
-      { id: 'notion-generated', text: 'First step' },
-      { id: 'new', text: 'Second step' },
-    ];
-    await sync().run();
-    expect(store.getState().routines[0]?.checklist).toEqual([
-      ...checklist,
-      { id: 'new', text: 'Second step' },
-    ]);
-    await store
-      .getState()
-      .saveRoutine(
-        { ...store.getState().routines[0]!, checklist: [] },
-        'test-routine',
-      );
-    await sync().run();
-    expect(remote.master.rows[0]!.input.checklist).toEqual([]);
   });
   it('surfaces conflicting edits and supports explicit resolution', async () => {
     const { store, remote, sync } = await setup();
