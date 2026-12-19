@@ -21,11 +21,21 @@ export const scheduleSchema = z.discriminatedUnion('kind', [
     kind: z.literal('interval'),
     every: z.number().int().min(1).max(3650),
     anchor: dateSchema,
+    afterCompletion: z.boolean().optional(),
   }),
-  z.object({
-    kind: z.literal('weeklyTarget'),
-    count: z.number().int().min(1).max(7),
-  }),
+  z
+    .object({
+      kind: z.literal('weeklyTarget'),
+      count: z.number().int().min(1).max(7),
+      days: z.array(z.number().int().min(1).max(7)).min(1).max(7).optional(),
+    })
+    .refine(
+      (value) =>
+        !value.days ||
+        (new Set(value.days).size === value.days.length &&
+          value.count <= value.days.length),
+      'Choose distinct days and a target no larger than their number.',
+    ),
   z
     .object({
       kind: z.literal('monthlyDays'),
@@ -148,6 +158,8 @@ export interface Occurrence {
   date: LocalDate;
   status: OccurrenceStatus;
   overdue: boolean;
+  priority?: 'must' | 'suggested';
+  dueDate?: LocalDate;
   log?: RoutineLog;
   weeklyProgress?: { done: number; target: number };
   windowProgress?: {

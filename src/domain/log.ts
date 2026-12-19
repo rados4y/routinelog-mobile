@@ -1,19 +1,14 @@
 import { localDate } from './dates';
 import type { ChecklistResult, Routine, RoutineLog } from './models';
-import { requireCompleteChecklist } from './checklist';
 
 export function createLog(
   routine: Routine,
   date: string,
   status: RoutineLog['status'],
   now = new Date(),
-  checklist: ChecklistResult[] = [],
+  _legacyChecklist: ChecklistResult[] = [],
 ): RoutineLog {
   if (date > localDate(now)) throw new Error('Cannot record a future day.');
-  const completedChecklist =
-    status === 'done'
-      ? requireCompleteChecklist(routine.checklist, checklist)
-      : [];
   return {
     id: `${routine.id}:${date}`,
     routineId: routine.id,
@@ -27,6 +22,5 @@ export function createLog(
     updatedAt: now.toISOString(),
     routineName: routine.name,
     routineIcon: routine.icon,
-    ...(completedChecklist.length ? { checklist: completedChecklist } : {}),
   };
 }

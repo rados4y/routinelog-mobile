@@ -11,7 +11,7 @@ Wykonuj techniczne kroki samodzielnie; nie dawaj kodu do kopiowania ani komend u
 - Nie publikuj OTA ani buildu po nieudanych testach, lint lub typecheck.
 - Sprawdzaj dokumentację Expo przed zmianą SDK, native konfiguracji lub EAS workflow.
 - Obecnie SDK 57. Ekrany działają w Expo Go; widget Android wymaga APK 1.2.0 (versionCode 3) lub nowszego.
-- Zachowuj rejestrację widgetu przed Expo Router w index.ts oraz osłony importów native dla Expo Go/web. Widget używa tego samego store/repozytoriów; nigdy nie omijaj walidacji checklisty.
+- Zachowuj rejestrację widgetu przed Expo Router w index.ts oraz osłony importów native dla Expo Go/web. Widget używa tego samego store/repozytoriów; stosuj te same zasady Must/Should i odstępów po wykonaniu. Checklisty są wycofane.
 - Pliki bridge.tsx i bridge.android.tsx muszą mieć to samo rozszerzenie. Metro wybiera rozszerzenie przed wariantem platformy; bridge.ts przesłania bridge.android.tsx. CI eksportuje Android z --source-maps i uruchamia node scripts/check-widget-bundle.mjs, aby odrzucić taki błąd. Sprawdź to również przed commitem zmian widgetu.
 - Kliknięcia widgetu muszą sprawdzać dzisiejszą datę i wyświetlony status; stare kliknięcia tylko odświeżają widok.
 - Strzałki jasnego widgetu przeglądają daty osobno dla każdej instancji. Poza dzisiaj widok jest tylko do odczytu; wybór wraca do dzisiaj po lokalnej północy. Nie mieszaj preferencji widgetu z repozytoriami rutyn/logów.
@@ -20,7 +20,7 @@ Wykonuj techniczne kroki samodzielnie; nie dawaj kodu do kopiowania ani komend u
 - Brak EXPO_TOKEN nie może psuć zwykłego CI. Po dodaniu tokenu uruchom Link Expo project.
 - Nigdy nie wypisuj ani nie commituj sekretów. EXPO_TOKEN tylko GitHub/EAS/zarządzane środowisko.
 - Czysta domena w src/domain; UI nie używa AsyncStorage bezpośrednio.
-- Notion v2: definicje w bazie Routines, stabilne Routine ID, zakres start/end i checklisty w obie strony. Miesięczne kolumny są projekcją; ich usunięcie nigdy nie usuwa rutyny. Zachowuj archiwalne kolumny, tombstone Archived i jednorazową migrację. Nigdy nie przenoś ponownie starych ustawień miesięcznych po Migration: complete.
+- Notion v2: definicje w bazie Routines, stabilne Routine ID, zakres start/end i częstotliwości w obie strony. Legacy checklisty są tylko archiwalne; nie wymagaj kolumny Checklist. Miesięczne kolumny są projekcją; ich usunięcie nigdy nie usuwa rutyny. Zachowuj archiwalne kolumny, tombstone Archived i jednorazową migrację. Nigdy nie przenoś ponownie starych ustawień miesięcznych po Migration: complete.
 - Widget wypełnia całą wysokość launchera. Nawigacja zmienia tylko jedną instancję jednym renderem; status odświeża pozostałe bez powtarzania tego samego. Nie zmieniaj natywnej biblioteki bez omówienia złożoności z użytkownikiem.
 - Dzienne notatki są osobnymi rekordami po dacie. Zachowuj puste rekordy jako tombstone, kolejkę zapisów i niezapisane drafty. Kolumna Notion z markerem RoutineLog daily notes (v1) nie jest rutyną; scalaj notatki trójstronnie i nigdy nie nadpisuj edytowanego draftu z synchronizacji.
 - Zachowuj historię, lokalne daty i rozróżnienie pending/overdue/missed.
@@ -33,3 +33,5 @@ Wykonuj techniczne kroki samodzielnie; nie dawaj kodu do kopiowania ani komend u
 - Końcowy komunikat krótki: wynik, commit/PR, testy/CI, deploy i jedna konkretna
   czynność telefonu tylko jeśli jest konieczna. Nie oznaczaj testów na urządzeniu jako
   zakończonych bez rzeczywistej weryfikacji.
+
+- Aktywne częstotliwości: daily, weekdays, weeklyTarget z days, interval z afterCompletion=true. Pozostałe typy pozostają tylko do odczytu dawnych rewizji. Każde done resetuje odstęp X lokalnych dni; skip/missed nie resetują. Weekly target: Should na wybranych dniach, Must gdy pozostałe wybrane dni są nie większe od brakujących wykonań; brak dziennych missed w otwartym tygodniu.

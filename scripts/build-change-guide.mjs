@@ -7,7 +7,6 @@ const images = Object.fromEntries(
     'editor',
     'frequency',
     'calendar',
-    'checklist',
     'notes',
     'insights',
   ].map((name) => [

@@ -2,7 +2,6 @@ import { z } from 'zod';
 import {
   categories,
   routineInputSchema,
-  type ChecklistItem,
   type RoutineInput,
 } from '../../../domain/models';
 import { categoryLabels } from '../../../i18n/en';
@@ -26,7 +25,6 @@ export const masterProperties = {
   'End date': { date: {} },
   Time: { rich_text: {} },
   Description: { rich_text: {} },
-  Checklist: { rich_text: {} },
   Active: { checkbox: {} },
   Archived: { checkbox: {} },
   Target: { number: {} },
@@ -86,18 +84,13 @@ export function readMasterInput(
     icon: string('Icon') || '✅',
     category,
     active: props.Active!.checkbox,
-    schedule: parseFrequency(string('Frequency')),
+    schedule: parseFrequency(
+      string('Frequency'),
+      props['Start date']!.date?.start.slice(0, 10),
+    ),
     reminderTime: string('Time') || '08:00',
     note: string('Description'),
-    checklist: string('Checklist')
-      ? string('Checklist')
-          .split('\n')
-          .filter((line) => line.trim().length > 0)
-          .map((line, index) => ({
-            id: `notion-${id}-step-${index}`,
-            text: decodeStep(line),
-          }))
-      : [],
+    checklist: [],
     startDate: props['Start date']!.date?.start.slice(0, 10),
     endDate: props['End date']!.date?.start.slice(0, 10) ?? null,
     target: props.Target!.number ?? null,
@@ -105,7 +98,7 @@ export function readMasterInput(
   });
   if (!input.success)
     throw new Error(
-      'Invalid routine in Notion. Check Name, Category, Time, Description, Checklist and Start/End dates; no local data was removed.',
+      'Invalid routine in Notion. Check Name, Category, Time, Description and Start/End dates; no local data was removed.',
     );
   if (
     input.data.startDate &&
@@ -122,15 +115,6 @@ export function readMasterInput(
     needsIdentityWrite: !string('Routine ID'),
   };
 }
-const encodeStep = (text: string) =>
-  text.replaceAll('\\', '\\\\').replaceAll('\n', '\\n');
-function decodeStep(text: string): string {
-  return text.replace(/\\(\\|n)/g, (_, char: string) =>
-    char === 'n' ? '\n' : char,
-  );
-}
-export const checklistText = (items: ChecklistItem[]) =>
-  items.map((item) => encodeStep(item.text)).join('\n');
 export function routineProperties(
   routineId: string,
   value: MasterValue,
@@ -145,7 +129,6 @@ export function routineProperties(
     'End date': { date: value.endDate ? { start: value.endDate } : null },
     Time: noteWrite(value.reminderTime),
     Description: noteWrite(value.note),
-    Checklist: noteWrite(checklistText(value.checklist)),
     Active: { checkbox: value.active },
     Archived: { checkbox: value.archived },
     Target: { number: value.target },

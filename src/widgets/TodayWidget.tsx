@@ -207,7 +207,7 @@ export function TodayWidget({
                       />
                       <FlexWidget style={{ flex: 1, width: 0 }}>
                         <TextWidget
-                          text={item.name}
+                          text={`${item.status === 'pending' ? (item.priority === 'must' ? 'Must · ' : 'Should · ') : ''}${item.name}`}
                           maxLines={rowHeight < 44 ? 1 : 2}
                           truncate="END"
                           style={{
@@ -225,19 +225,9 @@ export function TodayWidget({
                         alignItems: 'center',
                         justifyContent: 'center',
                       }}
-                      clickAction={
-                        model.isToday
-                          ? item.requiresChecklist
-                            ? 'OPEN_URI'
-                            : 'cycle'
-                          : undefined
-                      }
-                      clickActionData={
-                        item.requiresChecklist
-                          ? { uri: item.checklistUrl }
-                          : item.click
-                      }
-                      accessibilityLabel={`${item.name}. ${statusLabels[item.status]}. ${!model.isToday ? 'View only' : item.requiresChecklist ? 'Open checklist' : nextActionLabel(item.status)}`}
+                      clickAction={model.isToday ? 'cycle' : undefined}
+                      clickActionData={item.click}
+                      accessibilityLabel={`${item.name}. ${statusLabels[item.status]}. ${!model.isToday ? 'View only' : nextActionLabel(item.status)}${item.status === 'pending' ? `. Priority: ${item.priority === 'suggested' ? 'Should' : 'Must'}` : ''}`}
                     >
                       <TextWidget
                         text={symbols[item.status]}

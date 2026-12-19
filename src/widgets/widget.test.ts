@@ -131,18 +131,18 @@ describe('today widget projection and actions', () => {
     ).toBe('stale');
     expect(store.getState().logs).toHaveLength(1);
   });
-  it('opens checklists in the app and cannot complete required steps in the background', async () => {
+  it('completes legacy checklist routines directly in the widget', async () => {
     const { store, r } = await setup(true);
     const item = todayWidgetModel(store.getState().routines, [], clock())
       .items[0]!;
-    expect(item.requiresChecklist).toBe(true);
+    expect(item.requiresChecklist).toBe(false);
     const url = new URL(item.checklistUrl);
     expect(url.searchParams.get('routineId')).toBe(r.id);
     expect(url.searchParams.get('date')).toBe(today);
     expect(await cycleFromWidget(store.getState(), item.click, clock())).toBe(
-      'checklist',
+      'saved',
     );
-    expect(store.getState().logs).toEqual([]);
+    expect(store.getState().logs[0]?.status).toBe('done');
     await store
       .getState()
       .setStatus(r.id, today, 'done', [

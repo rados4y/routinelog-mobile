@@ -14,7 +14,7 @@ test('widget view links select dates, expand routines, focus notes and never cha
   ).toHaveAttribute('aria-expanded', 'true');
   await expect(row).toBeInViewport();
   await expect(row.getByRole('checkbox')).not.toBeChecked();
-  await expect(page).toHaveURL('http://127.0.0.1:8081/');
+  await expect(page).toHaveURL('http://127.0.0.1:5173/');
   await page.getByRole('button', { name: /^Routine details: Wyjście/ }).click();
   await page.goto(
     '/widget-open?focus=routine&date=2026-11-02&routineId=preset-dog',
@@ -79,41 +79,18 @@ test('widget setup explains Android availability without breaking the browser pr
   ).not.toBeChecked();
 });
 
-test('widget deep links require checklist confirmation and allow skipping without a false completion', async ({
+test('retired checklist deep links open Today without silently changing a result', async ({
   page,
 }) => {
-  await openApp(page, '/routines');
-  await page.getByRole('button', { name: 'Add routine', exact: true }).click();
-  await page
-    .getByLabel('Routine name', { exact: true })
-    .fill('Widget checklist');
-  await page.getByRole('button', { name: 'Add step', exact: true }).click();
-  await page.getByLabel('Step 1', { exact: true }).fill('Read a chapter');
-  await page.getByRole('button', { name: 'Save routine', exact: true }).click();
-  const card = page
-    .locator('[data-testid^="routine-"]')
-    .filter({ hasText: 'Widget checklist' });
-  const id = (await card.getAttribute('data-testid'))!.slice('routine-'.length);
-  const url = `/widget-action?routineId=${encodeURIComponent(id)}&date=2026-11-02&expectedStatus=pending`;
-  await page.goto(url);
+  await openApp(page);
+  await page.goto(
+    '/widget-action?routineId=preset-dog&date=2026-11-02&expectedStatus=pending',
+  );
+  const row = page.getByTestId('occurrence-preset-dog');
+  await expect(row.getByRole('checkbox')).not.toBeChecked();
   await expect(
     page.getByRole('button', { name: 'Confirm completion', exact: true }),
-  ).toBeDisabled();
-  await page.getByRole('button', { name: 'Skip', exact: true }).click();
-  const row = page.getByTestId(`occurrence-${id}`);
-  await expect(row.getByRole('checkbox')).toHaveAccessibleName(/\. Skipped\./);
+  ).toHaveCount(0);
   await row.getByRole('checkbox').click();
-  await expect(row.getByRole('checkbox')).toHaveAccessibleName(
-    /\. Unchecked\./,
-  );
-  await page.goto(url);
-  await page
-    .getByRole('checkbox', { name: 'Read a chapter', exact: true })
-    .click();
-  await page
-    .getByRole('button', { name: 'Confirm completion', exact: true })
-    .click();
-  await expect(row.getByRole('checkbox')).toBeChecked();
-  await page.reload();
   await expect(row.getByRole('checkbox')).toBeChecked();
 });

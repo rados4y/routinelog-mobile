@@ -2,7 +2,6 @@ import { z } from 'zod';
 import { addDays, localDate, dateLabel } from '../domain/dates';
 import type { Routine, RoutineLog, OccurrenceStatus } from '../domain/models';
 import { occurrencesForDate } from '../domain/schedule';
-import { nextStatus } from '../domain/status';
 import { categoryColors } from '../theme/colors';
 import type { DailyNote } from '../domain/note';
 import { widgetFocusUrl } from './focus';
@@ -26,6 +25,7 @@ export interface WidgetRoutine {
   icon: string;
   time: string;
   status: OccurrenceStatus;
+  priority: 'must' | 'suggested';
   color: `#${string}`;
   requiresChecklist: boolean;
   click: WidgetClick;
@@ -58,11 +58,9 @@ export function todayWidgetModel(
       icon: routine.icon,
       time: routine.reminderTime,
       status,
+      priority: occurrence.priority ?? 'must',
       color: categoryColors[routine.category],
-      requiresChecklist:
-        isToday &&
-        nextStatus(status) === 'done' &&
-        Boolean(routine.checklist?.length),
+      requiresChecklist: false,
       click: { routineId: routine.id, date, expectedStatus: status },
       checklistUrl: `routinelog://widget-action?routineId=${encodeURIComponent(routine.id)}&date=${date}&expectedStatus=${status}`,
       openUrl: widgetFocusUrl({

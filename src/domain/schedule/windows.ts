@@ -1,5 +1,6 @@
 import { addDays, weekday, weekStart } from '../dates';
 import type { RoutineLog, Schedule } from '../models';
+import { targetDays } from './simplify';
 
 export const monthStart = (date: string) => `${date.slice(0, 7)}-01`;
 export function shiftMonth(date: string, offset: number): string {
@@ -44,6 +45,7 @@ export interface ScheduleWindow {
   end: string;
   target: number;
   due: string;
+  days?: number[];
 }
 function nearbyDates(schedule: Schedule, date: string): string[] {
   const result = new Set<string>();
@@ -101,6 +103,7 @@ export function scheduleWindow(
       end: addDays(start, 6),
       due: start,
       target: schedule.count,
+      days: targetDays(schedule),
     };
   }
   if (schedule.kind === 'monthlyTarget')
@@ -129,6 +132,7 @@ export function windowDone(
         (log) =>
           log.routineId === routineId &&
           log.status === 'done' &&
+          (!window.days || window.days.includes(weekday(log.scheduledFor))) &&
           log.scheduledFor >= window.start &&
           log.scheduledFor <= window.end,
       )

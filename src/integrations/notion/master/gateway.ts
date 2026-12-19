@@ -113,6 +113,7 @@ export class HttpMasterGateway implements MasterGateway {
       if (row.in_trash) continue;
       // Rich text properties may be truncated by Notion's row query.
       for (const [name, rawProperty] of Object.entries(row.properties)) {
+        if (!Object.hasOwn(masterProperties, name)) continue;
         const prop = z
           .object({
             id: z.string(),
@@ -189,7 +190,7 @@ export class HttpMasterGateway implements MasterGateway {
         {
           type: 'text',
           text: {
-            content: `${masterReadyMarker}\nEdit routines here. Monthly tables hold daily results and notes. Checklist: one step per line. Dates are inclusive.`,
+            content: `${masterReadyMarker}\nEdit routines here. Monthly tables hold daily results and notes. Dates are inclusive. Frequencies: daily, selected weekdays, weekly targets on selected weekdays, every X days after completion.`,
           },
         },
       ],

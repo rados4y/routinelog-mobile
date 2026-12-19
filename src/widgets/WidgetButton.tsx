@@ -48,7 +48,8 @@ export function WidgetButton() {
           Tap a routine name to open its details, or its circle to cycle status.
           Tap + to add a task for the displayed day. Task descriptions open
           their editor; today’s task checkboxes toggle directly. Tap the daily
-          note to edit it in the app. Checklists open before completion.
+          note to edit it in the app. Must/Should labels match Today; routines
+          complete directly.
         </Text>
       </Sheet>
     </>

@@ -17,6 +17,7 @@ describe('screen change requests', () => {
       screens.length,
     );
     const sections = screens.flatMap((screen) => screen.sections);
+    expect(screens.some((screen) => screen.id === 'K')).toBe(false);
     expect(new Set(sections.map((section) => section.id)).size).toBe(
       sections.length,
     );
@@ -26,7 +27,6 @@ describe('screen change requests', () => {
       'E6',
       'F2',
       'C2',
-      'K1',
       'N4',
       'I3',
       'S1',

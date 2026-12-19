@@ -1,5 +1,5 @@
 import { localDate } from './dates';
-import { dateSchema, type Routine } from './models';
+import { dateSchema, type Routine, type RoutineLog } from './models';
 import { routineOn } from './routine';
 import { routineForEntry } from './schedule';
 
@@ -12,10 +12,11 @@ export function routineForStatusEntry(
   date: string,
   mode: EntryMode = 'scheduled',
   hasLog = false,
+  logs: RoutineLog[] = [],
 ): Routine | undefined {
   const historical = routineOn(original, date);
   if (hasLog) return historical ?? original;
-  const scheduled = routineForEntry(original, date);
+  const scheduled = routineForEntry(original, date, logs);
   if (scheduled) return scheduled;
   if (mode === 'calendar' && original.active && !original.deletedAt)
     return historical ?? original;
@@ -27,11 +28,12 @@ export function entryBlockReason(
   mode: EntryMode,
   hasLog = false,
   today = localDate(),
+  logs: RoutineLog[] = [],
 ): string | undefined {
   if (!dateSchema.safeParse(date).success) return 'Invalid date.';
   if (date > today)
     return 'Future date — you can record a status on that day or later.';
-  if (!routineForStatusEntry(original, date, mode, hasLog))
+  if (!routineForStatusEntry(original, date, mode, hasLog, logs))
     return mode === 'calendar'
       ? 'This routine is paused. Enable it to add an entry.'
       : 'This routine is not scheduled for this day.';

@@ -7,7 +7,7 @@ import { seedOnce, seedKey, seedVersion } from './seed';
 
 const now = new Date('2026-11-02T12:00:00');
 describe('reference routine migration', () => {
-  it('creates all five named presets, with three pending on the reference Monday', async () => {
+  it('creates all five named presets, with four pending on the reference Monday', async () => {
     const repos = repositories(new MemoryStorage());
     await seedOnce(repos, now);
     const routines = await repos.routines.list();
@@ -19,7 +19,12 @@ describe('reference routine migration', () => {
       occurrencesForDate(routines, [], '2026-11-02', now).map(
         (item) => item.routine.id,
       ),
-    ).toEqual(['preset-pawel', 'preset-parents', 'preset-dog']);
+    ).toEqual([
+      'preset-pawel',
+      'preset-piotrek',
+      'preset-parents',
+      'preset-dog',
+    ]);
   });
   it('archives the previous routines and preserves their completion history', async () => {
     const repos = repositories(new MemoryStorage());

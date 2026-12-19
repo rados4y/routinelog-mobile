@@ -29,7 +29,14 @@ describe('master Notion schema and encoding', () => {
       { kind: 'daily' },
       { kind: 'weekdays', days: [1, 3, 5] },
       { kind: 'weekdays', days: [2, 4], flexible: true },
-      { kind: 'weeklyTarget', count: 3 },
+      { kind: 'weeklyTarget', count: 3, days: [1, 2, 3, 4, 5, 6, 7] },
+      { kind: 'weeklyTarget', count: 1, days: [6, 7] },
+      {
+        kind: 'interval',
+        every: 15,
+        anchor: '2026-11-02',
+        afterCompletion: true,
+      },
       { kind: 'monthlyTarget', count: 5 },
       { kind: 'interval', every: 30, anchor: '2026-11-01' },
       { kind: 'monthlyDays', days: [15], lastDay: true, flexible: true },
@@ -45,6 +52,14 @@ describe('master Notion schema and encoding', () => {
     for (const schedule of schedules)
       expect(parseFrequency(frequencyText(schedule))).toEqual(schedule);
     expect(parseFrequency('codziennie')).toEqual({ kind: 'daily' });
+    expect(
+      parseFrequency('Every 15 days after completion', '2026-11-02'),
+    ).toEqual({
+      kind: 'interval',
+      every: 15,
+      anchor: '2026-11-02',
+      afterCompletion: true,
+    });
     expect(parseFrequency('Monday–Friday')).toEqual({
       kind: 'weekdays',
       days: [1, 2, 3, 4, 5],
@@ -78,9 +93,7 @@ describe('master Notion schema and encoding', () => {
       startDate: value.startDate,
       endDate: value.endDate,
     });
-    expect(decoded.input.checklist?.map((item) => item.text)).toEqual(
-      value.checklist.map((item) => item.text),
-    );
+    expect(decoded.input.checklist?.map((item) => item.text)).toEqual([]);
     expect(decoded.routineId).toBe('stable-id');
     const blank = readMasterInput(
       withTypes(
@@ -116,10 +129,7 @@ describe('master Notion schema and encoding', () => {
     );
     expect(decoded.needsIdentityWrite).toBe(true);
     expect(decoded.routineId).toBe('notion-fresh-page');
-    expect(decoded.input.checklist?.map((step) => step.text)).toEqual([
-      'First step',
-      'Second step',
-    ]);
+    expect(decoded.input.checklist?.map((step) => step.text)).toEqual([]);
   });
   it('rejects a malformed schema or invalid dates instead of treating a row as deleted', () => {
     const props = withTypes(
@@ -192,7 +202,7 @@ describe('master Notion schema and encoding', () => {
       ([, init]) => init.method === 'PATCH',
     );
     expect(patch?.[0]).toBe('https://api.notion.com/v1/pages/page');
-    expect(JSON.parse(String(patch?.[1].body))).toHaveProperty(
+    expect(JSON.parse(String(patch?.[1].body))).not.toHaveProperty(
       'properties.Checklist',
     );
     request.mockImplementation(async (url) => {

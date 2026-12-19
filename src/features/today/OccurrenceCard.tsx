@@ -79,6 +79,24 @@ export function OccurrenceCard({
               {routine.name}
             </Text>
             <Text style={[common.small, { fontSize: 11, lineHeight: 15 }]}>
+              {status === 'pending' && (
+                <Text
+                  style={{
+                    color:
+                      occurrence.priority === 'suggested'
+                        ? colors.accentLight
+                        : colors.warning,
+                    fontWeight: '700',
+                  }}
+                >
+                  {occurrence.priority === 'suggested'
+                    ? 'Should · '
+                    : 'Must · '}
+                </Text>
+              )}
+              {windowProgress
+                ? `${windowProgress.done}/${windowProgress.target} · `
+                : ''}
               {routine.reminderTime} · {categoryLabels[routine.category]}
             </Text>
           </View>
@@ -86,7 +104,7 @@ export function OccurrenceCard({
         </Pressable>
         <Pressable
           accessibilityRole="checkbox"
-          accessibilityLabel={`Status: ${routine.name}. ${statusLabels[explicitStatus]}. ${nextActionLabel(explicitStatus)}`}
+          accessibilityLabel={`Status: ${routine.name}. ${statusLabels[explicitStatus]}. ${nextActionLabel(explicitStatus)}${status === 'pending' ? `. Priority: ${occurrence.priority === 'suggested' ? 'Should' : 'Must'}` : ''}`}
           accessibilityState={{ checked, disabled: future || saving }}
           aria-checked={checked}
           disabled={future || saving}
@@ -164,11 +182,6 @@ export function OccurrenceCard({
               ? ` · ${windowProgress.done}/${windowProgress.target} this period`
               : ''}
           </Text>
-          {!!routine.checklist?.length && (
-            <Text style={common.small}>
-              {routine.checklist.length} steps to confirm
-            </Text>
-          )}
           {!!routine.note && (
             <Text style={common.subtitle}>{routine.note}</Text>
           )}

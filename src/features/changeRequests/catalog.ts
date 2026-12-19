@@ -26,7 +26,7 @@ export const screens: GuideScreen[] = [
     purpose:
       "The selected day's routines, one-off tasks and editable daily note.",
     logic:
-      'The schedule and date range determine the plan. Status cycles unchecked → done → not done → skipped → unchecked. Future results are blocked; future notes are allowed. Required steps open the checklist before completion.',
+      'The schedule and date range determine the plan. Status cycles unchecked → done → not done → skipped → unchecked. Future results are blocked; future notes are allowed. Pending rows show Must or Should. Completing an interval habit hides it until its next due date.',
     sections: [
       section(
         'T1',
@@ -125,11 +125,6 @@ export const screens: GuideScreen[] = [
         'Reusable instruction/note and pause/resume switch.',
       ),
       section(
-        'E4',
-        'Checklist',
-        'Add or remove up to 30 steps. Every new completion requires all required steps.',
-      ),
-      section(
         'E6',
         'Date range',
         'Inclusive start and optional end date. Existing results are kept outside a revised range.',
@@ -147,17 +142,17 @@ export const screens: GuideScreen[] = [
     image: 'frequency',
     purpose: 'Choose when a routine is due.',
     logic:
-      'Confirm applies to the editor; Save routine persists it. Flexible schedules stay available until due work is resolved. Period targets are assessed after the window ends, without daily failures during an open window.',
+      'Confirm applies to the editor; Save routine persists it. Daily and selected weekdays are Must. Weekly selected-day targets are Should until remaining eligible days equal missing executions, then Must. Every X days rests after completion and is Must from its next due date until completed.',
     sections: [
       section(
         'F1',
         'Frequency mode',
-        'Daily, weekdays, month days/Last, ordinal weekdays, yearly dates, N per week/month or every N days.',
+        'Exactly four options: Daily, Selected days, Times per selected days, Every X days.',
       ),
       section(
         'F2',
         'Frequency options',
-        'Day grid, flexible toggle, target count or interval and anchor date.',
+        'Select weekdays, set a weekly count (no greater than the selected days), or enter X whole calendar days. There are no flexible/calendar-month/yearly options.',
       ),
       section(
         'F3',
@@ -184,26 +179,6 @@ export const screens: GuideScreen[] = [
         'C3',
         'Date context',
         'Selected date, result and blocked-entry explanation, if any.',
-      ),
-    ],
-  },
-  {
-    id: 'K',
-    name: 'Completion checklist',
-    image: 'checklist',
-    purpose: 'Confirm every required step before completing a routine.',
-    logic:
-      'Each new completion starts fresh. Cancel leaves the result unchanged. Definitions sync with Notion; confirmation evidence stays local.',
-    sections: [
-      section(
-        'K1',
-        'Step list',
-        'Check each step; checked/total progress updates.',
-      ),
-      section(
-        'K2',
-        'Completion actions',
-        'Confirm unlocks after all steps. Not done, Skip and Cancel are also available.',
       ),
     ],
   },
@@ -269,7 +244,7 @@ export const screens: GuideScreen[] = [
       section(
         'S1',
         'Master Routines database',
-        'One row per routine: stable ID, frequency, inclusive dates, full description, checklist, active/archive flags and optional target/unit.',
+        'One row per routine: stable ID, frequency, inclusive dates, full description, active/archive flags and optional target/unit.',
       ),
       section(
         'S2',
@@ -303,7 +278,7 @@ export const screens: GuideScreen[] = [
       section(
         'W2',
         'Routine rows',
-        'Routines heading with +. Tap a row to expand Edit in app; the separate status control cycles today only. Required checklists open the app for confirmation.',
+        'Routines heading with +. Tap a row to expand Edit in app; the separate status control cycles today only. Must/Should matches Today; completion works directly in the widget.',
       ),
       section(
         'W3',

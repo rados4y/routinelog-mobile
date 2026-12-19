@@ -90,7 +90,7 @@ describe('Notion routine migration metadata', () => {
     expect(patches[0]?.[0]).toBe('https://api.notion.com/v1/databases/db');
     expect(JSON.parse(String(patches[0]?.[1].body))).toEqual({
       description: text(
-        `${masterReadyMarker}\nEdit routines here. Monthly tables hold daily results and notes. Checklist: one step per line. Dates are inclusive.`,
+        `${masterReadyMarker}\nEdit routines here. Monthly tables hold daily results and notes. Dates are inclusive. Frequencies: daily, selected weekdays, weekly targets on selected weekdays, every X days after completion.`,
       ),
     });
   });

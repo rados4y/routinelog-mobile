@@ -2,6 +2,7 @@ import { createStore } from 'zustand/vanilla';
 import { taskActions, type TaskActions } from './taskActions';
 import type { Repositories } from '../data/repositories';
 import { seedOnce } from '../data/seed';
+import { migrateFrequencies } from '../data/migrateFrequencies';
 import { localDate } from '../domain/dates';
 import { createLog } from '../domain/log';
 import type {
@@ -11,11 +12,7 @@ import type {
   RoutineInput,
   RoutineLog,
 } from '../domain/models';
-import { createRoutine, routineOn, updateRoutine } from '../domain/routine';
-import {
-  ChecklistIncompleteError,
-  requireCompleteChecklist,
-} from '../domain/checklist';
+import { createRoutine, updateRoutine } from '../domain/routine';
 import {
   entryBlockReason,
   EntryUnavailableError,
@@ -81,7 +78,6 @@ export function createRoutineStore(
       } catch (error) {
         set({
           error:
-            error instanceof ChecklistIncompleteError ||
             error instanceof EntryUnavailableError
               ? error.message
               : 'Could not save changes. Your previous data is unchanged. Try again.',
@@ -158,17 +154,6 @@ export function createRoutineStore(
         const current = get().logs.find((item) => item.id === id);
         if (JSON.stringify(current) !== JSON.stringify(expected)) return false;
         return perform(async () => {
-          if (next?.status === 'done' && current?.status !== 'done') {
-            const routine = get().routines.find(
-              (item) => item.id === next.routineId,
-            );
-            requireCompleteChecklist(
-              routine
-                ? (routineOn(routine, next.scheduledFor) ?? routine).checklist
-                : [],
-              next.checklist,
-            );
-          }
           if (next) await repos.logs.save(next);
           else await repos.logs.remove(id);
           set({
@@ -186,6 +171,7 @@ export function createRoutineStore(
         set({ loading: true, error: null });
         try {
           await seedOnce(repos, clock());
+          await migrateFrequencies(repos, clock());
           const [routines, logs, notes, tasks] = await Promise.all([
             repos.routines.list(),
             repos.logs.list(),
@@ -252,6 +238,7 @@ export function createRoutineStore(
             mode,
             Boolean(existing),
             localDate(clock()),
+            get().logs,
           );
           if (reason) throw new EntryUnavailableError(reason);
           const routine = routineForStatusEntry(
@@ -259,6 +246,7 @@ export function createRoutineStore(
             date,
             mode,
             Boolean(existing),
+            get().logs,
           );
           if (!routine) throw new EntryUnavailableError('Routine unavailable.');
           const log = createLog(routine, date, status, clock(), checklist);

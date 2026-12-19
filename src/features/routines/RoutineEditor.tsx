@@ -14,7 +14,6 @@ import {
   categories,
   routineInputSchema,
   type RoutineInput,
-  type ChecklistItem,
   type Schedule,
 } from '../../domain/models';
 import { useRoutines } from '../../store/useRoutines';
@@ -24,7 +23,6 @@ import { Chip, ScheduleEditor } from './ScheduleEditor';
 import { categoryLabels } from '../../i18n/en';
 import { localDate } from '../../domain/dates';
 import { routineStartDate } from '../../domain/routine';
-import { ChecklistEditor } from './ChecklistEditor';
 
 const emojis = [
   '🎓',
@@ -63,9 +61,6 @@ export function RoutineEditor() {
   const [schedule, setSchedule] = useState<Schedule>(
     existing?.schedule ?? { kind: 'daily' },
   );
-  const [checklist, setChecklist] = useState<ChecklistItem[]>(
-    existing?.checklist ?? [],
-  );
   const [startDate, setStartDate] = useState(
     existing ? routineStartDate(existing) : localDate(),
   );
@@ -82,12 +77,15 @@ export function RoutineEditor() {
       icon,
       category,
       active,
-      schedule,
+      schedule:
+        schedule.kind === 'interval'
+          ? { ...schedule, anchor: startDate.trim(), afterCompletion: true }
+          : schedule,
       target: existing?.target ?? null,
       unit: existing?.unit ?? null,
       reminderTime: time.trim(),
       note: note.trim(),
-      checklist,
+      checklist: [],
       startDate: startDate.trim(),
       endDate: endDate.trim() || null,
     });
@@ -97,9 +95,7 @@ export function RoutineEditor() {
     }
     if (!parsed.success) {
       setError(
-        parsed.error.issues.some((issue) => issue.path[0] === 'checklist')
-          ? 'Fill in or remove empty steps. Each step can contain up to 200 characters.'
-          : 'Check the name, icon, time (HH:MM), schedule and date range (YYYY-MM-DD). Select at least one day; intervals must be whole numbers from 1 to 3650 and the first date must use YYYY-MM-DD.',
+        'Check the name, time, selected days, completion target and date range.',
       );
       return;
     }
@@ -250,7 +246,6 @@ export function RoutineEditor() {
             Dates limit your plan. Existing results are kept.
           </Text>
         </View>
-        <ChecklistEditor items={checklist} onChange={setChecklist} />
         {!!error && (
           <Text
             accessibilityRole="alert"

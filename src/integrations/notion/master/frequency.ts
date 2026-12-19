@@ -1,5 +1,6 @@
 import { scheduleSchema, type Schedule } from '../../../domain/models';
 import { parsePlan } from '../descriptions';
+import { targetDays } from '../../../domain/schedule/simplify';
 const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const daysText = (days: number[]) =>
   days.map((day) => weekdays[day - 1]).join(', ');
@@ -23,9 +24,9 @@ export function frequencyText(schedule: Schedule): string {
     case 'weekdays':
       return `Weekly days: ${daysText(schedule.days)}${suffix}`;
     case 'interval':
-      return `Every ${schedule.every} days from ${schedule.anchor}`;
+      return `Every ${schedule.every} days${schedule.afterCompletion ? ' after completion' : ''} from ${schedule.anchor}`;
     case 'weeklyTarget':
-      return `${schedule.count}x/week`;
+      return `${schedule.count}x/week on ${daysText(targetDays(schedule))}`;
     case 'monthlyTarget':
       return `${schedule.count}x/month`;
     case 'monthlyDays':
@@ -42,12 +43,16 @@ export function frequencyText(schedule: Schedule): string {
       return `Yearly dates: ${schedule.dates.map((date) => `${date.day}.${date.month}`).join(', ')}${suffix}`;
   }
 }
-export function parseFrequency(text: string): Schedule {
+export function parseFrequency(text: string, anchor = '1970-01-01'): Schedule {
   const flexible = /;\s*flexible$/i.test(text.trim());
   const plain = text.trim().replace(/;\s*flexible$/i, '');
-  const weekly = /^(\d+)[x×]\s*\/\s*week$/i.exec(plain);
+  const weekly = /^(\d+)[x×]\s*\/\s*week(?:\s+on\s+(.+))?$/i.exec(plain);
   const monthly = /^(\d+)[x×]\s*\/\s*month$/i.exec(plain);
   const interval = /^Every (\d+) days? from (\d{4}-\d{2}-\d{2})$/i.exec(plain);
+  const completedInterval =
+    /^Every (\d+) days? after completion(?: from (\d{4}-\d{2}-\d{2}))?$/i.exec(
+      plain,
+    );
   const days = /^Weekly days:\s*(.+)$/i.exec(plain);
   const monthDays = /^Monthly days:\s*(.+)$/i.exec(plain);
   const monthWeeks = /^Monthly weeks:\s*(.+);\s*weekdays:\s*(.+)$/i.exec(plain);
@@ -56,9 +61,21 @@ export function parseFrequency(text: string): Schedule {
   if (!plain || /^Every day$/i.test(plain)) result = { kind: 'daily' };
   else if (/^Monday[–-]Friday$/i.test(plain))
     result = { kind: 'weekdays', days: [1, 2, 3, 4, 5] };
-  else if (weekly) result = { kind: 'weeklyTarget', count: Number(weekly[1]) };
+  else if (weekly)
+    result = {
+      kind: 'weeklyTarget',
+      count: Number(weekly[1]),
+      ...(weekly[2] ? { days: parseDays(weekly[2]) } : {}),
+    };
   else if (monthly)
     result = { kind: 'monthlyTarget', count: Number(monthly[1]) };
+  else if (completedInterval)
+    result = {
+      kind: 'interval',
+      every: Number(completedInterval[1]),
+      anchor: completedInterval[2] ?? anchor,
+      afterCompletion: true,
+    };
   else if (interval)
     result = {
       kind: 'interval',

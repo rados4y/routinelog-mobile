@@ -76,6 +76,9 @@ def widget_item(label, name):
             return root, node
         widget = find_label(root, 'RoutineLog today')
         if widget is None:
+            # During a redraw only the launcher's host label may be accessible.
+            widget = find_label(root, 'RoutineLog Today')
+        if widget is None:
             raise RuntimeError('Launcher widget is missing while looking for ' + label)
         left, top, right, bottom = map(int, re.findall(r'\d+', widget.attrib['bounds']))
         x = (left + right) // 2
@@ -310,10 +313,11 @@ try:
             time.sleep(2)
             root = screen('app')
             button = find_label(root, 'Add home-screen widget')
-            if button is not None and find_label(root, 'Add routine') is not None:
+            priority_ready = any('Priority: Must' in node.attrib.get('content-desc', '') or 'Priority: Should' in node.attrib.get('content-desc', '') for node in root.iter('node'))
+            if button is not None and find_label(root, 'Add routine') is not None and priority_ready:
                 break
-        if button is not None and find_label(root, 'Add routine') is not None:
-            print('Compatible sectioned Daily OTA is loaded; native checks can start.')
+        if button is not None and find_label(root, 'Add routine') is not None and priority_ready:
+            print('Compatible frequency OTA is loaded; Must/Should labels are available.')
             break
         button = None
         print('Waiting for the compatible OTA download; retrying a cold launch.')

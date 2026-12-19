@@ -5,7 +5,7 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   use: {
-    baseURL: 'http://127.0.0.1:8081',
+    baseURL: 'http://127.0.0.1:5173',
     viewport: { width: 393, height: 851 },
     launchOptions: {
       executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
@@ -16,7 +16,7 @@ export default defineConfig({
   },
   webServer: {
     command: 'node scripts/serve-web.mjs',
-    url: 'http://127.0.0.1:8081',
+    url: 'http://127.0.0.1:5173',
     reuseExistingServer: !process.env.CI,
   },
 });
