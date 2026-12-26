@@ -33,10 +33,14 @@ export function TaskSection({
     : undefined;
   const unavailable =
     openRequest !== undefined && Boolean(taskId) && !requestedTask;
+  const expiredNewRequest =
+    openRequest !== undefined && !taskId && date < today;
   // Today keys this section by navigation request. Opening initializes once;
   // incoming sync data never resets the draft while the user is typing.
   const [editor, setEditor] = useState<{ task?: DailyTask } | null>(
-    openRequest !== undefined && !unavailable ? { task: requestedTask } : null,
+    openRequest !== undefined && !unavailable && !expiredNewRequest
+      ? { task: requestedTask }
+      : null,
   );
   const selected = tasksForDate(tasks, date);
   return (
@@ -50,6 +54,11 @@ export function TaskSection({
       {unavailable && (
         <Text accessibilityRole="alert" style={common.small}>
           That task is no longer available.
+        </Text>
+      )}
+      {expiredNewRequest && (
+        <Text accessibilityRole="alert" style={common.small}>
+          Select today or a future day to add a task.
         </Text>
       )}
       {!selected.length && (

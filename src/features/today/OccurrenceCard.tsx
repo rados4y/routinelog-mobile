@@ -18,6 +18,7 @@ import {
 } from '../../components/KeyboardAwareScrollView';
 import { dailyStyles } from './DailySection';
 import { Button } from '../../components/Button';
+import { suggestionColor } from '../../theme/suggestion';
 
 export function OccurrenceCard({
   occurrence,
@@ -53,6 +54,7 @@ export function OccurrenceCard({
   const explicitStatus = occurrence.log?.status ?? 'pending';
   const saving = useRoutines((state) => state.saving);
   const checked = status === 'done';
+  const suggested = status === 'pending' && occurrence.priority === 'suggested';
   return (
     <View
       ref={card}
@@ -70,31 +72,33 @@ export function OccurrenceCard({
           }
           style={dailyStyles.body}
         >
-          <HabitIcon routine={routine} small />
+          <HabitIcon
+            routine={routine}
+            small
+            tint={suggested ? suggestionColor : undefined}
+          />
           <View style={common.grow}>
             <View
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
+              style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 6 }}
             >
-              <Text
-                numberOfLines={2}
-                style={[styles.name, { flex: 1 }, checked && styles.done]}
-              >
-                {routine.name}
-              </Text>
-              {status === 'pending' && occurrence.priority === 'suggested' && (
+              {suggested && (
                 <View
                   accessible
                   testID="suggested-priority"
                   accessibilityRole="image"
                   accessibilityLabel="Suggested today"
+                  style={{ paddingTop: 1 }}
                 >
-                  <Icon
-                    name="suggestion"
-                    size={16}
-                    color={colors.accentLight}
-                  />
+                  <Icon name="suggestion" size={16} color={suggestionColor} />
                 </View>
               )}
+              <Text
+                testID="habit-name"
+                numberOfLines={2}
+                style={[styles.name, { flex: 1 }, checked && styles.done]}
+              >
+                {routine.name}
+              </Text>
             </View>
             <Text style={[common.small, { fontSize: 11, lineHeight: 15 }]}>
               {windowProgress

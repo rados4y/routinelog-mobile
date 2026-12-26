@@ -129,7 +129,7 @@ Pola `value`, `unit` i `target` są przygotowane do późniejszych celów ilośc
 ### Frequencies and Must/Should
 
 The editor offers exactly four options. Both Today and the Android widget use the
-same pure scheduling engine. Required (Must) is the default, unmarked appearance; a small lightbulb marks a suggested (Should) habit. Priority names remain available to screen readers without written labels in the rows.
+same pure scheduling engine. Required (Must) is the default, unmarked appearance; a purple icon tile and a small outlined diamond immediately before the name mark a pending suggested (Should) habit. Required habits and saved results retain their category colours. The widget uses the same purple for its solid left line and diamond. Priority names remain available to screen readers without written labels in the rows.
 
 | Option                  | Behavior                                                                                                                                                                                                                                                                                                            |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -463,7 +463,7 @@ References: [Expo SDK 57 WebView](https://docs.expo.dev/versions/v57.0.0/sdk/web
 
 Today displays matching Routines → Tasks → Daily note sections, each with its own +. Tasks + creates a task with just a description (up to 2,000 characters); the selected day supplies the date. Today and future days allow creation. Routines + opens the routine editor. Tasks have no title, checklist, recurrence or time. Completion toggles Pending/Done; future completion is blocked. Editing preserves the assigned date, deletion requires confirmation, and unfinished tasks never roll forward automatically or affect routine statistics. Explicit Postpone moves the same task by one assigned day with guarded Undo.
 
-The widget shows tasks for its selected date. The Tasks section + opens a dedicated minimal keyboard-ready task dialog; Enter/Done saves and returns to the Android launcher. The full Daily screen is not opened for creation. Tapping a description expands Edit in app and, for unfinished tasks today, Postpone. Today’s task checkbox toggles directly in the widget, with stale-tap protection. Other dates’ statuses remain read-only. The widget keeps its allocated height.
+The widget shows tasks for its selected date. Tasks + opens Daily with that date selected, expands its inline task field and focuses the keyboard. Enter/Done saves and keeps the app on Daily. Tapping a description expands Edit in app and, for unfinished tasks today, Postpone. Today’s task checkbox toggles directly in the widget, with stale-tap protection. Other dates’ statuses remain read-only. The widget keeps its allocated height.
 
 Task records use a separate repository/namespace `@routinelog/v1/task/` and domain module `src/domain/task.ts`. Deletions persist as tombstones. Existing routine/note records need no migration.
 
@@ -492,16 +492,17 @@ the final submitted text in the draft and allow retry. Canceling typed text stil
 requires confirmation. The task keeps the selected local day and existing Notion
 repository/sync behavior.
 
-The widget + opens `routinelog://widget-add-task?date=YYYY-MM-DD`, a minimal task
-entry dialog with the keyboard ready. On Android, a completed save or explicit
-close returns to the launcher; on web/iOS it returns to the prior app screen.
-Invalid/past links cannot create tasks. Legacy widget-open links remain supported.
-The foreground widget refresh is flushed on backgrounding, so saved tasks appear
-in the widget. Remote Notion sync follows the existing foreground/offline policy;
-background widget interactions are not a promise of immediate server sync.
+The widget Tasks + opens
+`routinelog://widget-open?focus=new-task&date=YYYY-MM-DD`. Daily selects that local
+date, expands its existing inline task editor and focuses the description above
+the keyboard. Enter/Done saves and leaves the app on Daily. There is no separate
+quick-entry dialog or automatic exit to the launcher. Previously rendered
+`widget-add-task?date=YYYY-MM-DD` links redirect to the same Daily editor.
+Invalid legacy links show an error; past dates cannot create tasks. Editing an
+existing past task remains supported. The foreground widget refresh is flushed
+on backgrounding, so saved tasks appear when returning home. Notion follows the
+existing foreground/offline sync policy.
 
 Android [RemoteViews](https://developer.android.com/reference/android/widget/RemoteViews)
-widgets do not support `EditText` or custom descendants. The current native widget
-library likewise offers no editable text primitive. Consequently this is quick
-entry launched by the widget, not a literal input hosted on the home screen.
-It uses the installed runtime and requires no new native dependency or APK.
+widgets cannot host editable text fields. Task text is edited in the app. This
+uses the installed runtime and requires no new native dependency or APK.
