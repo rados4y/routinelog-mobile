@@ -26,7 +26,7 @@ export const screens: GuideScreen[] = [
     purpose:
       "The selected day's routines, one-off tasks and editable daily note.",
     logic:
-      'The schedule and date range determine the plan. Status cycles unchecked → done → not done → skipped → unchecked. Future results are blocked; future notes are allowed. Required habits are unmarked; suggested habits show a small lightbulb icon, with spoken priority for accessibility. Completing an interval habit hides it until its next due date.',
+      'The schedule and date range determine the plan. Status cycles unchecked → done → not done → skipped → unchecked. Future results are blocked; future notes are allowed. Required habits keep their category colours. Pending suggestions have a purple icon tile and a small diamond immediately before their name, with spoken priority for accessibility. Completing an interval habit hides it until its next due date.',
     sections: [
       section(
         'T1',
@@ -278,7 +278,7 @@ export const screens: GuideScreen[] = [
       section(
         'W2',
         'Routine rows',
-        'Routines heading with +. Tap a row to expand Edit in app; the separate status control cycles today only. A small lightbulb marks suggestions; required habits have no priority decoration. The rows are denser, and completion works directly in the widget.',
+        'Routines heading with +. Tap a row to expand Edit in app; the separate status control cycles today only. Pending suggestions have a purple solid left line and diamond immediately before their name. Required habits and saved results keep category colours. The rows are compact, and completion works directly in the widget.',
       ),
       section(
         'W3',
@@ -288,7 +288,7 @@ export const screens: GuideScreen[] = [
       section(
         'W4',
         'Task rows',
-        'Tasks heading + opens a dedicated keyboard-ready quick-entry dialog for the displayed day. Enter/Done saves and returns to the Android launcher. Rows expand Edit in app and, today only, Postpone for unfinished tasks. Status icons toggle directly today; Postpone moves the same task one day forward and offers guarded Undo.',
+        'Tasks heading + opens Daily on the displayed day, expands its inline task field and focuses the keyboard. Enter/Done saves there and leaves Daily open. Rows expand Edit in app and, today only, Postpone for unfinished tasks. Status icons toggle directly today; Postpone moves the same task one day forward and offers guarded Undo.',
       ),
     ],
   },
@@ -313,21 +313,21 @@ export const screens: GuideScreen[] = [
   },
   {
     id: 'Q',
-    name: 'Widget quick task entry',
+    name: 'Widget task entry in Daily',
     image: 'quick-task',
-    purpose: 'Create a task from the widget with one focused text field.',
+    purpose: 'Open the app task field directly from the widget.',
     logic:
-      'Android widgets cannot host an editable text field. Tasks + opens this minimal dialog, not the full Daily page. Enter/Done saves locally and returns to the launcher on Android; the widget refreshes. The assigned day comes from the widget. Old or invalid dates are rejected; canceling typed text requires discard confirmation.',
+      'Tasks + selects the widget day in Daily, expands its inline task editor and focuses the description. Enter/Done saves locally and keeps Daily open. Cached widget-add-task links use the same flow. Past dates cannot create tasks; invalid legacy links show an error. Canceling typed text requires discard confirmation.',
     sections: [
       section(
         'Q1',
         'Task text',
-        'Autofocused single-line description; Enter/Done or Add task saves once. Failed saves retain the text for retry.',
+        'The existing Daily task field is autofocused and brought above the keyboard. Enter/Done or Add task saves once. Failed saves retain the text for retry.',
       ),
       section(
         'Q2',
-        'Return to widget',
-        'After a successful save or explicit close, return to the launcher on Android. No task is created just by opening the dialog.',
+        'Save in Daily',
+        'Saving or closing the inline editor leaves the app on Daily. Return home normally to see the updated widget. Opening the field alone creates no task.',
       ),
     ],
   },

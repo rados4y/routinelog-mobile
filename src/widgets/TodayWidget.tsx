@@ -12,7 +12,7 @@ import { TaskWidgetRow } from './TaskWidgetRow';
 import { WidgetSection } from './WidgetSection';
 import { WidgetDetails } from './WidgetDetails';
 import type { WidgetView } from './viewState';
-import { suggestionSvg } from '../theme/suggestion';
+import { suggestionColor, suggestionSvg } from '../theme/suggestion';
 
 // The launcher widget deliberately uses the light reference design, independent
 // of the app's dark theme. Native widget primitives render without React hooks.
@@ -209,7 +209,7 @@ export function TodayWidget({
                       {item.status === 'pending' &&
                         item.priority === 'suggested' && (
                           <SvgWidget
-                            svg={suggestionSvg('#a82549')}
+                            svg={suggestionSvg(suggestionColor)}
                             style={{ width: 16, height: 16, marginRight: 6 }}
                           />
                         )}

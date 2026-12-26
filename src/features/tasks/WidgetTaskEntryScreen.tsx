@@ -1,44 +1,41 @@
-import { useLocalSearchParams, router } from 'expo-router';
-import { BackHandler, Keyboard, Platform, Text, View } from 'react-native';
+import { Redirect, useLocalSearchParams, router } from 'expo-router';
+import { Text, View } from 'react-native';
 import { z } from 'zod';
 import { Button } from '../../components/Button';
 import { localDate } from '../../domain/dates';
 import { dateSchema } from '../../domain/models';
 import { common, colors } from '../../theme';
-import { TaskEditor } from './TaskEditor';
 
 const paramsSchema = z.object({ date: dateSchema });
 
-// App widgets use RemoteViews, which do not support EditText. This route opens
-// only the focused composer and returns to the launcher after save/cancel.
+// Previously rendered widgets may still use this URI. Open the same inline
+// Daily editor as current widgets rather than a separate quick-entry dialog.
 export function WidgetTaskEntryScreen() {
   const parsed = paramsSchema.safeParse(useLocalSearchParams());
-  const close = () => {
-    Keyboard.dismiss();
-    if (router.canGoBack()) router.back();
-    else router.replace('/');
-    if (Platform.OS === 'android')
-      requestAnimationFrame(() => BackHandler.exitApp());
-  };
   const valid = parsed.success && parsed.data.date >= localDate();
+  if (valid)
+    return (
+      <Redirect
+        href={{
+          pathname: '/widget-open',
+          params: { focus: 'new-task', date: parsed.data.date },
+        }}
+      />
+    );
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
-      {valid ? (
-        <TaskEditor
-          key={parsed.data.date}
-          date={parsed.data.date}
-          onClose={close}
-        />
-      ) : (
-        <View
-          style={{ flex: 1, justifyContent: 'center', padding: 24, gap: 16 }}
-        >
-          <Text accessibilityRole="alert" style={common.text}>
-            Select today or a future day in the widget to add a task.
-          </Text>
-          <Button label="Close" onPress={close} />
-        </View>
-      )}
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: colors.background,
+        justifyContent: 'center',
+        padding: 24,
+        gap: 16,
+      }}
+    >
+      <Text accessibilityRole="alert" style={common.text}>
+        Select today or a future day in the widget to add a task.
+      </Text>
+      <Button label="Close" onPress={() => router.replace('/')} />
     </View>
   );
 }

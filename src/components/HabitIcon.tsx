@@ -7,9 +7,11 @@ export { categoryColors } from '../theme/colors';
 export function HabitIcon({
   routine,
   small = false,
+  tint,
 }: {
   routine: Pick<RoutineInput, 'icon' | 'category'>;
   small?: boolean;
+  tint?: `#${string}`;
 }) {
   const glyph: IconName | undefined =
     routine.icon === '🎓' || routine.icon === '📚'
@@ -21,10 +23,11 @@ export function HabitIcon({
           : undefined;
   return (
     <View
+      testID="habit-icon"
       style={[
         styles.icon,
         small && styles.small,
-        { backgroundColor: categoryColors[routine.category] },
+        { backgroundColor: tint ?? categoryColors[routine.category] },
       ]}
     >
       {glyph ? (

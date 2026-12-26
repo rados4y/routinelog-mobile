@@ -134,6 +134,21 @@ test('Today marks only suggested habits with an icon and respects completion int
   await expect(page.getByTestId('occurrence-preset-dog')).not.toContainText(
     'Should',
   );
+  const optionalRow = page.getByTestId('occurrence-preset-dog');
+  const marker = optionalRow.getByTestId('suggested-priority');
+  const name = optionalRow.getByTestId('habit-name');
+  const markerBounds = await marker.boundingBox();
+  const nameBounds = await name.boundingBox();
+  expect(markerBounds!.x + markerBounds!.width).toBeLessThanOrEqual(
+    nameBounds!.x,
+  );
+  await expect(optionalRow.getByTestId('habit-icon')).toHaveCSS(
+    'background-color',
+    'rgb(146, 118, 207)',
+  );
+  await expect(
+    page.getByTestId('occurrence-preset-parents').getByTestId('habit-icon'),
+  ).toHaveCSS('background-color', 'rgb(52, 173, 139)');
   await page.screenshot({
     path: 'test-results/today-frequency-priorities.png',
   });
@@ -216,13 +231,25 @@ test('selected-day weekly target is Should on Saturday, Must on Sunday, and rest
   await expect(row.getByRole('checkbox')).toHaveAccessibleName(
     /Priority: Must/,
   );
+  const requiredTint = await row
+    .getByTestId('habit-icon')
+    .evaluate((element) => getComputedStyle(element).backgroundColor);
   await row.getByRole('checkbox').click();
   await expect(row.getByRole('checkbox')).toBeChecked();
   await page.clock.setSystemTime(new Date('2026-11-14T12:00:00Z'));
   await page.reload();
   await expect(row.getByTestId('suggested-priority')).toBeVisible();
+  await expect(row.getByTestId('habit-icon')).toHaveCSS(
+    'background-color',
+    'rgb(146, 118, 207)',
+  );
   await row.getByRole('checkbox').click();
   await expect(row.getByRole('checkbox')).toBeChecked();
+  await expect(row.getByTestId('suggested-priority')).toHaveCount(0);
+  await expect(row.getByTestId('habit-icon')).toHaveCSS(
+    'background-color',
+    requiredTint,
+  );
   await page.clock.setSystemTime(new Date('2026-11-15T12:00:00Z'));
   await page.reload();
   await expect(row).toHaveCount(0);

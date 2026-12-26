@@ -6,6 +6,7 @@ import { categoryColors } from '../theme/colors';
 import type { DailyNote } from '../domain/note';
 import { widgetFocusUrl } from './focus';
 import { tasksForDate, type DailyTask } from '../domain/task';
+import { suggestionColor } from '../theme/suggestion';
 
 export const widgetName = 'RoutineLogToday';
 export const widgetClickSchema = z.object({
@@ -59,7 +60,10 @@ export function todayWidgetModel(
       time: routine.reminderTime,
       status,
       priority: occurrence.priority ?? 'must',
-      color: categoryColors[routine.category],
+      color:
+        status === 'pending' && occurrence.priority === 'suggested'
+          ? suggestionColor
+          : categoryColors[routine.category],
       requiresChecklist: false,
       click: { routineId: routine.id, date, expectedStatus: status },
       checklistUrl: `routinelog://widget-action?routineId=${encodeURIComponent(routine.id)}&date=${date}&expectedStatus=${status}`,
@@ -89,7 +93,7 @@ export function todayWidgetModel(
     items,
     canAddTask: date >= today,
     addRoutineUrl: 'routinelog://routine-editor',
-    addTaskUrl: `routinelog://widget-add-task?date=${date}`,
+    addTaskUrl: widgetFocusUrl({ focus: 'new-task', date }),
     tasks: tasksForDate(tasks, date).map((task) => ({
       ...task,
       openUrl: widgetFocusUrl({ focus: 'task', date, taskId: task.id }),

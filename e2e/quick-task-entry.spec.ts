@@ -37,20 +37,28 @@ test('Today + accepts Enter, ignores empty input, persists once, and edits with 
   await expect(task).toHaveCount(0);
 });
 
-test('widget + opens only a focused quick composer; Enter creates the task on its displayed date', async ({
+test('widget + opens Daily with its task field focused; Enter saves there on the displayed date', async ({
   page,
 }) => {
-  await openApp(page, '/widget-add-task?date=2026-11-03');
+  await openApp(page, '/widget-open?focus=new-task&date=2026-11-03');
   const input = page.getByRole('textbox', {
     name: 'Task description',
     exact: true,
   });
   await expect(input).toBeFocused();
-  await expect(page.getByRole('tablist')).toHaveCount(0);
+  await expect(
+    page.getByRole('heading', { name: 'Today', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('tab', { name: 'Today', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Add task', exact: true }),
+  ).toHaveCount(0);
+  await page.screenshot({ path: 'test-results/widget-task-entry-daily.png' });
   await input.fill('Task from widget');
   await input.press('Enter');
   await expect(input).toHaveCount(0);
-  await page.goto('/widget-open?focus=note&date=2026-11-03');
   const task = page.getByRole('button', {
     name: 'Edit task: Task from widget',
     exact: true,
@@ -65,8 +73,12 @@ test('widget + opens only a focused quick composer; Enter creates the task on it
   await page.reload();
   await page.goto('/widget-open?focus=note&date=2026-11-03');
   await expect(task).toBeVisible();
+  // An old rendered widget URI must also focus the inline Daily editor.
   await page.goto('/widget-add-task?date=2026-11-02');
   await expect(input).toBeFocused();
+  await expect(
+    page.getByRole('heading', { name: 'Today', exact: true }),
+  ).toBeVisible();
   await input.fill('Second quick entry');
   await input.press('Enter');
   await expect(
@@ -82,6 +94,14 @@ test('widget + opens only a focused quick composer; Enter creates the task on it
   );
   await page.goto('/widget-add-task?date=bad');
   await expect(input).toHaveCount(0);
+  await page.goto('/widget-open?focus=new-task&date=2026-11-01');
+  await expect(
+    page.getByRole('heading', { name: 'Today', exact: true }),
+  ).toBeVisible();
+  await expect(input).toHaveCount(0);
+  await expect(page.getByRole('alert')).toContainText(
+    'Select today or a future day',
+  );
 });
 
 test('a failed Enter save retains the quick-entry draft and can be retried without duplicates', async ({

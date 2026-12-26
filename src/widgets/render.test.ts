@@ -8,7 +8,9 @@ import { TodayWidget } from './TodayWidget';
 import { todayWidgetModel } from './model';
 import { routine } from '../test/fixtures';
 import { createTask } from '../domain/task';
-import { suggestionPath } from '../theme/suggestion';
+import { suggestionColor, suggestionPath } from '../theme/suggestion';
+import { categoryColors } from '../theme/colors';
+import { createLog } from '../domain/log';
 
 // Use the real widget serializer and primitives, without loading the RN runtime.
 vi.mock('react-native-android-widget', async () => ({
@@ -19,15 +21,20 @@ vi.mock('react-native-android-widget', async () => ({
 }));
 vi.mock('react-native', () => ({ Image: { resolveAssetSource: vi.fn() } }));
 
+function widgetNodes(tree: WidgetTree): WidgetTree[] {
+  return [tree, ...(tree.children ?? []).flatMap(widgetNodes)];
+}
 function widgetProps(tree: WidgetTree): Record<string, unknown>[] {
-  return [tree.props, ...(tree.children ?? []).flatMap(widgetProps)].filter(
-    (value): value is Record<string, unknown> =>
-      typeof value === 'object' && value !== null,
-  );
+  return widgetNodes(tree)
+    .map((node) => node.props)
+    .filter(
+      (value): value is Record<string, unknown> =>
+        typeof value === 'object' && value !== null,
+    );
 }
 
 describe('native widget rendering', () => {
-  it('uses a lightbulb only for suggestions and never writes Must/Should in the visible routine text', () => {
+  it('uses a purple solid line and diamond before suggested names, without written priority labels', () => {
     const now = new Date('2026-10-17T12:00:00');
     const must = { ...routine(), id: 'required', name: 'Required routine' };
     const should = {
@@ -36,8 +43,35 @@ describe('native widget rendering', () => {
       name: 'Suggested routine',
     };
     const model = todayWidgetModel([must, should], [], now);
-    const props = widgetProps(
-      buildWidgetTree(createElement(TodayWidget, { model })),
+    const tree = buildWidgetTree(createElement(TodayWidget, { model }));
+    const props = widgetProps(tree);
+    expect(model.items.find((item) => item.id === must.id)?.color).toBe(
+      categoryColors[must.category],
+    );
+    expect(model.items.find((item) => item.id === should.id)?.color).toBe(
+      suggestionColor,
+    );
+    const optionalRow = widgetNodes(tree).find(
+      (node) =>
+        typeof node.props === 'object' &&
+        node.props !== null &&
+        'accessibilityLabel' in node.props &&
+        node.props.accessibilityLabel === `Open routine: ${should.name}`,
+    );
+    const content = widgetProps(optionalRow!);
+    expect(
+      content.some(
+        (item) => item.width === 3 && item.backgroundColor === suggestionColor,
+      ),
+    ).toBe(true);
+    const diamondIndex = content.findIndex(
+      (item) =>
+        typeof item.svgString === 'string' &&
+        item.svgString.includes(suggestionPath),
+    );
+    expect(diamondIndex).toBeGreaterThan(-1);
+    expect(diamondIndex).toBeLessThan(
+      content.findIndex((item) => item.text === should.name),
     );
     expect(
       props.filter(
@@ -53,8 +87,36 @@ describe('native widget rendering', () => {
     expect(text).toContain(should.name);
     expect(text.some((value) => /^(Must|Should)\b/.test(value))).toBe(false);
     expect(model.addTaskUrl).toBe(
-      'routinelog://widget-add-task?date=2026-10-17',
+      'routinelog://widget-open?focus=new-task&date=2026-10-17',
     );
+  });
+  it('restores category colours and removes the suggestion mark after a result or when a weekly goal becomes required', () => {
+    const now = new Date('2026-10-17T12:00:00');
+    const habit = routine({ kind: 'weeklyTarget', days: [6, 7], count: 1 });
+    for (const status of ['done', 'skipped', 'missed'] as const) {
+      const log = createLog(habit, '2026-10-17', status, now);
+      const model = todayWidgetModel([habit], [log], now);
+      expect(model.items[0]?.color).toBe(categoryColors[habit.category]);
+      const props = widgetProps(
+        buildWidgetTree(createElement(TodayWidget, { model })),
+      );
+      expect(
+        props.some(
+          (item) =>
+            typeof item.svgString === 'string' &&
+            item.svgString.includes(suggestionPath),
+        ),
+      ).toBe(false);
+    }
+    const required = todayWidgetModel(
+      [habit],
+      [],
+      new Date('2026-10-18T12:00:00'),
+    );
+    expect(required.items[0]).toMatchObject({
+      priority: 'must',
+      color: categoryColors[habit.category],
+    });
   });
   it('expands items to Edit in app and offers postpone only for unfinished tasks today', () => {
     const now = new Date(2026, 10, 4, 12);
