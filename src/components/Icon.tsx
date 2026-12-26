@@ -1,8 +1,10 @@
 import type { ColorValue } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { colors } from '../theme';
+import { suggestionPath } from '../theme/suggestion';
 
 const paths = {
+  suggestion: suggestionPath,
   missedCircle: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m-3 7 6 6m-6 0 6-6',
   settings:
     'M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1 1-3m3 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8',

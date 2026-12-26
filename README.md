@@ -129,7 +129,7 @@ Pola `value`, `unit` i `target` są przygotowane do późniejszych celów ilośc
 ### Frequencies and Must/Should
 
 The editor offers exactly four options. Both Today and the Android widget use the
-same pure scheduling engine, showing **Must** and **Should** beside pending habits.
+same pure scheduling engine. Required (Must) is the default, unmarked appearance; a small lightbulb marks a suggested (Should) habit. Priority names remain available to screen readers without written labels in the rows.
 
 | Option                  | Behavior                                                                                                                                                                                                                                                                                                            |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -406,7 +406,7 @@ Version 1.2.0 (Android versionCode 3) adds a native, resizable RoutineLog Today 
 
 - Install the new preview APK over the current app to preserve local data. In Today, tap **Add home-screen widget** and accept the launcher prompt. Alternatively, long-press the Android home screen → Widgets → RoutineLog Today.
 - The widget uses a light rounded panel, a Today heading with date arrows, category-coloured bars, simple dividers and circular status controls. Rows scroll and the widget can be resized. Tap today's status circle to cycle done → not done → skipped → unchecked. Tap a routine, task or note to expand its actions, then Edit in app for the focused editor. Other app screens keep their dark theme.
-- The compact panel uses a 44dp header, 48dp rows, 14sp routine names and 24dp status circles. The light panel fills the entire launcher allocation regardless of the selected day. Normal date navigation has no notice slot; the list position stays fixed across dates; extra routines scroll. Day navigation redraws only the clicked instance once, rather than immediately rebuilding all widgets twice. Background store changes do not trigger a redundant app-observer refresh. Status changes refresh other instances without redrawing the clicked one again. Android still owns collection rendering; this reduces refresh flicker without native library changes.
+- The compact panel uses a 44dp header, 44dp rows, 28dp section headings, 13sp routine names and 24dp status circles. The light panel fills the entire launcher allocation regardless of the selected day. Normal date navigation has no notice slot; the list position stays fixed across dates; extra routines scroll. Day navigation redraws only the clicked instance once, rather than immediately rebuilding all widgets twice. Background store changes do not trigger a redundant app-observer refresh. Status changes refresh other instances without redrawing the clicked one again. Android still owns collection rendering; this reduces refresh flicker without native library changes.
 - The arrows browse previous/next days. Past/future days are read-only; tap the heading to return to Today and refresh. Each widget stores its own selected date separately from routine/log data and returns to Today after local midnight. Stale or duplicate arrow taps do not skip dates.
 - Routine definitions, logs and writes use the existing repository/store. The library’s background task shares the app’s React host; writes respect the store’s save guard. Background widget writes stay local and sync to Notion when the app next opens.
 - All eligible routines complete directly from the widget status control. Retired checklist deep links only open Today without changing results.
@@ -463,7 +463,7 @@ References: [Expo SDK 57 WebView](https://docs.expo.dev/versions/v57.0.0/sdk/web
 
 Today displays matching Routines → Tasks → Daily note sections, each with its own +. Tasks + creates a task with just a description (up to 2,000 characters); the selected day supplies the date. Today and future days allow creation. Routines + opens the routine editor. Tasks have no title, checklist, recurrence or time. Completion toggles Pending/Done; future completion is blocked. Editing preserves the assigned date, deletion requires confirmation, and unfinished tasks never roll forward automatically or affect routine statistics. Explicit Postpone moves the same task by one assigned day with guarded Undo.
 
-The widget shows tasks for its selected date. The Tasks section + opens the same keyboard-ready form in the app; tapping a description expands Edit in app and, for unfinished tasks today, Postpone. Today’s task checkbox toggles directly in the widget, with stale-tap protection. Other dates’ statuses remain read-only. The widget keeps its allocated height.
+The widget shows tasks for its selected date. The Tasks section + opens a dedicated minimal keyboard-ready task dialog; Enter/Done saves and returns to the Android launcher. The full Daily screen is not opened for creation. Tapping a description expands Edit in app and, for unfinished tasks today, Postpone. Today’s task checkbox toggles directly in the widget, with stale-tap protection. Other dates’ statuses remain read-only. The widget keeps its allocated height.
 
 Task records use a separate repository/namespace `@routinelog/v1/task/` and domain module `src/domain/task.ts`. Deletions persist as tombstones. Existing routine/note records need no migration.
 
@@ -482,3 +482,26 @@ The date strip and month picker show independent blue note, red missed-task and 
 **Postpone** moves an unfinished task from its assigned date to the next calendar day, preserving its stable Task ID and description. Undo restores the original date only if that task has not changed since the move. Both operations persist through the task repository and synchronize the existing Notion Tasks Date field, without creating duplicate rows or routine results. Future task completion remains blocked.
 
 The light Android widget has a single date header with previous/next arrows, no date strip and no legend. Three consistent section headings contain + shortcuts. Tap a row to expand compact actions; Edit in app opens its focused editor. Today’s unfinished tasks can be postponed directly, with guarded Undo. Status icons remain independent and only write today. Each widget preserves its own expansion/date, resets at midnight and fills its allocated height; collection rows fit the minimum launcher allocation. These changes use the existing native runtime and require only a fingerprint-compatible OTA update.
+
+### Quick task entry and widget input limitations
+
+Today Tasks + focuses its single-line input. Enter/Done creates the task (or saves
+an edited description); the button remains as an accessible fallback. A submit
+lock prevents duplicate records from repeated Enter presses. Failed writes leave
+the final submitted text in the draft and allow retry. Canceling typed text still
+requires confirmation. The task keeps the selected local day and existing Notion
+repository/sync behavior.
+
+The widget + opens `routinelog://widget-add-task?date=YYYY-MM-DD`, a minimal task
+entry dialog with the keyboard ready. On Android, a completed save or explicit
+close returns to the launcher; on web/iOS it returns to the prior app screen.
+Invalid/past links cannot create tasks. Legacy widget-open links remain supported.
+The foreground widget refresh is flushed on backgrounding, so saved tasks appear
+in the widget. Remote Notion sync follows the existing foreground/offline policy;
+background widget interactions are not a promise of immediate server sync.
+
+Android [RemoteViews](https://developer.android.com/reference/android/widget/RemoteViews)
+widgets do not support `EditText` or custom descendants. The current native widget
+library likewise offers no editable text primitive. Consequently this is quick
+entry launched by the widget, not a literal input hosted on the home screen.
+It uses the installed runtime and requires no new native dependency or APK.

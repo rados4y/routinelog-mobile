@@ -12,6 +12,7 @@ import { TaskWidgetRow } from './TaskWidgetRow';
 import { WidgetSection } from './WidgetSection';
 import { WidgetDetails } from './WidgetDetails';
 import type { WidgetView } from './viewState';
+import { suggestionSvg } from '../theme/suggestion';
 
 // The launcher widget deliberately uses the light reference design, independent
 // of the app's dark theme. Native widget primitives render without React hooks.
@@ -51,12 +52,12 @@ export function TodayWidget({
   // when the launcher resizes this widget to its existing 110dp minimum.
   const rowHeight = Math.max(
     1,
-    Math.min(48, panelHeight - headerHeight - 1 - noticeHeight),
+    Math.min(44, panelHeight - headerHeight - 1 - noticeHeight),
   );
   const circleSize = Math.min(24, Math.max(18, rowHeight - 14));
   const noteHeight = Math.max(
     1,
-    Math.min(64, panelHeight - headerHeight - 1 - noticeHeight),
+    Math.min(44, panelHeight - headerHeight - 1 - noticeHeight),
   );
   return (
     <FlexWidget
@@ -162,7 +163,7 @@ export function TodayWidget({
               title="Routines"
               count={`${model.done}/${model.items.length}`}
               addUrl={model.canAddTask ? model.addRoutineUrl : undefined}
-              height={Math.min(36, rowHeight)}
+              height={Math.min(28, rowHeight)}
             />
             {model.items.length ? (
               model.items.flatMap((item) => [
@@ -205,9 +206,16 @@ export function TodayWidget({
                           marginRight: 10,
                         }}
                       />
+                      {item.status === 'pending' &&
+                        item.priority === 'suggested' && (
+                          <SvgWidget
+                            svg={suggestionSvg('#a82549')}
+                            style={{ width: 16, height: 16, marginRight: 6 }}
+                          />
+                        )}
                       <FlexWidget style={{ flex: 1, width: 0 }}>
                         <TextWidget
-                          text={`${item.status === 'pending' ? (item.priority === 'must' ? 'Must · ' : 'Should · ') : ''}${item.name}`}
+                          text={item.name}
                           maxLines={rowHeight < 44 ? 1 : 2}
                           truncate="END"
                           style={{
@@ -266,7 +274,7 @@ export function TodayWidget({
               <FlexWidget
                 style={{
                   width: 'match_parent',
-                  height: Math.min(36, rowHeight),
+                  height: Math.min(24, rowHeight),
                   paddingHorizontal: 12,
                   justifyContent: 'center',
                 }}
@@ -286,7 +294,7 @@ export function TodayWidget({
               title="Tasks"
               count={`${model.tasks.filter((task) => task.done).length}/${model.tasks.length}`}
               addUrl={model.canAddTask ? model.addTaskUrl : undefined}
-              height={Math.min(36, rowHeight)}
+              height={Math.min(28, rowHeight)}
             />
             {model.tasks.flatMap((task) => [
               <TaskWidgetRow
@@ -314,7 +322,7 @@ export function TodayWidget({
               <TextWidget
                 text="No tasks for this day"
                 style={{
-                  height: Math.min(28, rowHeight),
+                  height: Math.min(22, rowHeight),
                   fontSize: 11,
                   color: palette.muted,
                   paddingHorizontal: 12,
@@ -325,14 +333,14 @@ export function TodayWidget({
               title="Daily note"
               count={model.note.preview ? '1 note' : 'No note'}
               addUrl={model.note.openUrl}
-              height={Math.min(36, rowHeight)}
+              height={Math.min(28, rowHeight)}
             />
             <FlexWidget
               style={{
                 width: 'match_parent',
                 height: noteHeight,
                 paddingHorizontal: 12,
-                paddingVertical: 6,
+                paddingVertical: 2,
                 justifyContent: 'center',
               }}
               clickAction="expand"
@@ -349,7 +357,7 @@ export function TodayWidget({
             >
               <TextWidget
                 text={model.note.preview || 'Tap to add a daily note'}
-                maxLines={noteHeight < 54 ? 1 : 2}
+                maxLines={noteHeight < 36 ? 1 : 2}
                 truncate="END"
                 style={{ fontSize: 12, color: palette.text }}
               />

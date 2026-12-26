@@ -46,10 +46,11 @@ export function WidgetButton() {
         <Text style={common.subtitle}>{message}</Text>
         <Text style={{ color: colors.muted, fontSize: 12 }}>
           Tap a routine name to open its details, or its circle to cycle status.
-          Tap + to add a task for the displayed day. Task descriptions open
-          their editor; today’s task checkboxes toggle directly. Tap the daily
-          note to edit it in the app. Must/Should labels match Today; routines
-          complete directly.
+          Tap Tasks +, type a description and press Enter/Done to save for the
+          displayed day. Task descriptions open their editor; today’s task
+          checkboxes toggle directly. Tap the daily note to edit it in the app.
+          A lightbulb marks suggested habits; required habits have no priority
+          marker. Routines complete directly.
         </Text>
       </Sheet>
     </>

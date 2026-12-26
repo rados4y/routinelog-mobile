@@ -89,7 +89,7 @@ export function todayWidgetModel(
     items,
     canAddTask: date >= today,
     addRoutineUrl: 'routinelog://routine-editor',
-    addTaskUrl: widgetFocusUrl({ focus: 'new-task', date }),
+    addTaskUrl: `routinelog://widget-add-task?date=${date}`,
     tasks: tasksForDate(tasks, date).map((task) => ({
       ...task,
       openUrl: widgetFocusUrl({ focus: 'task', date, taskId: task.id }),

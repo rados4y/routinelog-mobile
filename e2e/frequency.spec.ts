@@ -116,14 +116,22 @@ test('only four frequencies are offered; selected-day targets and completion int
   ).toContainText('Every 15 days');
 });
 
-test('Today shows Must/Should and respects the rest interval after actual completion', async ({
+test('Today marks only suggested habits with an icon and respects completion intervals', async ({
   page,
 }) => {
   await openApp(page);
-  await expect(page.getByTestId('occurrence-preset-parents')).toContainText(
+  await expect(
+    page
+      .getByTestId('occurrence-preset-parents')
+      .getByTestId('suggested-priority'),
+  ).toHaveCount(0);
+  await expect(page.getByTestId('occurrence-preset-parents')).not.toContainText(
     'Must',
   );
-  await expect(page.getByTestId('occurrence-preset-dog')).toContainText(
+  await expect(
+    page.getByTestId('occurrence-preset-dog').getByTestId('suggested-priority'),
+  ).toBeVisible();
+  await expect(page.getByTestId('occurrence-preset-dog')).not.toContainText(
     'Should',
   );
   await page.screenshot({
@@ -152,7 +160,10 @@ test('Today shows Must/Should and respects the rest interval after actual comple
   const row = page
     .locator('[data-testid^="occurrence-"]')
     .filter({ hasText: 'Every three days' });
-  await expect(row).toContainText('Must');
+  await expect(row.getByTestId('suggested-priority')).toHaveCount(0);
+  await expect(row.getByRole('checkbox')).toHaveAccessibleName(
+    /Priority: Must/,
+  );
   await row.getByRole('checkbox').click();
   await expect(row.getByRole('checkbox')).toBeChecked();
   await page.clock.setSystemTime(new Date('2026-11-03T12:00:00Z'));
@@ -160,10 +171,16 @@ test('Today shows Must/Should and respects the rest interval after actual comple
   await expect(row).toHaveCount(0);
   await page.clock.setSystemTime(new Date('2026-11-05T12:00:00Z'));
   await page.reload();
-  await expect(row).toContainText('Must');
+  await expect(row.getByTestId('suggested-priority')).toHaveCount(0);
+  await expect(row.getByRole('checkbox')).toHaveAccessibleName(
+    /Priority: Must/,
+  );
   await page.clock.setSystemTime(new Date('2026-11-07T12:00:00Z'));
   await page.reload();
-  await expect(row).toContainText('Must');
+  await expect(row.getByTestId('suggested-priority')).toHaveCount(0);
+  await expect(row.getByRole('checkbox')).toHaveAccessibleName(
+    /Priority: Must/,
+  );
   await row.getByRole('checkbox').click();
   await expect(row.getByRole('checkbox')).toBeChecked();
   await page.clock.setSystemTime(new Date('2026-11-08T12:00:00Z'));
@@ -192,15 +209,18 @@ test('selected-day weekly target is Should on Saturday, Must on Sunday, and rest
   const row = page
     .locator('[data-testid^="occurrence-"]')
     .filter({ hasText: 'Weekend goal' });
-  await expect(row).toContainText('Should');
+  await expect(row.getByTestId('suggested-priority')).toBeVisible();
   await page.clock.setSystemTime(new Date('2026-11-08T12:00:00Z'));
   await page.reload();
-  await expect(row).toContainText('Must');
+  await expect(row.getByTestId('suggested-priority')).toHaveCount(0);
+  await expect(row.getByRole('checkbox')).toHaveAccessibleName(
+    /Priority: Must/,
+  );
   await row.getByRole('checkbox').click();
   await expect(row.getByRole('checkbox')).toBeChecked();
   await page.clock.setSystemTime(new Date('2026-11-14T12:00:00Z'));
   await page.reload();
-  await expect(row).toContainText('Should');
+  await expect(row.getByTestId('suggested-priority')).toBeVisible();
   await row.getByRole('checkbox').click();
   await expect(row.getByRole('checkbox')).toBeChecked();
   await page.clock.setSystemTime(new Date('2026-11-15T12:00:00Z'));

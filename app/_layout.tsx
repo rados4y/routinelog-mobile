@@ -39,6 +39,10 @@ export default function RootLayout() {
             }}
           >
             <Stack.Screen name="widget-open" options={{ animation: 'none' }} />
+            <Stack.Screen
+              name="widget-add-task"
+              options={{ animation: 'none', gestureEnabled: false }}
+            />
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="notion" />
             <Stack.Screen name="settings" />

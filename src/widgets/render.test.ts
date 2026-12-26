@@ -8,6 +8,7 @@ import { TodayWidget } from './TodayWidget';
 import { todayWidgetModel } from './model';
 import { routine } from '../test/fixtures';
 import { createTask } from '../domain/task';
+import { suggestionPath } from '../theme/suggestion';
 
 // Use the real widget serializer and primitives, without loading the RN runtime.
 vi.mock('react-native-android-widget', async () => ({
@@ -26,6 +27,35 @@ function widgetProps(tree: WidgetTree): Record<string, unknown>[] {
 }
 
 describe('native widget rendering', () => {
+  it('uses a lightbulb only for suggestions and never writes Must/Should in the visible routine text', () => {
+    const now = new Date('2026-10-17T12:00:00');
+    const must = { ...routine(), id: 'required', name: 'Required routine' };
+    const should = {
+      ...routine({ kind: 'weeklyTarget', days: [6, 7], count: 1 }),
+      id: 'suggested',
+      name: 'Suggested routine',
+    };
+    const model = todayWidgetModel([must, should], [], now);
+    const props = widgetProps(
+      buildWidgetTree(createElement(TodayWidget, { model })),
+    );
+    expect(
+      props.filter(
+        (item) =>
+          typeof item.svgString === 'string' &&
+          item.svgString.includes(suggestionPath),
+      ),
+    ).toHaveLength(1);
+    const text = props
+      .map((item) => item.text)
+      .filter((value): value is string => typeof value === 'string');
+    expect(text).toContain(must.name);
+    expect(text).toContain(should.name);
+    expect(text.some((value) => /^(Must|Should)\b/.test(value))).toBe(false);
+    expect(model.addTaskUrl).toBe(
+      'routinelog://widget-add-task?date=2026-10-17',
+    );
+  });
   it('expands items to Edit in app and offers postpone only for unfinished tasks today', () => {
     const now = new Date(2026, 10, 4, 12);
     const task = createTask('one-off', '2026-11-04', 'Buy bread', now);

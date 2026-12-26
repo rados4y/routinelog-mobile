@@ -1,4 +1,4 @@
-export const guideVersion = '2026-11-16';
+export const guideVersion = '2026-12-26';
 export const repositoryUrl = 'https://github.com/rados4y/routinelog-mobile';
 export interface GuideSection {
   id: string;
@@ -26,7 +26,7 @@ export const screens: GuideScreen[] = [
     purpose:
       "The selected day's routines, one-off tasks and editable daily note.",
     logic:
-      'The schedule and date range determine the plan. Status cycles unchecked → done → not done → skipped → unchecked. Future results are blocked; future notes are allowed. Pending rows show Must or Should. Completing an interval habit hides it until its next due date.',
+      'The schedule and date range determine the plan. Status cycles unchecked → done → not done → skipped → unchecked. Future results are blocked; future notes are allowed. Required habits are unmarked; suggested habits show a small lightbulb icon, with spoken priority for accessibility. Completing an interval habit hides it until its next due date.',
     sections: [
       section(
         'T1',
@@ -278,7 +278,7 @@ export const screens: GuideScreen[] = [
       section(
         'W2',
         'Routine rows',
-        'Routines heading with +. Tap a row to expand Edit in app; the separate status control cycles today only. Must/Should matches Today; completion works directly in the widget.',
+        'Routines heading with +. Tap a row to expand Edit in app; the separate status control cycles today only. A small lightbulb marks suggestions; required habits have no priority decoration. The rows are denser, and completion works directly in the widget.',
       ),
       section(
         'W3',
@@ -288,7 +288,7 @@ export const screens: GuideScreen[] = [
       section(
         'W4',
         'Task rows',
-        'Tasks heading with + opens the app composer for today/future dates. Rows expand Edit in app and, today only, Postpone for unfinished tasks. Status icons toggle directly today; Postpone moves the same task one day forward and offers guarded Undo.',
+        'Tasks heading + opens a dedicated keyboard-ready quick-entry dialog for the displayed day. Enter/Done saves and returns to the Android launcher. Rows expand Edit in app and, today only, Postpone for unfinished tasks. Status icons toggle directly today; Postpone moves the same task one day forward and offers guarded Undo.',
       ),
     ],
   },
@@ -297,17 +297,37 @@ export const screens: GuideScreen[] = [
     name: 'Task editor',
     purpose: 'Add or edit one ad-hoc task.',
     logic:
-      'One description field, no title, date input, time, recurrence or checklist. The day comes from Today or the widget. Save persists locally and schedules Notion sync. Cancel keeps the previous record; discarding typed text requires confirmation.',
+      'One description field, no title, date input, time, recurrence or checklist. The day comes from Today or the widget. Enter/Done or Save persists locally; failed writes keep the draft, and repeated submit presses cannot create duplicates. Notion uses the existing sync policy. Cancel keeps the previous record; discarding typed text requires confirmation.',
     sections: [
       section(
         'D1',
         'Description',
-        'Required single-line text field up to 2,000 characters; keyboard-ready on opening, with horizontal scrolling for long descriptions.',
+        'Required single-line text field up to 2,000 characters; keyboard-ready on opening, with horizontal scrolling for long descriptions. Enter/Done submits.',
       ),
       section(
         'D2',
         'Save and delete',
         'One compact action row: Save, Close icon, Postpone and Delete icon. Deletion and discarding edits still require confirmation. Postpone changes the assigned date by one day with guarded Undo; there is no automatic carryover.',
+      ),
+    ],
+  },
+  {
+    id: 'Q',
+    name: 'Widget quick task entry',
+    image: 'quick-task',
+    purpose: 'Create a task from the widget with one focused text field.',
+    logic:
+      'Android widgets cannot host an editable text field. Tasks + opens this minimal dialog, not the full Daily page. Enter/Done saves locally and returns to the launcher on Android; the widget refreshes. The assigned day comes from the widget. Old or invalid dates are rejected; canceling typed text requires discard confirmation.',
+    sections: [
+      section(
+        'Q1',
+        'Task text',
+        'Autofocused single-line description; Enter/Done or Add task saves once. Failed saves retain the text for retry.',
+      ),
+      section(
+        'Q2',
+        'Return to widget',
+        'After a successful save or explicit close, return to the launcher on Android. No task is created just by opening the dialog.',
       ),
     ],
   },

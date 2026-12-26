@@ -72,28 +72,31 @@ export function OccurrenceCard({
         >
           <HabitIcon routine={routine} small />
           <View style={common.grow}>
-            <Text
-              numberOfLines={2}
-              style={[styles.name, checked && styles.done]}
+            <View
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
             >
-              {routine.name}
-            </Text>
-            <Text style={[common.small, { fontSize: 11, lineHeight: 15 }]}>
-              {status === 'pending' && (
-                <Text
-                  style={{
-                    color:
-                      occurrence.priority === 'suggested'
-                        ? colors.accentLight
-                        : colors.warning,
-                    fontWeight: '700',
-                  }}
+              <Text
+                numberOfLines={2}
+                style={[styles.name, { flex: 1 }, checked && styles.done]}
+              >
+                {routine.name}
+              </Text>
+              {status === 'pending' && occurrence.priority === 'suggested' && (
+                <View
+                  accessible
+                  testID="suggested-priority"
+                  accessibilityRole="image"
+                  accessibilityLabel="Suggested today"
                 >
-                  {occurrence.priority === 'suggested'
-                    ? 'Should · '
-                    : 'Must · '}
-                </Text>
+                  <Icon
+                    name="suggestion"
+                    size={16}
+                    color={colors.accentLight}
+                  />
+                </View>
               )}
+            </View>
+            <Text style={[common.small, { fontSize: 11, lineHeight: 15 }]}>
               {windowProgress
                 ? `${windowProgress.done}/${windowProgress.target} · `
                 : ''}
