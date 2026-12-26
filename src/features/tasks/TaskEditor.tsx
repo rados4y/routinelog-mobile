@@ -36,9 +36,13 @@ const useTaskEditorDrafts = create<{
 function DescriptionInput({
   value,
   onChangeText,
+  onSubmit,
+  disabled,
 }: {
   value: string;
   onChangeText(value: string): void;
+  onSubmit(value: string): void;
+  disabled: boolean;
 }) {
   const input = useRef<TextInput>(null);
   const section = useRef<View>(null);
@@ -81,11 +85,15 @@ function DescriptionInput({
         ref={input}
         multiline={false}
         returnKeyType="done"
+        submitBehavior="submit"
         accessibilityLabel="Task description"
-        placeholder="What do you need to do?"
+        accessibilityHint="Press Enter or Done to save."
+        placeholder="Type a task and press Enter"
         placeholderTextColor={colors.muted}
         value={value}
         onChangeText={onChangeText}
+        onSubmitEditing={(event) => onSubmit(event.nativeEvent.text)}
+        editable={!disabled}
         maxLength={maxTaskLength}
         textAlignVertical="center"
         onFocus={() => reveal(input.current)}
@@ -131,12 +139,27 @@ export function TaskEditor({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [discard, setDiscard] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const submitLock = useRef(false);
+  const [submitting, setSubmitting] = useState(false);
   const saving = useRoutines((state) => state.saving);
   const saveTask = useRoutines((state) => state.saveTask);
   const deleteTask = useRoutines((state) => state.deleteTask);
   const postpone = useTaskPostpone((state) => state.postpone);
   const close = () =>
     description !== (task?.description ?? '') ? setDiscard(true) : finish();
+  const submit = async (value = description) => {
+    if (submitLock.current || saving || !value.trim()) return;
+    submitLock.current = true;
+    setSubmitting(true);
+    setDescription(value);
+    setError(null);
+    if (await saveTask(date, value, task?.id)) finish();
+    else {
+      submitLock.current = false;
+      setSubmitting(false);
+      setError('Could not save this task. Your text is still here. Try again.');
+    }
+  };
   const actions: TaskEditorAction[] = [
     {
       label: task ? 'Save task' : 'Add task',
@@ -144,46 +167,48 @@ export function TaskEditor({
       icon: 'check',
       tone: 'primary',
       disabled: saving || !description.trim(),
-      onPress: () =>
-        void (async () => {
-          if (await saveTask(date, description, task?.id)) finish();
-          else
-            setError(
-              'Could not save this task. Your text is still here. Try again.',
-            );
-        })(),
+      onPress: () => void submit(),
     },
+    ...(inline
+      ? ([
+          {
+            label: 'Close',
+            icon: 'close',
+            disabled: saving,
+            onPress: close,
+          },
+        ] satisfies TaskEditorAction[])
+      : []),
+    ...(task && !task.done
+      ? ([
+          {
+            label: `Postpone → ${dateLabel(addDays(task.date, 1), { weekday: 'short', day: 'numeric' })}`,
+            caption: 'Postpone',
+            disabled: saving,
+            onPress: () =>
+              void (async () => {
+                if (
+                  description !== task.description &&
+                  !(await saveTask(date, description, task.id))
+                )
+                  return;
+                if (await postpone(task.id, task.date)) finish();
+              })(),
+          },
+        ] satisfies TaskEditorAction[])
+      : []),
+    ...(task
+      ? ([
+          {
+            label: 'Delete task',
+            icon: 'trash',
+            tone: 'danger',
+            disabled: saving,
+            onPress: () => setConfirmDelete(true),
+          },
+        ] satisfies TaskEditorAction[])
+      : []),
   ];
-  if (inline)
-    actions.push({
-      label: 'Close',
-      icon: 'close',
-      disabled: saving,
-      onPress: close,
-    });
-  if (task && !task.done)
-    actions.push({
-      label: `Postpone → ${dateLabel(addDays(task.date, 1), { weekday: 'short', day: 'numeric' })}`,
-      caption: 'Postpone',
-      disabled: saving,
-      onPress: () =>
-        void (async () => {
-          if (
-            description !== task.description &&
-            !(await saveTask(date, description, task.id))
-          )
-            return;
-          if (await postpone(task.id, task.date)) finish();
-        })(),
-    });
-  if (task)
-    actions.push({
-      label: 'Delete task',
-      icon: 'trash',
-      tone: 'danger',
-      disabled: saving,
-      onPress: () => setConfirmDelete(true),
-    });
   const content = (
     <>
       {!inline && (
@@ -193,6 +218,8 @@ export function TaskEditor({
       )}
       <DescriptionInput
         value={description}
+        disabled={submitting}
+        onSubmit={(value) => void submit(value)}
         onChangeText={(value) => {
           setDescription(value);
           setError(null);

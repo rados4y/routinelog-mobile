@@ -190,11 +190,10 @@ def verify_daily_tasks(date, from_launcher=False):
         tap(editor)
     adb('shell', 'input', 'text', 'Native%swidget%stask')
     verify_note_above_keyboard('task-editor-keyboard', date, 'Native widget task', input_label='Task description')
-    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
-    root, save = wait_label('Add task', 'task-editor-save')
-    saves = [node for node in root.iter('node') if node.attrib.get('content-desc') == 'Add task']
-    tap(saves[-1] if saves else save)
-    adb('shell', 'input', 'keyevent', 'KEYCODE_HOME')
+    adb('shell', 'input', 'keyevent', 'KEYCODE_ENTER')
+    # Quick entry returns to the launcher itself. A second Home press could
+    # switch away from the page containing this widget.
+    wait_label('RoutineLog today', 'task-entry-returned-to-widget')
     root, status = widget_item('Task: Native widget task. Pending. Complete task', 'task-widget-pending')
     tap(status)
     root, status = widget_item('Task: Native widget task. Done. Undo task', 'task-widget-done')
