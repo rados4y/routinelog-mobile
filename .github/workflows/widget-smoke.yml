@@ -46,12 +46,9 @@ jobs:
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -dns-server 8.8.8.8,1.1.1.1
-          script: |
-            if [ "$ROUTINELOG_SMOKE_SCOPE" = composer ]; then
-              python scripts/quick-composer-smoke.py
-            else
-              python scripts/widget-smoke.py
-            fi
+          script: >-
+            if [ "$ROUTINELOG_SMOKE_SCOPE" = composer ]; then python scripts/quick-composer-smoke.py;
+            else python scripts/widget-smoke.py; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
