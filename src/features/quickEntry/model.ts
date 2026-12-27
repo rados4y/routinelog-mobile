@@ -10,11 +10,11 @@ export const quickEntrySchema = z.object({
 });
 export type QuickEntry = z.infer<typeof quickEntrySchema>;
 export const quickEntryUrl = (entry: QuickEntry) =>
-  `routinelog://compose?kind=${entry.kind}&date=${entry.date}`;
+  `routinelog-composer://compose?kind=${entry.kind}&date=${entry.date}`;
 export function parseQuickEntryUri(uri: string): QuickEntry | null {
   try {
     const url = new URL(uri);
-    if (url.protocol !== 'routinelog:' || url.hostname !== 'compose')
+    if (url.protocol !== 'routinelog-composer:' || url.hostname !== 'compose')
       return null;
     const parsed = quickEntrySchema.safeParse(
       Object.fromEntries(url.searchParams),

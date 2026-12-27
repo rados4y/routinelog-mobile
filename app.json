@@ -10,7 +10,7 @@
     "backgroundColor": "#0c0e10",
     "android": {
       "package": "pl.rados4y.routinelog",
-      "versionCode": 6,
+      "versionCode": 7,
       "adaptiveIcon": {
         "foregroundImage": "./assets/branding/adaptive-icon.png",
         "backgroundColor": "#202124"

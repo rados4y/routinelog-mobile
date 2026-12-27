@@ -493,13 +493,18 @@ requires confirmation. The task keeps the selected local day and existing Notion
 repository/sync behavior.
 
 The widget Tasks + and Daily note + open
-`routinelog://compose?kind=task|note&date=YYYY-MM-DD`. On Android **1.5.0 /
-versionCode 6**, a dedicated `RoutineLogComposerActivity` presents the small rounded
+`routinelog-composer://compose?kind=task|note&date=YYYY-MM-DD`. On Android **1.5.0 /
+versionCode 7**, a dedicated `RoutineLogComposerActivity` presents the small rounded
 composer above the keyboard, with the launcher visible through its translucent
 window. It has a separate task affinity, is excluded from recents, and finishes
 only itself on close. It uses no draw-over-other-apps authorization. The Expo dev
 client may already declare that permission for developer tools; the composer does
 not request or depend on it.
+
+The private `routinelog-composer` scheme belongs only to that activity. Keep it
+out of `expo.scheme` and MainActivity: sharing a scheme between both activities
+can make Android show a chooser. Legacy `routinelog://compose` links use the
+normal Router fallback over the app.
 
 Tasks contain only their description. Enter/Done or the send button creates one
 record for the selected local day; past-day creation is rejected again at submit.

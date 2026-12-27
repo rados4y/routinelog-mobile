@@ -59,7 +59,7 @@ def home():
 
 
 def open_composer(kind, date):
-    uri = f'routinelog://compose?kind={kind}&date={date}'
+    uri = f'routinelog-composer://compose?kind={kind}&date={date}'
     resolved = adb('shell', 'cmd', 'package', 'resolve-activity', '--brief', '-a', 'android.intent.action.VIEW', '-d', shlex.quote(uri), '-p', package)
     if 'RoutineLogComposerActivity' not in resolved:
         raise RuntimeError('Compose URI resolved to the wrong activity: ' + resolved)

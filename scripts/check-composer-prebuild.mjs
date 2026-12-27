@@ -57,6 +57,16 @@ try {
     1,
   );
   assert.match(manifest, /android:host="compose"/);
+  assert.equal(
+    (manifest.match(/android:scheme="routinelog-composer"/g) ?? []).length,
+    1,
+    'Only the dedicated activity may handle the composer scheme.',
+  );
+  const mainActivity =
+    manifest.match(
+      /<activity android:name="\.MainActivity"[\s\S]*?<\/activity>/,
+    )?.[0] ?? '';
+  assert.doesNotMatch(mainActivity, /android:scheme="routinelog-composer"/);
   assert.match(manifest, /android:taskAffinity="[^"]+\.composer"/);
   assert.match(
     manifest,

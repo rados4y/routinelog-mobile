@@ -78,7 +78,6 @@ function withQuickComposer(config) {
       },
       'intent-filter': [
         {
-          $: { 'android:priority': '999' },
           action: [{ $: { 'android:name': 'android.intent.action.VIEW' } }],
           category: [
             { $: { 'android:name': 'android.intent.category.DEFAULT' } },
@@ -86,7 +85,10 @@ function withQuickComposer(config) {
           ],
           data: [
             {
-              $: { 'android:scheme': 'routinelog', 'android:host': 'compose' },
+              $: {
+                'android:scheme': 'routinelog-composer',
+                'android:host': 'compose',
+              },
             },
           ],
         },

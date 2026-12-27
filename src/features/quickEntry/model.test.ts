@@ -23,8 +23,9 @@ describe('quick composer entry', () => {
     for (const uri of [
       'https://compose?kind=task&date=2026-11-02',
       'routinelog://other?kind=task&date=2026-11-02',
-      'routinelog://compose?kind=log&date=2026-11-02',
-      'routinelog://compose?kind=note&date=2026-02-30',
+      'routinelog://compose?kind=task&date=2026-11-02',
+      'routinelog-composer://compose?kind=log&date=2026-11-02',
+      'routinelog-composer://compose?kind=note&date=2026-02-30',
       'bad',
     ])
       expect(parseQuickEntryUri(uri)).toBeNull();
