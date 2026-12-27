@@ -402,7 +402,7 @@ API contracts: [Notion request limits](https://developers.notion.com/reference/r
 
 ## Android Today home-screen widget
 
-Version 1.2.0 (Android versionCode 3) adds a native, resizable RoutineLog Today widget using `react-native-android-widget` 0.26.0 on the existing Expo SDK 57. Expo’s SDK 57 `expo-widgets` API is iOS-only, so upgrading the SDK is not needed for this feature. No handwritten Android application code is maintained.
+Version 1.2.0 (Android versionCode 3) adds a native, resizable RoutineLog Today widget using `react-native-android-widget` 0.26.0 on the existing Expo SDK 57. Expo’s SDK 57 `expo-widgets` API is iOS-only, so upgrading the SDK is not needed for this feature. Native Android files are generated through Expo config plugins; the repository keeps no maintained `android/` tree.
 
 - Install the new preview APK over the current app to preserve local data. In Today, tap **Add home-screen widget** and accept the launcher prompt. Alternatively, long-press the Android home screen → Widgets → RoutineLog Today.
 - The widget uses a light rounded panel, a Today heading with date arrows, category-coloured bars, simple dividers and circular status controls. Rows scroll and the widget can be resized. Tap today's status circle to cycle done → not done → skipped → unchecked. Tap a routine, task or note to expand its actions, then Edit in app for the focused editor. Other app screens keep their dark theme.
