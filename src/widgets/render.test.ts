@@ -87,7 +87,7 @@ describe('native widget rendering', () => {
     expect(text).toContain(should.name);
     expect(text.some((value) => /^(Must|Should)\b/.test(value))).toBe(false);
     expect(model.addTaskUrl).toBe(
-      'routinelog://widget-open?focus=new-task&date=2026-10-17',
+      'routinelog-composer://compose?kind=task&date=2026-10-17',
     );
   });
   it('restores category colours and removes the suggestion mark after a result or when a weekly goal becomes required', () => {

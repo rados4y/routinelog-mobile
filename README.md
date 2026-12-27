@@ -402,7 +402,7 @@ API contracts: [Notion request limits](https://developers.notion.com/reference/r
 
 ## Android Today home-screen widget
 
-Version 1.2.0 (Android versionCode 3) adds a native, resizable RoutineLog Today widget using `react-native-android-widget` 0.26.0 on the existing Expo SDK 57. Expo’s SDK 57 `expo-widgets` API is iOS-only, so upgrading the SDK is not needed for this feature. No handwritten Android application code is maintained.
+Version 1.2.0 (Android versionCode 3) adds a native, resizable RoutineLog Today widget using `react-native-android-widget` 0.26.0 on the existing Expo SDK 57. Expo’s SDK 57 `expo-widgets` API is iOS-only, so upgrading the SDK is not needed for this feature. Native Android files are generated through Expo config plugins; the repository keeps no maintained `android/` tree.
 
 - Install the new preview APK over the current app to preserve local data. In Today, tap **Add home-screen widget** and accept the launcher prompt. Alternatively, long-press the Android home screen → Widgets → RoutineLog Today.
 - The widget uses a light rounded panel, a Today heading with date arrows, category-coloured bars, simple dividers and circular status controls. Rows scroll and the widget can be resized. Tap today's status circle to cycle done → not done → skipped → unchecked. Tap a routine, task or note to expand its actions, then Edit in app for the focused editor. Other app screens keep their dark theme.
@@ -463,7 +463,7 @@ References: [Expo SDK 57 WebView](https://docs.expo.dev/versions/v57.0.0/sdk/web
 
 Today displays matching Routines → Tasks → Daily note sections, each with its own +. Tasks + creates a task with just a description (up to 2,000 characters); the selected day supplies the date. Today and future days allow creation. Routines + opens the routine editor. Tasks have no title, checklist, recurrence or time. Completion toggles Pending/Done; future completion is blocked. Editing preserves the assigned date, deletion requires confirmation, and unfinished tasks never roll forward automatically or affect routine statistics. Explicit Postpone moves the same task by one assigned day with guarded Undo.
 
-The widget shows tasks for its selected date. Tasks + opens Daily with that date selected, expands its inline task field and focuses the keyboard. Enter/Done saves and keeps the app on Daily. Tapping a description expands Edit in app and, for unfinished tasks today, Postpone. Today’s task checkbox toggles directly in the widget, with stale-tap protection. Other dates’ statuses remain read-only. The widget keeps its allocated height.
+The widget shows tasks for its selected date. Tasks + opens the quick composer described below. Enter/Done saves and returns to the launcher on APK 1.5.0+. Tapping a description expands Edit in app and, for unfinished tasks today, Postpone. Today’s task checkbox toggles directly in the widget, with stale-tap protection. Other dates’ statuses remain read-only. The widget keeps its allocated height.
 
 Task records use a separate repository/namespace `@routinelog/v1/task/` and domain module `src/domain/task.ts`. Deletions persist as tombstones. Existing routine/note records need no migration.
 
@@ -492,17 +492,50 @@ the final submitted text in the draft and allow retry. Canceling typed text stil
 requires confirmation. The task keeps the selected local day and existing Notion
 repository/sync behavior.
 
-The widget Tasks + opens
-`routinelog://widget-open?focus=new-task&date=YYYY-MM-DD`. Daily selects that local
-date, expands its existing inline task editor and focuses the description above
-the keyboard. Enter/Done saves and leaves the app on Daily. There is no separate
-quick-entry dialog or automatic exit to the launcher. Previously rendered
-`widget-add-task?date=YYYY-MM-DD` links redirect to the same Daily editor.
-Invalid legacy links show an error; past dates cannot create tasks. Editing an
-existing past task remains supported. The foreground widget refresh is flushed
-on backgrounding, so saved tasks appear when returning home. Notion follows the
-existing foreground/offline sync policy.
+The widget Tasks + and Daily note + open
+`routinelog-composer://compose?kind=task|note&date=YYYY-MM-DD`. On Android **1.5.0 /
+versionCode 7**, a dedicated `RoutineLogComposerActivity` presents the small rounded
+composer above the keyboard, with the launcher visible through its translucent
+window. It has a separate task affinity, is excluded from recents, and finishes
+only itself on close. It uses no draw-over-other-apps authorization. The Expo dev
+client may already declare that permission for developer tools; the composer does
+not request or depend on it.
 
-Android [RemoteViews](https://developer.android.com/reference/android/widget/RemoteViews)
-widgets cannot host editable text fields. Task text is edited in the app. This
-uses the installed runtime and requires no new native dependency or APK.
+The private `routinelog-composer` scheme belongs only to that activity. Keep it
+out of `expo.scheme` and MainActivity: sharing a scheme between both activities
+can make Android show a chooser. Legacy `routinelog://compose` links use the
+normal Router fallback over the app.
+
+Tasks contain only their description. Enter/Done or the send button creates one
+record for the selected local day; past-day creation is rejected again at submit.
+Notes use a multiline field and explicit Save, updating the same date-bound note.
+The current saved note or unsaved app draft is prefilled. Clearing existing text
+is confirmed, and changes made elsewhere while composing require a choice. Failed
+writes keep the text available for retry; repeated task submission is guarded.
+A successful local save flushes a pending widget refresh before closing, without
+redrawing widgets twice. Notion sync is best effort after local save and follows
+the existing offline policy; closing the composer is never blocked by network.
+
+The native root is registered as `RoutineLogComposer` before Expo Router in
+`index.ts`; it does not mount a second Router or turn the normal app transparent.
+`plugins/with-quick-composer.cjs` uses the SDK 57 activity delegate wrapper and
+keeps the native source in the plugin so Expo fingerprint tracks its changes.
+`node scripts/check-composer-prebuild.mjs` verifies an isolated CNG prebuild,
+activity/theme registration and preservation of the main activity’s splash theme.
+CI also checks that the actual Android bundle contains the composer registration.
+The widget smoke workflow's `composer` scope verifies implicit link resolution,
+IME placement, launcher transparency and persistence; `tasks` also taps the real
+widget. `composer-direct` is a diagnostic activity-only check and does not prove
+widget link routing, so it cannot replace the `composer` release check.
+
+This activity is a **native runtime change and needs a new APK once**. Publish OTA
+only to its matching fingerprint afterward. Install over the existing package to
+preserve local records and Notion credentials. In-app inline editing is unchanged.
+Expo Go/web use the same card over the app through a guarded fallback route;
+they cannot display a separate launcher activity. Cached `widget-add-task` and
+`widget-open?focus=new-task` links remain supported.
+
+References: [SDK 57 activity template](https://github.com/expo/expo/blob/sdk-57/templates/expo-template-bare-minimum/android/app/src/main/java/com/helloworld/MainActivity.kt),
+[Expo config plugins](https://docs.expo.dev/config-plugins/introduction/),
+[Android activities](https://developer.android.com/guide/topics/manifest/activity-element),
+[Android RemoteViews](https://developer.android.com/reference/android/widget/RemoteViews).

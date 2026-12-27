@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RoutineState } from '../store/createRoutineStore';
 import { createTask } from '../domain/task';
-import { WidgetAutoRefresh } from './WidgetAutoRefresh';
+import { WidgetAutoRefresh, flushWidgetRefresh } from './WidgetAutoRefresh';
 
 const mock = vi.hoisted(() => ({
   effect: vi.fn(),
@@ -84,6 +84,13 @@ function writeEnd(state: State) {
   changed({ ...next, saving: false }, next);
 }
 describe('widget refresh after app saves', () => {
+  it('flushes the app observer once before a separate composer closes', async () => {
+    writeEnd(writeStart(base()));
+    await flushWidgetRefresh();
+    background();
+    vi.advanceTimersByTime(500);
+    expect(mock.refresh).toHaveBeenCalledTimes(1);
+  });
   it('flushes a pending refresh before Android pauses background timers, without a second render', () => {
     writeEnd(writeStart(base()));
     expect(mock.refresh).not.toHaveBeenCalled();

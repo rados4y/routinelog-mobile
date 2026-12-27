@@ -1,4 +1,4 @@
-export const guideVersion = '2026-12-26';
+export const guideVersion = '2026-12-27';
 export const repositoryUrl = 'https://github.com/rados4y/routinelog-mobile';
 export interface GuideSection {
   id: string;
@@ -273,7 +273,7 @@ export const screens: GuideScreen[] = [
       section(
         'W1',
         'Header',
-        'Compact current-date header with previous/next arrows only; no date strip or legend. Tap the title to return to today. Each instance resets after midnight. Three section headings have their own + actions that open the app.',
+        'Compact current-date header with previous/next arrows only; no date strip or legend. Tap the title to return to today. Each instance resets after midnight. Each section has its own + action. Tasks + and Daily note + open a keyboard-ready composer above the launcher on Android APK 1.5.0 or newer; Routines + opens the app editor.',
       ),
       section(
         'W2',
@@ -283,12 +283,12 @@ export const screens: GuideScreen[] = [
       section(
         'W3',
         'Daily note',
-        'Daily note heading with + and compact text preview. Tap to expand Edit in app; + and Edit open the same selected-day note. Saved changes refresh the preview.',
+        'Daily note + opens the translucent composer for the selected date, prefilled from its existing note or unsaved app draft. Tap the preview to expand Edit in app. Save updates the same dated note and refreshes the widget; Enter inserts a new line.',
       ),
       section(
         'W4',
         'Task rows',
-        'Tasks heading + opens Daily on the displayed day, expands its inline task field and focuses the keyboard. Enter/Done saves there and leaves Daily open. Rows expand Edit in app and, today only, Postpone for unfinished tasks. Status icons toggle directly today; Postpone moves the same task one day forward and offers guarded Undo.',
+        'Tasks heading + opens a compact translucent composer above the Android launcher. Enter/Done or the send button saves for the displayed day and returns to the widget. No task title, recurrence or checklist is added. Rows expand Edit in app and, today only, Postpone for unfinished tasks. Status icons toggle directly today; Postpone moves the same task one day forward and offers guarded Undo.',
       ),
     ],
   },
@@ -313,21 +313,37 @@ export const screens: GuideScreen[] = [
   },
   {
     id: 'Q',
-    name: 'Widget task entry in Daily',
+    name: 'Widget quick composer',
     image: 'quick-task',
-    purpose: 'Open the app task field directly from the widget.',
+    purpose:
+      'Quickly add a task or edit the selected day’s note above the launcher.',
     logic:
-      'Tasks + selects the widget day in Daily, expands its inline task editor and focuses the description. Enter/Done saves locally and keeps Daily open. Cached widget-add-task links use the same flow. Past dates cannot create tasks; invalid legacy links show an error. Canceling typed text requires discard confirmation.',
+      'On Android APK 1.5.0+, Tasks + and Daily note + open an isolated translucent activity: dimmed launcher behind, small rounded card above the keyboard. Tasks use Enter/Done to save; notes allow newlines and use Save. The selected widget day is fixed. Existing notes/drafts are prefilled, conflicting edits require a choice, and clearing a note is confirmed. Successful local saves close the composer and refresh the widget. Failed saves retain the text. Expo Go/web use the same composer over the app; cached old links retain their prior app editor behavior.',
     sections: [
       section(
         'Q1',
-        'Task text',
-        'The existing Daily task field is autofocused and brought above the keyboard. Enter/Done or Add task saves once. Failed saves retain the text for retry.',
+        'Task or note text',
+        'Autofocused input: single-line task description or multiline daily note. Repeated submit presses cannot duplicate tasks. No text is written simply by opening the composer.',
       ),
       section(
         'Q2',
-        'Save in Daily',
-        'Saving or closing the inline editor leaves the app on Daily. Return home normally to see the updated widget. Opening the field alone creates no task.',
+        'Save and close',
+        'Successful Save returns to the launcher. Close/back/outside taps confirm discarding typed text; after a failed save, the draft can be kept for retry. The main app remains separate, with its inline editing unchanged.',
+      ),
+    ],
+  },
+  {
+    id: 'QN',
+    name: 'Widget note composer',
+    image: 'quick-note',
+    purpose: 'Edit the selected day’s note in a compact overlay.',
+    logic:
+      'Daily note + opens the same date-bound note, including an unsaved app draft. Multiline input, explicit Save, confirmed clearing and conflict choice preserve text. Successful local saving closes the overlay; existing app note editing remains available.',
+    sections: [
+      section(
+        'QN1',
+        'Note text and Save',
+        'Enter inserts a new line. Save persists through the existing note repository and revision-aware draft queue. A note changed elsewhere is never silently overwritten.',
       ),
     ],
   },

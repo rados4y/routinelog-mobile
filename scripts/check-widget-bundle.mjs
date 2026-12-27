@@ -31,3 +31,14 @@ for (const name of ['bridge.ts', 'bridge.tsx', 'register.ts']) {
 console.log(
   'Android widget registration, bridge and renderer are bundled correctly.',
 );
+for (const name of ['register.android.ts', 'QuickEntryRoot.tsx']) {
+  if (
+    !sources.some((source) =>
+      source.endsWith(`/src/features/quickEntry/${name}`),
+    )
+  )
+    throw new Error(
+      `Android export is missing the quick-entry native root: ${name}`,
+    );
+}
+console.log('Translucent composer root is registered in the Android bundle.');

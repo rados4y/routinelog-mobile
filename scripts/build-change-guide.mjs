@@ -10,6 +10,7 @@ const images = Object.fromEntries(
     'notes',
     'insights',
     'quick-task',
+    'quick-note',
   ].map((name) => [
     name,
     `data:image/png;base64,${readFileSync(`docs/screens/${name}.png`).toString('base64')}`,
