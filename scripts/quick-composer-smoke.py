@@ -121,6 +121,8 @@ def wait_closed():
 
 try:
     adb('install', '-r', '/tmp/routinelog-preview.apk')
+    adb('shell', 'settings', 'put', 'secure', 'show_ime_with_hard_keyboard', '1')
+    adb('logcat', '-c')
     date = adb('shell', 'date', '+%Y-%m-%d').strip()
     home()
     open_composer('task', date)
