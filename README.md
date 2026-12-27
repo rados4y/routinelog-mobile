@@ -523,6 +523,10 @@ keeps the native source in the plugin so Expo fingerprint tracks its changes.
 `node scripts/check-composer-prebuild.mjs` verifies an isolated CNG prebuild,
 activity/theme registration and preservation of the main activity’s splash theme.
 CI also checks that the actual Android bundle contains the composer registration.
+The widget smoke workflow's `composer` scope verifies implicit link resolution,
+IME placement, launcher transparency and persistence; `tasks` also taps the real
+widget. `composer-direct` is a diagnostic activity-only check and does not prove
+widget link routing, so it cannot replace the `composer` release check.
 
 This activity is a **native runtime change and needs a new APK once**. Publish OTA
 only to its matching fingerprint afterward. Install over the existing package to

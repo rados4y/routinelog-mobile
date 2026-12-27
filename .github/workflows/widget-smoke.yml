@@ -5,7 +5,7 @@ on:
       scope:
         description: Native flows to verify (uses the existing APK)
         type: choice
-        options: [full, tasks, composer]
+        options: [full, tasks, composer, composer-direct]
         default: full
         required: true
 permissions:
@@ -47,8 +47,8 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -dns-server 8.8.8.8,1.1.1.1
           script: >-
-            if [ "$ROUTINELOG_SMOKE_SCOPE" = composer ]; then python scripts/quick-composer-smoke.py;
-            else python scripts/widget-smoke.py; fi
+            case "$ROUTINELOG_SMOKE_SCOPE" in composer*) python scripts/quick-composer-smoke.py;;
+            *) python scripts/widget-smoke.py;; esac
       - uses: actions/upload-artifact@v4
         if: always()
         with:

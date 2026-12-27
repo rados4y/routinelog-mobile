@@ -1,5 +1,6 @@
 """Verify the translucent activity and Android IME using isolated emulator data."""
 import pathlib
+import os
 import re
 import shlex
 import subprocess
@@ -59,11 +60,25 @@ def home():
 
 
 def open_composer(kind, date):
+    # Diagnostic scope exercises the previous APK's activity directly while a
+    # routing fix builds. Release scope must still prove implicit URI routing.
+    if os.environ.get('ROUTINELOG_SMOKE_SCOPE') == 'composer-direct':
+        version = re.search(r'versionCode=(\d+)', adb('shell', 'dumpsys', 'package', package))
+        if version is None:
+            raise RuntimeError('Cannot identify the installed composer APK.')
+        scheme = 'routinelog' if int(version[1]) == 6 else 'routinelog-composer'
+        uri = f'{scheme}://compose?kind={kind}&date={date}'
+        adb('shell', 'am', 'start', '-W', '-n', package + '/.RoutineLogComposerActivity', '-d', shlex.quote(uri))
+        return wait_editor(kind, date)
     uri = f'routinelog-composer://compose?kind={kind}&date={date}'
     resolved = adb('shell', 'cmd', 'package', 'resolve-activity', '--brief', '-a', 'android.intent.action.VIEW', '-d', shlex.quote(uri), '-p', package)
     if 'RoutineLogComposerActivity' not in resolved:
         raise RuntimeError('Compose URI resolved to the wrong activity: ' + resolved)
     adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', shlex.quote(uri), '-p', package)
+    return wait_editor(kind, date)
+
+
+def wait_editor(kind, date):
     label = 'Task description' if kind == 'task' else 'Daily note for ' + date
     editor = wait(label, 'composer-' + kind)
     if editor.attrib.get('focused') != 'true':
@@ -151,7 +166,7 @@ try:
     editor = open_composer('note', date)
     if 'NativeQuickNote updated' not in editor.attrib.get('text', ''):
         raise RuntimeError('The same daily note did not retain its edit.')
-    print('Native task and dated-note entry, IME visibility, launcher transparency, and restart persistence passed.')
+    print('Native task and dated-note entry, IME visibility, launcher transparency, and restart persistence passed. Scope: ' + os.environ.get('ROUTINELOG_SMOKE_SCOPE', 'composer'))
 finally:
     try:
         capture('final')
