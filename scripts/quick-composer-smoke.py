@@ -99,6 +99,19 @@ def verify_keyboard_and_launcher(label, name):
                 keyboard_top = int(match[2])
                 break
     if keyboard_top is None:
+        for window in re.split(r'\n\s*Window #', windows):
+            if not re.search(r'Window\{[^\n]*InputMethod[^\n]*\}:', window):
+                continue
+            if not re.search(r'\bisVisible=true\b', window):
+                continue
+            match = re.search(r'(?:mFrame|\bframe)=\[(\d+),(\d+)\]\[(\d+),(\d+)\]', window)
+            if match and int(match[4]) > int(match[2]):
+                # Gboard's transparent host can fill the screen. Its visible
+                # content begins at the window frame plus this reported inset.
+                inset = re.search(r'mGivenVisibleInsets=\[\d+,(\d+)\]', window)
+                keyboard_top = int(match[2]) + (int(inset[1]) if inset else 0)
+                break
+    if keyboard_top is None:
         raise RuntimeError('Software keyboard is not visibly measured.')
     editor = next((node for node in root.iter('node') if node.attrib.get('content-desc') == label), None)
     if editor is None:
@@ -106,6 +119,13 @@ def verify_keyboard_and_launcher(label, name):
     x1, y1, x2, y2 = map(int, re.findall(r'\d+', editor.attrib['bounds']))
     if y2 > keyboard_top or y2 - y1 < 40:
         raise RuntimeError(f'Editor obscured by IME: {editor.attrib["bounds"]}, IME top {keyboard_top}.')
+    save_label = 'Add task' if label == 'Task description' else 'Save note'
+    save = next((node for node in root.iter('node') if node.attrib.get('content-desc') == save_label), None)
+    if save is None:
+        raise RuntimeError('Composer save button is missing.')
+    left, top, right, bottom = map(int, re.findall(r'\d+', save.attrib['bounds']))
+    if bottom > keyboard_top or bottom - top < 40:
+        raise RuntimeError('The save button is obscured by the keyboard.')
     activity = adb('shell', 'dumpsys', 'activity', 'activities')
     (results / (name + '-activities.txt')).write_text(activity)
     if not re.search(r'(?:mResumedActivity|topResumedActivity)[^\n]*RoutineLogComposerActivity', activity):
@@ -126,9 +146,9 @@ def verify_keyboard_and_launcher(label, name):
 
 def wait_closed():
     for _ in range(15):
-        current = adb('shell', 'dumpsys', 'window', 'windows')
-        focus = next((line for line in current.splitlines() if 'mCurrentFocus=' in line), '')
-        if 'RoutineLogComposerActivity' not in focus:
+        current = adb('shell', 'dumpsys', 'activity', 'activities')
+        resumed = [line for line in current.splitlines() if re.search(r'(?:mResumedActivity|topResumedActivity)', line)]
+        if resumed and not any('RoutineLogComposerActivity' in line for line in resumed):
             return
         time.sleep(1)
     raise RuntimeError('Composer did not close after a persisted save.')
