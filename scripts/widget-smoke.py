@@ -191,9 +191,9 @@ def verify_daily_tasks(date, from_launcher=False):
     adb('shell', 'input', 'text', 'Native%swidget%stask')
     verify_note_above_keyboard('task-editor-keyboard', date, 'Native widget task', input_label='Task description')
     adb('shell', 'input', 'keyevent', 'KEYCODE_ENTER')
-    # Enter saves inline and leaves Daily open; return to the widget explicitly.
-    wait_label('Edit task: Native widget task', 'task-entry-saved-in-daily')
-    adb('shell', 'input', 'keyevent', 'KEYCODE_HOME')
+    # The dedicated translucent activity returns to the launcher after saving.
+    # Do not send Home again: some launchers switch to a different home page.
+    wait_label('RoutineLog today', 'task-entry-returned-to-widget')
     root, status = widget_item('Task: Native widget task. Pending. Complete task', 'task-widget-pending')
     tap(status)
     root, status = widget_item('Task: Native widget task. Done. Undo task', 'task-widget-done')

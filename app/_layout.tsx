@@ -6,6 +6,7 @@ import { RoutineActionsProvider } from '../src/components/RoutineActionsProvider
 import { AppGate } from '../src/components/AppGate';
 import { Button } from '../src/components/Button';
 import { colors, common } from '../src/theme';
+import { QuickComposerHost } from '../src/features/quickEntry/QuickComposerHost';
 
 export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
   return (
@@ -38,6 +39,7 @@ export default function RootLayout() {
               contentStyle: { backgroundColor: colors.background },
             }}
           >
+            <Stack.Screen name="compose" options={{ animation: 'none' }} />
             <Stack.Screen name="widget-open" options={{ animation: 'none' }} />
             <Stack.Screen
               name="widget-add-task"
@@ -52,6 +54,7 @@ export default function RootLayout() {
               options={{ presentation: 'modal' }}
             />
           </Stack>
+          <QuickComposerHost />
         </RoutineActionsProvider>
       </AppGate>
     </SafeAreaProvider>

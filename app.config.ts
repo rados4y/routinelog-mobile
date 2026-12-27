@@ -11,6 +11,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     plugins: [
       ...(config.plugins ?? []),
       'expo-secure-store',
+      './plugins/with-quick-composer.cjs',
       [
         'react-native-android-widget',
         {

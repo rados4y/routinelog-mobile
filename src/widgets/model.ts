@@ -7,6 +7,7 @@ import type { DailyNote } from '../domain/note';
 import { widgetFocusUrl } from './focus';
 import { tasksForDate, type DailyTask } from '../domain/task';
 import { suggestionColor } from '../theme/suggestion';
+import { quickEntryUrl } from '../features/quickEntry/model';
 
 export const widgetName = 'RoutineLogToday';
 export const widgetClickSchema = z.object({
@@ -93,13 +94,14 @@ export function todayWidgetModel(
     items,
     canAddTask: date >= today,
     addRoutineUrl: 'routinelog://routine-editor',
-    addTaskUrl: widgetFocusUrl({ focus: 'new-task', date }),
+    addTaskUrl: quickEntryUrl({ kind: 'task', date }),
     tasks: tasksForDate(tasks, date).map((task) => ({
       ...task,
       openUrl: widgetFocusUrl({ focus: 'task', date, taskId: task.id }),
       click: { taskId: task.id, date, expectedDone: task.done },
     })),
     note: {
+      addUrl: quickEntryUrl({ kind: 'note', date }),
       preview: Array.from(
         notes
           .find((note) => note.date === date)

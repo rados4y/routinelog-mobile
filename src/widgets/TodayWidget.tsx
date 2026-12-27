@@ -332,7 +332,7 @@ export function TodayWidget({
             <WidgetSection
               title="Daily note"
               count={model.note.preview ? '1 note' : 'No note'}
-              addUrl={model.note.openUrl}
+              addUrl={model.note.addUrl}
               height={Math.min(28, rowHeight)}
             />
             <FlexWidget

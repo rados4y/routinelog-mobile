@@ -3,6 +3,12 @@ import { AppState } from 'react-native';
 import { routineStore } from '../store/useRoutines';
 import { isWidgetAvailable, refreshWidgets } from './bridge';
 
+let flushObserver: (() => Promise<void>) | undefined;
+// A quick-entry activity can close before the observer's debounce elapses.
+// Flush that existing request, rather than drawing every widget twice.
+export const flushWidgetRefresh = () =>
+  flushObserver ? flushObserver() : refreshWidgets().catch(() => {});
+
 export function WidgetAutoRefresh() {
   useEffect(() => {
     if (!isWidgetAvailable()) return;
@@ -10,10 +16,11 @@ export function WidgetAutoRefresh() {
     const refresh = () => {
       clearTimeout(timer);
       timer = undefined;
-      void refreshWidgets().catch(() => {
+      return refreshWidgets().catch(() => {
         /* A launcher failure must not block a local save. */
       });
     };
+    flushObserver = refresh;
     const schedule = () => {
       clearTimeout(timer);
       timer = setTimeout(refresh, 200);
@@ -60,6 +67,7 @@ export function WidgetAutoRefresh() {
       clearTimeout(timer);
       clearInterval(interval);
       unsubscribe();
+      if (flushObserver === refresh) flushObserver = undefined;
       listener.remove();
     };
   }, []);

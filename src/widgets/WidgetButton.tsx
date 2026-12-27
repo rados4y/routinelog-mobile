@@ -46,11 +46,10 @@ export function WidgetButton() {
         <Text style={common.subtitle}>{message}</Text>
         <Text style={{ color: colors.muted, fontSize: 12 }}>
           Tap a routine name to open its details, or its circle to cycle status.
-          Tasks + opens Daily with the task field focused for the displayed day.
-          Enter/Done saves and keeps Daily open. Task descriptions open their
-          editor; today’s task checkboxes toggle directly. Tap the daily note to
-          edit it in the app. A purple line and diamond before the name mark
-          suggested habits. Required habits keep their category colours.
+          Tasks + and Daily note + open a small composer above the launcher on
+          Android 1.5.0+. Enter/Done saves tasks; Save saves multiline notes.
+          Existing item editors remain in the app. A purple line and diamond
+          mark suggested habits. Required habits keep their category colours.
           Routines complete directly.
         </Text>
       </Sheet>
