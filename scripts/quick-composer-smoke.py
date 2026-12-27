@@ -1,6 +1,7 @@
 """Verify the translucent activity and Android IME using isolated emulator data."""
 import pathlib
 import re
+import shlex
 import subprocess
 import time
 import xml.etree.ElementTree as ET
@@ -59,10 +60,10 @@ def home():
 
 def open_composer(kind, date):
     uri = f'routinelog://compose?kind={kind}&date={date}'
-    resolved = adb('shell', 'cmd', 'package', 'resolve-activity', '--brief', '-a', 'android.intent.action.VIEW', '-d', uri, '-p', package)
+    resolved = adb('shell', 'cmd', 'package', 'resolve-activity', '--brief', '-a', 'android.intent.action.VIEW', '-d', shlex.quote(uri), '-p', package)
     if 'RoutineLogComposerActivity' not in resolved:
         raise RuntimeError('Compose URI resolved to the wrong activity: ' + resolved)
-    adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', uri, '-p', package)
+    adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', shlex.quote(uri), '-p', package)
     label = 'Task description' if kind == 'task' else 'Daily note for ' + date
     editor = wait(label, 'composer-' + kind)
     if editor.attrib.get('focused') != 'true':
@@ -127,7 +128,7 @@ try:
     verify_keyboard_and_launcher('Task description', 'task-keyboard')
     adb('shell', 'input', 'keyevent', 'KEYCODE_ENTER')
     wait_closed()
-    adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', 'routinelog://widget-open?focus=note&date=' + date, '-p', package)
+    adb('shell', 'am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', shlex.quote('routinelog://widget-open?focus=note&date=' + date), '-p', package)
     wait('Edit task: NativeQuickTask', 'task-persisted-in-app')
     home()
     open_composer('note', date)
