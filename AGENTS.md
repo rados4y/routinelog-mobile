@@ -35,3 +35,5 @@ Wykonuj techniczne kroki samodzielnie; nie dawaj kodu do kopiowania ani komend u
   zakończonych bez rzeczywistej weryfikacji.
 
 - Aktywne częstotliwości: daily, weekdays, weeklyTarget z days, interval z afterCompletion=true. Pozostałe typy pozostają tylko do odczytu dawnych rewizji. Każde done resetuje odstęp X lokalnych dni; skip/missed nie resetują. Weekly target: Should na wybranych dniach, Must gdy pozostałe wybrane dni są nie większe od brakujących wykonań; brak dziennych missed w otwartym tygodniu.
+
+- Quick composer: widget Tasks + and Daily note + use routinelog://compose (kind/date). APK 1.5.0/code 6 adds a separate translucent ReactActivity with its own task affinity and RoutineLogComposer root, registered before Router. Never make MainActivity translucent or bypass repositories. Core Expo Go/web use the card over the app; native launcher transparency requires a matching APK. Keep in-app inline editing, note drafts/conflict checks, confirmed clearing and the single refresh flush. Native source stays in the config plugin for fingerprinting; run scripts/check-composer-prebuild.mjs before shipping plugin changes.
