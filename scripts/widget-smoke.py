@@ -74,10 +74,13 @@ def widget_item(label, name):
         node = find_label(root, label)
         if node is not None:
             return root, node
-        widget = find_label(root, 'RoutineLog today')
-        if widget is None:
-            # During a redraw only the launcher's host label may be accessible.
-            widget = find_label(root, 'RoutineLog Today')
+        # RemoteViews exposes clickable overlays as siblings of the ListView.
+        # Locate their common launcher host, rather than searching inside the
+        # full-widget click overlay (which contains no collection descendants).
+        widget = next((host for host in root.iter('node')
+                       if host.attrib.get('class', '').endswith('AppWidgetHostView')
+                       and (find_label(host, 'RoutineLog today') is not None
+                            or find_label(host, 'RoutineLog Today') is not None)), None)
         if widget is None:
             raise RuntimeError('Launcher widget is missing while looking for ' + label)
         # Scroll the actual collection only. Dragging blank launcher space on
