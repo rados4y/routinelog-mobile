@@ -74,7 +74,7 @@ export async function widgetTaskHandler(
           await widgetViews.setUndo(
             props.widgetInfo.widgetId,
             task,
-            parsed.data.date,
+            parsed.data.taskDate ?? parsed.data.date,
           );
         } else if (result === 'error')
           notice = 'Could not postpone. Open RoutineLog to try again.';

@@ -2,6 +2,7 @@
 
 import { FlexWidget, TextWidget } from 'react-native-android-widget';
 import type { TodayWidgetModel } from './model';
+import { dateLabel } from '../domain/dates';
 
 export function TaskWidgetRow({
   task,
@@ -40,15 +41,22 @@ export function TaskWidgetRow({
       >
         <TextWidget
           text={task.description}
-          maxLines={height < 44 ? 1 : 2}
+          maxLines={height < 44 || task.delayDays ? 1 : 2}
           truncate="END"
           style={{ fontSize: 13, color: task.done ? '#777777' : '#171717' }}
         />
+        {task.delayDays > 0 && (
+          <TextWidget
+            text={`Overdue · ${dateLabel(task.date, { day: 'numeric', month: 'short' })}`}
+            maxLines={1}
+            style={{ fontSize: 10, color: '#a46608' }}
+          />
+        )}
       </FlexWidget>
       <FlexWidget
         clickAction={isToday ? 'task_toggle' : undefined}
         clickActionData={task.click}
-        accessibilityLabel={`Task: ${task.description}. ${task.done ? 'Done' : 'Pending'}. ${isToday ? (task.done ? 'Undo task' : 'Complete task') : 'View only'}`}
+        accessibilityLabel={`Task: ${task.description}. ${task.done ? 'Done' : 'Pending'}. ${isToday ? (task.done ? 'Undo task' : 'Complete task') : 'View only'}${task.delayDays ? `. Overdue by ${task.delayDays} ${task.delayDays === 1 ? 'day' : 'days'}` : ''}`}
         style={{
           width: 44,
           height: 'match_parent',
@@ -57,7 +65,7 @@ export function TaskWidgetRow({
         }}
       >
         <TextWidget
-          text={task.done ? '✓' : task.date < navigation.viewedOn ? '×' : ''}
+          text={task.done ? '✓' : ''}
           style={{
             width: size,
             height: size,
@@ -65,11 +73,7 @@ export function TaskWidgetRow({
             textAlign: 'center',
             fontSize: 16,
             color: '#ffffff',
-            backgroundColor: task.done
-              ? '#35b67d'
-              : task.date < navigation.viewedOn
-                ? '#e05a5a'
-                : '#dddddd',
+            backgroundColor: task.done ? '#35b67d' : '#dddddd',
           }}
         />
       </FlexWidget>

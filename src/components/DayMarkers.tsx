@@ -29,8 +29,8 @@ export function DayMarkers({
       {missed && (
         <View testID={`${prefix}-task-missed-${date}`}>
           <Icon
-            name="missedCircle"
-            color={colors.danger}
+            name="history"
+            color={colors.warning}
             size={prefix === 'calendar' ? 11 : 12}
           />
         </View>
@@ -51,7 +51,7 @@ export function dayMarkerHint(note: boolean, missed: boolean, done: boolean) {
   return (
     [
       note && 'Has daily note',
-      missed && 'Has missed task',
+      missed && 'Has overdue task',
       done && 'Has completed task',
     ]
       .filter(Boolean)
@@ -73,7 +73,7 @@ export function DayMarkerLegend() {
       {(
         [
           ['notes', '#91acff', 'Note'],
-          ['missedCircle', colors.danger, 'Task missed'],
+          ['history', colors.warning, 'Task overdue'],
           ['checkCircle', colors.success, 'Task done'],
         ] as const
       ).map(([name, color, label]) => (

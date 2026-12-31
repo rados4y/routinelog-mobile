@@ -20,7 +20,8 @@ export async function postponeTaskFromWidget(
   const task = state.tasks.find(
     (item) =>
       item.id === parsed.data.taskId &&
-      item.date === parsed.data.date &&
+      item.date === (parsed.data.taskDate ?? parsed.data.date) &&
+      item.date <= parsed.data.date &&
       !item.deletedAt,
   );
   if (!task) return 'unavailable';
@@ -39,7 +40,8 @@ export async function toggleTaskFromWidget(
   const task = state.tasks.find(
     (item) =>
       item.id === parsed.data.taskId &&
-      item.date === parsed.data.date &&
+      item.date === (parsed.data.taskDate ?? parsed.data.date) &&
+      item.date <= parsed.data.date &&
       !item.deletedAt,
   );
   if (!task) return 'unavailable';

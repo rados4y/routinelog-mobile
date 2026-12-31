@@ -36,7 +36,7 @@ export const screens: GuideScreen[] = [
       section(
         'T2',
         'Date strip',
-        'Select a date to change all three sections; the marker legend opens on demand. Blue note, red missed-task and green completed-task markers can coexist in the strip and calendar. Unfinished tasks become missed only after their assigned day ends.',
+        'Select a date to change all three sections; the marker legend opens on demand. Blue note, amber overdue-task and green completed-task markers can coexist in the strip and calendar. An overdue marker stays on the original due date until completion or postponement.',
       ),
       section(
         'T3',
@@ -61,7 +61,7 @@ export const screens: GuideScreen[] = [
       section(
         'T7',
         'Daily tasks',
-        'Single-line task rows expand into a one-line editor and one action row: Save/Close, confirmed Delete and Postpone. Full descriptions are preserved. Postpone moves the same unfinished task one assigned day forward, offers guarded Undo and syncs Date to Notion. Tasks never roll over automatically or change routine statistics. Future completion is blocked.',
+        'Single-line task rows expand into a one-line editor and one action row: Save/Close, confirmed Delete and Postpone. Full descriptions are preserved. Unfinished tasks appear on every later date, oldest due first, without changing their original date or creating copies. Amber clock and days-late labels mark overdue tasks. Completing one removes later appearances; the completed record stays on its assigned date. Postpone moves it to the day after the later of today and its assigned date, with guarded Undo and Notion Date sync. Tasks do not change routine statistics. Future completion is blocked.',
       ),
     ],
   },
@@ -297,7 +297,7 @@ export const screens: GuideScreen[] = [
       section(
         'W4',
         'Task rows',
-        'Tasks heading + opens a compact translucent composer above the Android launcher. Enter/Done or the send button saves for the displayed day and returns to the widget. No task title, recurrence or checklist is added. Rows expand Edit in app and, today only, Postpone for unfinished tasks. Status icons toggle directly today; Postpone moves the same task one day forward and offers guarded Undo.',
+        'Tasks heading + opens a compact translucent composer above the Android launcher. Enter/Done or the send button saves for the displayed day and returns to the widget. No task title, recurrence or checklist is added. Rows expand Edit in app and, today only, Postpone for unfinished tasks. Unfinished tasks from earlier days appear in the same list with an amber Overdue label and original due date. Status icons complete them directly today, removing later appearances. Postpone moves overdue tasks to tomorrow and offers guarded Undo to their original date.',
       ),
     ],
   },
@@ -316,7 +316,7 @@ export const screens: GuideScreen[] = [
       section(
         'D2',
         'Save and delete',
-        'One compact action row: Save, Close icon, Postpone and Delete icon. Deletion and discarding edits still require confirmation. Postpone changes the assigned date by one day with guarded Undo; there is no automatic carryover.',
+        'One compact action row: Save, Close icon, Postpone and Delete icon. Deletion and discarding edits still require confirmation. Unfinished tasks carry into later daily lists while keeping their assigned date. Postpone moves to the day after the later of today and that date, with guarded Undo.',
       ),
     ],
   },

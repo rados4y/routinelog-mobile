@@ -5,7 +5,7 @@ import { occurrencesForDate } from '../domain/schedule';
 import { categoryColors } from '../theme/colors';
 import type { DailyNote } from '../domain/note';
 import { widgetFocusUrl } from './focus';
-import { tasksForDate, type DailyTask } from '../domain/task';
+import { taskDelayDays, tasksForDate, type DailyTask } from '../domain/task';
 import { suggestionColor } from '../theme/suggestion';
 import { quickEntryUrl } from '../features/quickEntry/model';
 
@@ -20,6 +20,7 @@ export const taskClickSchema = z.object({
   taskId: z.string().min(1),
   date: z.iso.date(),
   expectedDone: z.boolean(),
+  taskDate: z.iso.date().optional(),
 });
 export interface WidgetRoutine {
   id: string;
@@ -97,8 +98,14 @@ export function todayWidgetModel(
     addTaskUrl: quickEntryUrl({ kind: 'task', date }),
     tasks: tasksForDate(tasks, date).map((task) => ({
       ...task,
+      delayDays: taskDelayDays(task, today),
       openUrl: widgetFocusUrl({ focus: 'task', date, taskId: task.id }),
-      click: { taskId: task.id, date, expectedDone: task.done },
+      click: {
+        taskId: task.id,
+        date,
+        expectedDone: task.done,
+        ...(task.date !== date ? { taskDate: task.date } : {}),
+      },
     })),
     note: {
       addUrl: quickEntryUrl({ kind: 'note', date }),

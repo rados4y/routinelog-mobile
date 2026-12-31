@@ -461,7 +461,7 @@ References: [Expo SDK 57 WebView](https://docs.expo.dev/versions/v57.0.0/sdk/web
 
 ## One-off daily tasks
 
-Today displays matching Routines → Tasks → Daily note sections, each with its own +. Tasks + creates a task with just a description (up to 2,000 characters); the selected day supplies the date. Today and future days allow creation. Routines + opens the routine editor. Tasks have no title, checklist, recurrence or time. Completion toggles Pending/Done; future completion is blocked. Editing preserves the assigned date, deletion requires confirmation, and unfinished tasks never roll forward automatically or affect routine statistics. Explicit Postpone moves the same task by one assigned day with guarded Undo.
+Today displays matching Routines → Tasks → Daily note sections, each with its own +. Tasks + creates a task with just a description (up to 2,000 characters); the selected day supplies the date. Today and future days allow creation. Routines + opens the routine editor. Tasks have no title, checklist, recurrence or time. Completion toggles Pending/Done; future completion is blocked. Editing preserves the assigned date, deletion requires confirmation, and unfinished tasks appear on each later day until completed, oldest due first, without changing their assigned date or affecting routine statistics. Amber clock/days-late labels identify overdue items. Completed tasks remain on their assigned date and stop appearing on later dates. Explicit Postpone moves the same task to the day after the later of today and its assigned date, with guarded Undo.
 
 The widget shows tasks for its selected date. Tasks + opens the quick composer described below. Enter/Done saves and returns to the launcher on APK 1.5.0+. Tapping a description expands Edit in app and, for unfinished tasks today, Postpone. Today’s task checkbox toggles directly in the widget, with stale-tap protection. Other dates’ statuses remain read-only. The widget keeps its allocated height.
 
@@ -477,9 +477,9 @@ The manual Android widget smoke workflow supports `full` (default: notes, routin
 
 Today contains three matching compact sections: **Routines**, **Tasks** and **Daily note**, each with a heading, count and its own **+** action. The global Today FAB is removed. Rows expand inline: routines expose quick name editing, Pause and the full editor; tasks expose description editing, Save/Close, confirmed Delete and Postpone; the daily note preview expands the existing keyboard-aware autosave editor with confirmed Clear. Note + edits the same date-bound note. Unsaved note drafts remain separate from synchronized records.
 
-The date strip and month picker show independent blue note, red missed-task and green completed-task symbols. Mixed days display all applicable symbols. A pending task is only highlighted as missed after its assigned local calendar day ends; tasks never automatically carry over.
+The date strip and month picker show independent blue note, amber overdue-task and green completed-task symbols. Mixed days display all applicable symbols. A pending task is highlighted as overdue after its assigned local calendar day ends. It appears on later dates without changing the saved due date; the marker stays on the original due date.
 
-**Postpone** moves an unfinished task from its assigned date to the next calendar day, preserving its stable Task ID and description. Undo restores the original date only if that task has not changed since the move. Both operations persist through the task repository and synchronize the existing Notion Tasks Date field, without creating duplicate rows or routine results. Future task completion remains blocked.
+**Postpone** moves an unfinished task to the day after the later of today and its assigned date, preserving its stable Task ID and description. Undo restores the original date only if that task has not changed since the move. Both operations persist through the task repository and synchronize the existing Notion Tasks Date field, without creating duplicate rows or routine results. Future task completion remains blocked.
 
 The light Android widget has a single date header with previous/next arrows, no date strip and no legend. Three consistent section headings contain + shortcuts. Tap a row to expand compact actions; Edit in app opens its focused editor. Today’s unfinished tasks can be postponed directly, with guarded Undo. Status icons remain independent and only write today. Each widget preserves its own expansion/date, resets at midnight and fills its allocated height; collection rows fit the minimum launcher allocation. These changes use the existing native runtime and require only a fingerprint-compatible OTA update.
 
@@ -564,3 +564,20 @@ task/note quick composer is preserved.
 Schedules, results, task dates/postpone, note drafts and Notion synchronization
 are unchanged. This redesign is JS/TS/assets only and uses the existing 1.5.0
 build 7 fingerprint runtime through EAS Update; a new APK is not required.
+
+## Overdue task carry-forward
+
+Today and the Android widget use the same domain projection: tasks assigned to
+the selected date plus unfinished tasks from every earlier date, ordered by due
+date. Due dates and stable IDs are preserved; browsing or crossing midnight never
+writes a new task. Future previews include pending tasks due earlier, while future
+completion stays blocked. The app shows an amber clock and days-late label; the
+widget shows an amber Overdue label with the original due date.
+
+Completing a carried task removes it from subsequent-day lists. Its completed
+record remains on its assigned day, where completion can be undone; undo brings
+it back to later lists. Deleted tasks never carry forward. Notion keeps the same
+Tasks row, Date and Done fields; marking Done in either app or Notion ends
+carry-forward after sync. Explicit Postpone defers an overdue task to tomorrow;
+guarded Undo restores its original due date even across midnight. This is a
+JS-only change compatible with the existing Android runtime.

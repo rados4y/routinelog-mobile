@@ -1,7 +1,12 @@
 import type { Repositories } from '../data/repositories';
-import { addDays, localDate } from '../domain/dates';
+import { localDate } from '../domain/dates';
 import { EntryUnavailableError } from '../domain/entry';
-import { createTask, taskSchema, type DailyTask } from '../domain/task';
+import {
+  createTask,
+  postponedTaskDate,
+  taskSchema,
+  type DailyTask,
+} from '../domain/task';
 import type { RoutineState } from './createRoutineStore';
 
 export interface TaskActions {
@@ -48,7 +53,7 @@ export function taskActions(
         await save(
           taskSchema.parse({
             ...task,
-            date: addDays(task.date, 1),
+            date: postponedTaskDate(task.date, localDate(clock())),
             updatedAt: clock().toISOString(),
           }),
         );
@@ -59,7 +64,10 @@ export function taskActions(
         if (
           JSON.stringify(task) !== JSON.stringify(expected) ||
           task.done ||
-          addDays(originalDate, 1) !== task.date
+          postponedTaskDate(
+            originalDate,
+            localDate(new Date(expected.updatedAt)),
+          ) !== task.date
         )
           throw new EntryUnavailableError(
             'Task changed since postponing. Review its assigned date.',

@@ -69,7 +69,8 @@ test('matching sections expand inline; postpone moves one record, Undo and day m
   await page
     .getByRole('button', { name: 'Undo postpone', exact: true })
     .click();
-  await expect(row).toHaveCount(0);
+  // Undo restores its original date; unfinished tasks also appear on later days.
+  await expect(row).toHaveCount(1);
   await page
     .getByRole('button', { name: 'Monday 2 November', exact: true })
     .click();

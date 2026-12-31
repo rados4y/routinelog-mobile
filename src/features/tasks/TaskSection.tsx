@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { tasksForDate, type DailyTask } from '../../domain/task';
+import { taskDelayDays, tasksForDate, type DailyTask } from '../../domain/task';
 import { useRoutines } from '../../store/useRoutines';
 import { common, colors } from '../../theme';
 import { TaskEditor } from './TaskEditor';
@@ -26,13 +26,13 @@ export function TaskSection({
   const tasks = useRoutines((state) => state.tasks);
   const saving = useRoutines((state) => state.saving);
   const setTaskDone = useRoutines((state) => state.setTaskDone);
+  const selected = tasksForDate(tasks, date);
   const requestedTask = taskId
-    ? tasks.find(
-        (item) => item.id === taskId && item.date === date && !item.deletedAt,
-      )
+    ? selected.find((item) => item.id === taskId)
     : undefined;
-  const unavailable =
-    openRequest !== undefined && Boolean(taskId) && !requestedTask;
+  const [unavailable] = useState(
+    openRequest !== undefined && Boolean(taskId) && !requestedTask,
+  );
   const expiredNewRequest =
     openRequest !== undefined && !taskId && date < today;
   // Today keys this section by navigation request. Opening initializes once;
@@ -42,7 +42,6 @@ export function TaskSection({
       ? { task: requestedTask }
       : null,
   );
-  const selected = tasksForDate(tasks, date);
   return (
     <DailySection
       title="Tasks"
@@ -68,99 +67,118 @@ export function TaskSection({
             : 'No tasks yet. Tap + to add one.'}
         </Text>
       )}
-      {selected.map((task) => (
-        <View
-          key={task.id}
-          testID={`task-${task.id}`}
-          style={{
-            flexDirection: 'column',
-            alignItems: 'stretch',
-            borderBottomWidth: 1,
-            borderBottomColor: colors.border,
-            minHeight: 48,
-          }}
-        >
-          <View style={dailyStyles.row}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Edit task: ${task.description}`}
-              accessibilityState={{ expanded: editor?.task?.id === task.id }}
-              onPress={() =>
-                setEditor(editor?.task?.id === task.id ? null : { task })
-              }
-              style={dailyStyles.body}
-            >
-              <Icon name="notes" size={20} />
-              <Text
-                numberOfLines={1}
-                style={[
-                  dailyStyles.name,
-                  { flex: 1 },
-                  task.done && {
-                    color: colors.muted,
-                    textDecorationLine: 'line-through',
-                  },
-                ]}
+      {selected.map((task) => {
+        const delay = taskDelayDays(task, today);
+        return (
+          <View
+            key={task.id}
+            testID={`task-${task.id}`}
+            style={{
+              flexDirection: 'column',
+              alignItems: 'stretch',
+              borderBottomWidth: 1,
+              borderBottomColor: colors.border,
+              minHeight: 48,
+            }}
+          >
+            <View style={dailyStyles.row}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Edit task: ${task.description}`}
+                accessibilityHint={
+                  delay ? `Overdue. Due ${dateLabel(task.date)}` : undefined
+                }
+                accessibilityState={{ expanded: editor?.task?.id === task.id }}
+                onPress={() =>
+                  setEditor(editor?.task?.id === task.id ? null : { task })
+                }
+                style={dailyStyles.body}
               >
-                {task.description}
-              </Text>
-              <Icon name="chevronDown" size={14} />
-            </Pressable>
-            <Pressable
-              accessibilityRole="checkbox"
-              accessibilityLabel={`Task status: ${task.description}`}
-              accessibilityState={{
-                checked: task.done,
-                disabled: saving || date > today,
-              }}
-              aria-checked={task.done}
-              disabled={saving || date > today}
-              onPress={() => void setTaskDone(task.id, !task.done)}
-              style={{
-                width: 44,
-                height: 44,
-                alignItems: 'center',
-                justifyContent: 'center',
-                opacity: date > today ? 0.4 : 1,
-              }}
-            >
-              <View
+                <Icon
+                  name={delay ? 'history' : 'notes'}
+                  color={delay ? colors.warning : colors.muted}
+                  size={20}
+                />
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    dailyStyles.name,
+                    { flex: 1 },
+                    task.done && {
+                      color: colors.muted,
+                      textDecorationLine: 'line-through',
+                    },
+                  ]}
+                >
+                  {task.description}
+                </Text>
+                {delay > 0 && (
+                  <Text
+                    accessibilityLabel={`Overdue by ${delay} ${delay === 1 ? 'day' : 'days'}`}
+                    style={[common.small, { color: colors.warning }]}
+                  >
+                    {delay}d late
+                  </Text>
+                )}
+                <Icon name="chevronDown" size={14} />
+              </Pressable>
+              <Pressable
+                accessibilityRole="checkbox"
+                accessibilityLabel={`Task status: ${task.description}`}
+                accessibilityHint={
+                  delay ? `Overdue. Due ${dateLabel(task.date)}` : undefined
+                }
+                accessibilityState={{
+                  checked: task.done,
+                  disabled: saving || date > today,
+                }}
+                aria-checked={task.done}
+                disabled={saving || date > today}
+                onPress={() => void setTaskDone(task.id, !task.done)}
                 style={{
-                  width: 27,
-                  height: 27,
-                  borderRadius: 8,
-                  borderWidth: 1,
-                  borderColor: task.done
-                    ? colors.success
-                    : date < today
-                      ? colors.danger
-                      : '#686e78',
-                  backgroundColor: task.done
-                    ? colors.success
-                    : date < today
-                      ? colors.danger
-                      : colors.panelSecondary,
+                  width: 44,
+                  height: 44,
                   alignItems: 'center',
                   justifyContent: 'center',
+                  opacity: date > today ? 0.4 : 1,
                 }}
               >
-                <Text style={{ color: colors.text, fontWeight: '700' }}>
-                  {task.done ? '✓' : date < today ? '×' : ''}
-                </Text>
-              </View>
-            </Pressable>
+                <View
+                  style={{
+                    width: 27,
+                    height: 27,
+                    borderRadius: 8,
+                    borderWidth: 1,
+                    borderColor: task.done
+                      ? colors.success
+                      : delay
+                        ? colors.warning
+                        : '#686e78',
+                    backgroundColor: task.done
+                      ? colors.success
+                      : colors.panelSecondary,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Text style={{ color: colors.text, fontWeight: '700' }}>
+                    {task.done ? '✓' : ''}
+                  </Text>
+                </View>
+              </Pressable>
+            </View>
+            {editor?.task?.id === task.id && (
+              <TaskEditor
+                inline
+                key={task.id}
+                date={task.date}
+                task={editor.task}
+                onClose={() => setEditor(null)}
+              />
+            )}
           </View>
-          {editor?.task?.id === task.id && (
-            <TaskEditor
-              inline
-              key={task.id}
-              date={date}
-              task={editor.task}
-              onClose={() => setEditor(null)}
-            />
-          )}
-        </View>
-      ))}
+        );
+      })}
       {editor && !editor.task && (
         <TaskEditor
           inline

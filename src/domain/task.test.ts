@@ -7,7 +7,13 @@ import {
   postponeTaskFromWidget,
 } from '../widgets/actions';
 import { todayWidgetModel } from '../widgets/model';
-import { createTask, taskSchema, tasksForDate, taskHighlights } from './task';
+import {
+  createTask,
+  taskSchema,
+  tasksForDate,
+  taskHighlights,
+  taskDelayDays,
+} from './task';
 
 const day = '2026-11-15';
 const clock = () => new Date(`${day}T12:00:00`);
@@ -92,16 +98,145 @@ describe('one-off daily tasks', () => {
       ),
     ).toBe('stale');
   });
-  it('needs only a non-empty description and never rolls tasks forward or marks them missed', () => {
+  it('carries unfinished tasks into later dates without changing their assigned date', () => {
     const task = createTask('task', day, '  Call the garage  ', clock());
     expect(task.description).toBe('Call the garage');
     expect(tasksForDate([task], day)).toEqual([task]);
-    expect(tasksForDate([task], '2026-11-16')).toEqual([]);
+    expect(tasksForDate([task], '2026-11-16')).toEqual([task]);
+    expect(task.date).toBe(day);
     expect(task.done).toBe(false);
     expect(() => createTask('empty', day, ' \n ', clock())).toThrow();
     expect(
       taskSchema.safeParse({ ...task, description: 'a'.repeat(2001) }).success,
     ).toBe(false);
+  });
+  it('carries only pending non-deleted tasks, oldest due first, through month/year and DST boundaries', () => {
+    const old = createTask('old', '2026-12-31', 'Old task', clock());
+    const current = createTask('current', '2027-01-02', 'Current', clock());
+    const done = { ...old, id: 'done', done: true };
+    const deleted = { ...old, id: 'deleted', deletedAt: clock().toISOString() };
+    const future = { ...current, id: 'future', date: '2027-01-03' };
+    const tasks = [current, done, deleted, future, old];
+    expect(tasksForDate(tasks, '2027-01-02').map((task) => task.id)).toEqual([
+      'old',
+      'current',
+    ]);
+    expect(tasksForDate(tasks, '2026-12-30')).toEqual([]);
+    expect(tasksForDate(tasks, '2026-12-31').map((task) => task.id)).toEqual([
+      'done',
+      'old',
+    ]);
+    expect(tasksForDate(tasks, '2027-02-01').map((task) => task.id)).toEqual([
+      'old',
+      'current',
+      'future',
+    ]);
+    expect(taskDelayDays(old, '2027-01-02')).toBe(2);
+    expect(taskDelayDays(done, '2027-01-02')).toBe(0);
+    expect(taskDelayDays(deleted, '2027-01-02')).toBe(0);
+    expect(taskDelayDays(future, '2027-01-02')).toBe(0);
+    expect(taskDelayDays({ ...old, date: '2026-10-24' }, '2026-10-26')).toBe(2);
+    expect(old.date).toBe('2026-12-31');
+  });
+  it('persists carried task completion on its original date, removes later appearances and restores them on undo', async () => {
+    const { repos, store } = await setup();
+    const task = createTask('overdue', '2026-11-13', 'Overdue task', clock());
+    await store.getState().applySyncedTask(undefined, task);
+    expect(tasksForDate(store.getState().tasks, day)).toHaveLength(1);
+    await store.getState().setTaskDone(task.id, true);
+    const restarted = createRoutineStore(repos, clock);
+    await restarted.getState().load();
+    expect(tasksForDate(restarted.getState().tasks, day)).toEqual([]);
+    expect(
+      tasksForDate(restarted.getState().tasks, task.date)[0],
+    ).toMatchObject({ id: task.id, done: true, date: task.date });
+    await restarted.getState().setTaskDone(task.id, false);
+    expect(tasksForDate(restarted.getState().tasks, '2026-12-01')).toHaveLength(
+      1,
+    );
+    expect(await repos.tasks.list()).toHaveLength(1);
+    expect(await repos.logs.list()).toEqual([]);
+  });
+  it('postpones a carried task to tomorrow, rejects old widget clicks and restores its original due date', async () => {
+    const { repos, store } = await setup();
+    const task = createTask('late', '2026-11-10', 'Late task', clock());
+    await store.getState().applySyncedTask(undefined, task);
+    const model = todayWidgetModel(
+      [],
+      [],
+      clock(),
+      day,
+      [],
+      store.getState().tasks,
+    );
+    expect(model.tasks[0]).toMatchObject({
+      id: task.id,
+      date: task.date,
+      delayDays: 5,
+      click: { date: day, taskDate: task.date },
+    });
+    const payload = model.tasks[0]!.click;
+    expect(
+      await postponeTaskFromWidget(store.getState(), payload, clock()),
+    ).toBe('saved');
+    const moved = store.getState().tasks[0]!;
+    expect(moved.date).toBe('2026-11-16');
+    expect(tasksForDate(store.getState().tasks, day)).toEqual([]);
+    expect(await toggleTaskFromWidget(store.getState(), payload, clock())).toBe(
+      'unavailable',
+    );
+    const nextMorning = createRoutineStore(
+      repos,
+      () => new Date('2026-11-16T08:00:00'),
+    );
+    await nextMorning.getState().load();
+    expect(
+      await nextMorning.getState().undoTaskPostpone(moved, task.date),
+    ).toBe(true);
+    expect(tasksForDate(await repos.tasks.list(), '2026-11-16')[0]?.date).toBe(
+      task.date,
+    );
+  });
+  it('completes carried tasks directly in today’s widget and rejects repeated, rescheduled and historical taps', async () => {
+    const { store } = await setup();
+    const task = createTask('late', '2026-11-14', 'Late task', clock());
+    await store.getState().applySyncedTask(undefined, task);
+    const payload = todayWidgetModel(
+      [],
+      [],
+      clock(),
+      day,
+      [],
+      store.getState().tasks,
+    ).tasks[0]!.click;
+    expect(
+      await toggleTaskFromWidget(
+        store.getState(),
+        { ...payload, date: task.date },
+        clock(),
+      ),
+    ).toBe('stale');
+    expect(
+      await toggleTaskFromWidget(
+        store.getState(),
+        { ...payload, taskDate: '2026-11-13' },
+        clock(),
+      ),
+    ).toBe('unavailable');
+    expect(await toggleTaskFromWidget(store.getState(), payload, clock())).toBe(
+      'saved',
+    );
+    expect(await toggleTaskFromWidget(store.getState(), payload, clock())).toBe(
+      'stale',
+    );
+    expect(
+      todayWidgetModel([], [], clock(), day, [], store.getState().tasks).tasks,
+    ).toEqual([]);
+    expect(store.getState().tasks[0]).toMatchObject({
+      id: task.id,
+      date: task.date,
+      done: true,
+    });
   });
   it('persists descriptions, completion, undo and deletion independently of routines and notes', async () => {
     const { repos, store } = await setup();

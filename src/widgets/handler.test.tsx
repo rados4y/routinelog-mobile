@@ -131,6 +131,32 @@ describe('widget update targeting', () => {
     expect(event.renderWidget).toHaveBeenCalledTimes(1);
     expect(mock.refresh).toHaveBeenCalledWith(undefined, 7);
   });
+  it('keeps the original due date for Undo after postponing a carried task', async () => {
+    const task = createTask('late', '2026-11-09', 'Late task');
+    mock.getState.mockReturnValue({
+      ready: true,
+      saving: false,
+      routines: [],
+      logs: [],
+      notes: [],
+      tasks: [task],
+    });
+    mock.postponeTask.mockResolvedValue('saved');
+    const event = {
+      ...props(),
+      clickAction: 'task_postpone',
+      clickActionData: {
+        date: '2026-11-08',
+        taskDate: '2026-11-05',
+        taskId: task.id,
+        expectedDone: false,
+      },
+    };
+    await widgetTaskHandler(event);
+    expect(mock.setUndo).toHaveBeenCalledWith(7, task, '2026-11-05');
+    expect(event.renderWidget).toHaveBeenCalledTimes(1);
+    expect(mock.refresh).toHaveBeenCalledWith(undefined, 7);
+  });
   it('ignores a today status tap from an instance that is now showing another date', async () => {
     mock.get.mockResolvedValue({ date: '2026-11-07', viewedOn: '2026-11-08' });
     await widgetTaskHandler({ ...props(), clickAction: 'cycle' });
