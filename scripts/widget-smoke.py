@@ -68,6 +68,7 @@ def wait_text(text, name):
 
 
 def widget_item(label, name):
+    selected_tab = False
     # Section actions are inside the collection, so search both directions.
     for attempt in range(10):
         root = screen(name)
@@ -76,7 +77,8 @@ def widget_item(label, name):
             return root, node
         tab = ('Show Tasks' if label.startswith(('Task:', 'Open task:', 'Add task')) else 'Show Daily note' if 'daily note' in label.lower() else 'Show Routines' if label.startswith(('Open routine:', 'Add routine')) else None)
         tab_node = find_label(root, tab) if tab else None
-        if tab_node is not None:
+        if tab_node is not None and not selected_tab:
+            selected_tab = True
             tap(tab_node)
             time.sleep(1)
             continue
@@ -86,28 +88,30 @@ def widget_item(label, name):
             widget = find_label(root, 'RoutineLog Today')
         if widget is None:
             raise RuntimeError('Launcher widget is missing while looking for ' + label)
-        left, top, right, bottom = map(int, re.findall(r'\d+', widget.attrib['bounds']))
+        # Scroll the actual collection only. Dragging blank launcher space on
+        # a non-scrollable short list can move/remove the entire home widget.
+        collection = next((node for node in widget.iter('node')
+                           if node.attrib.get('class') == 'android.widget.ListView'
+                           and node.attrib.get('scrollable') == 'true'), None)
+        if collection is None:
+            raise RuntimeError('No scrollable widget content while looking for ' + label)
+        left, top, right, bottom = map(int, re.findall(r'\d+', collection.attrib['bounds']))
         x = (left + right) // 2
-        start, end = (85, 35) if attempt < 5 else (35, 85)
-        adb('shell', 'input', 'swipe', str(x), str(top + (bottom - top) * start // 100), str(x), str(top + (bottom - top) * end // 100), '400')
+        start, end = (80, 25) if attempt < 5 else (25, 80)
+        adb('shell', 'input', 'swipe', str(x), str(top + (bottom - top) * start // 100), str(x), str(top + (bottom - top) * end // 100), '180')
         time.sleep(2)
     raise RuntimeError('Widget did not display ' + label)
 
 
 def edit_widget_row(label, name):
     root, body = widget_item(label, name)
-    tap(body)
-    time.sleep(2)
-    # An expanded bottom row can put its action below the viewport. Scroll
-    # before toggling: absence from the current window does not mean collapsed.
-    try:
-        root, edit = widget_item('Edit in app', name + '-edit')
-    except RuntimeError:
-        # Repeated warm visits can start expanded, so the first tap collapsed it.
-        root, body = widget_item(label, name + '-toggle')
+    # A previous visit may already have this task expanded. Use its visible
+    # action instead of collapsing it and trying to scroll an empty collection.
+    edit = find_label(root, 'Edit in app')
+    if edit is None:
         tap(body)
         time.sleep(2)
-        root, edit = widget_item('Edit in app', name + '-edit-retry')
+        root, edit = widget_item('Edit in app', name + '-edit')
     tap(edit)
 
 

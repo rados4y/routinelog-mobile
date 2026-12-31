@@ -20,11 +20,11 @@ export function FormInput(props: TextInputProps) {
       }}
       onSelectionChange={(event) => {
         props.onSelectionChange?.(event);
-        reveal(ref.current);
+        if (ref.current?.isFocused()) reveal(ref.current);
       }}
       onContentSizeChange={(event) => {
         props.onContentSizeChange?.(event);
-        reveal(ref.current);
+        if (ref.current?.isFocused()) reveal(ref.current);
       }}
     />
   );
