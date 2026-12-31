@@ -305,7 +305,12 @@ def widget_setup():
 
 
 def verify_widget_sections(date):
-    adb('shell', 'am', 'force-stop', package)
+    # Force-stop deliberately cancels Android widget PendingIntents. Persistence
+    # was checked above; use normal Home navigation for live tab interactions.
+    root = screen('before-widget-tabs')
+    if find_label(root, 'RoutineLog today') is None and find_label(root, 'RoutineLog Today') is None:
+        adb('shell', 'input', 'keyevent', 'KEYCODE_HOME')
+        wait_label('RoutineLog today', 'widget-tabs-ready')
     root = screen('widget-tabs')
     note_tab = find_label(root, 'Show Daily note')
     if note_tab is not None:
