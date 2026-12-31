@@ -11,7 +11,7 @@ import { statusLabels, nextActionLabel } from '../domain/status';
 import { TaskWidgetRow } from './TaskWidgetRow';
 import { WidgetSection } from './WidgetSection';
 import { WidgetDetails } from './WidgetDetails';
-import type { WidgetView } from './viewState';
+import { widgetSections, type WidgetView } from './viewState';
 import { suggestionColor, suggestionSvg } from '../theme/suggestion';
 
 // The launcher widget deliberately uses the light reference design, independent
@@ -43,7 +43,19 @@ export function TodayWidget({
 }) {
   const explanation = notice;
   const compact = height < 150;
+  const tabbed = height >= 176 && height < 400;
+  const section =
+    view?.section ??
+    (view?.expanded?.kind === 'task'
+      ? 'tasks'
+      : view?.expanded?.kind === 'note'
+        ? 'note'
+        : 'routines');
+  const showRoutines = !tabbed || section === 'routines';
+  const showTasks = !tabbed || section === 'tasks';
+  const showNote = !tabbed || section === 'note';
   const headerHeight = 44;
+  const tabsHeight = tabbed ? 44 : 0;
   // Reserve the same notice slot across dates to keep the collection in place.
   const noticeHeight = explanation ? (compact ? 18 : 24) : 0;
   // Fill the launcher allocation on every day; only the collection scrolls.
@@ -52,12 +64,12 @@ export function TodayWidget({
   // when the launcher resizes this widget to its existing 110dp minimum.
   const rowHeight = Math.max(
     1,
-    Math.min(44, panelHeight - headerHeight - 1 - noticeHeight),
+    Math.min(44, panelHeight - headerHeight - tabsHeight - 1 - noticeHeight),
   );
   const circleSize = Math.min(24, Math.max(18, rowHeight - 14));
   const noteHeight = Math.max(
     1,
-    Math.min(44, panelHeight - headerHeight - 1 - noticeHeight),
+    Math.min(44, panelHeight - headerHeight - tabsHeight - 1 - noticeHeight),
   );
   return (
     <FlexWidget
@@ -147,6 +159,43 @@ export function TodayWidget({
             backgroundColor: palette.divider,
           }}
         />
+        {tabbed && (
+          <FlexWidget
+            style={{ width: 'match_parent', height: 44, flexDirection: 'row' }}
+          >
+            {widgetSections.map((id) => (
+              <FlexWidget
+                key={id}
+                style={{
+                  flex: 1,
+                  width: 0,
+                  height: 44,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  backgroundColor:
+                    id === section ? '#e5dce1' : palette.background,
+                }}
+                clickAction="section"
+                clickActionData={{ ...model.navigation, section: id }}
+                accessibilityLabel={`Show ${id === 'note' ? 'Daily note' : id === 'tasks' ? 'Tasks' : 'Routines'}`}
+              >
+                <TextWidget
+                  text={
+                    id === 'note'
+                      ? 'Daily note'
+                      : id === 'tasks'
+                        ? 'Tasks'
+                        : 'Routines'
+                  }
+                  style={{
+                    fontSize: 12,
+                    color: id === section ? '#a82549' : palette.muted,
+                  }}
+                />
+              </FlexWidget>
+            ))}
+          </FlexWidget>
+        )}
         <TextWidget
           text={explanation ?? ''}
           maxLines={compact ? 1 : 2}
@@ -159,166 +208,172 @@ export function TodayWidget({
         />
         <FlexWidget style={{ width: 'match_parent', flex: 1 }}>
           <ListWidget>
-            <WidgetSection
-              title="Routines"
-              count={`${model.done}/${model.items.length}`}
-              addUrl={model.canAddTask ? model.addRoutineUrl : undefined}
-              height={Math.min(28, rowHeight)}
-            />
-            {model.items.length ? (
-              model.items.flatMap((item) => [
-                <FlexWidget
-                  key={item.id}
-                  style={{ width: 'match_parent', height: rowHeight }}
-                >
+            {showRoutines && (
+              <WidgetSection
+                title="Routines"
+                count={`${model.done}/${model.items.length}`}
+                addUrl={model.canAddTask ? model.addRoutineUrl : undefined}
+                height={Math.min(44, rowHeight)}
+              />
+            )}
+            {showRoutines &&
+              (model.items.length ? (
+                model.items.flatMap((item) => [
                   <FlexWidget
-                    style={{
-                      width: 'match_parent',
-                      height: rowHeight - 1,
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                    }}
+                    key={item.id}
+                    style={{ width: 'match_parent', height: rowHeight }}
                   >
                     <FlexWidget
                       style={{
-                        flex: 1,
-                        width: 0,
-                        height: 'match_parent',
+                        width: 'match_parent',
+                        height: rowHeight - 1,
                         flexDirection: 'row',
                         alignItems: 'center',
-                        paddingLeft: 12,
-                        paddingRight: 6,
                       }}
-                      clickAction="expand"
-                      clickActionData={{
-                        ...model.navigation,
-                        kind: 'routine',
-                        id: item.id,
-                      }}
-                      accessibilityLabel={`Open routine: ${item.name}`}
                     >
                       <FlexWidget
                         style={{
-                          width: 3,
-                          height: Math.min(26, Math.max(16, rowHeight - 16)),
-                          borderRadius: 1.5,
-                          backgroundColor: item.color,
-                          marginRight: 10,
+                          flex: 1,
+                          width: 0,
+                          height: 'match_parent',
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          paddingLeft: 12,
+                          paddingRight: 6,
                         }}
-                      />
-                      {item.status === 'pending' &&
-                        item.priority === 'suggested' && (
-                          <SvgWidget
-                            svg={suggestionSvg(suggestionColor)}
-                            style={{ width: 16, height: 16, marginRight: 6 }}
-                          />
-                        )}
-                      <FlexWidget style={{ flex: 1, width: 0 }}>
-                        <TextWidget
-                          text={item.name}
-                          maxLines={rowHeight < 44 ? 1 : 2}
-                          truncate="END"
+                        clickAction="expand"
+                        clickActionData={{
+                          ...model.navigation,
+                          kind: 'routine',
+                          id: item.id,
+                        }}
+                        accessibilityLabel={`Open routine: ${item.name}`}
+                      >
+                        <FlexWidget
                           style={{
-                            fontSize: 13,
-                            color: palette.text,
-                            width: 'match_parent',
+                            width: 3,
+                            height: Math.min(26, Math.max(16, rowHeight - 16)),
+                            borderRadius: 1.5,
+                            backgroundColor: item.color,
+                            marginRight: 10,
+                          }}
+                        />
+                        {item.status === 'pending' &&
+                          item.priority === 'suggested' && (
+                            <SvgWidget
+                              svg={suggestionSvg(suggestionColor)}
+                              style={{ width: 16, height: 16, marginRight: 6 }}
+                            />
+                          )}
+                        <FlexWidget style={{ flex: 1, width: 0 }}>
+                          <TextWidget
+                            text={item.name}
+                            maxLines={rowHeight < 44 ? 1 : 2}
+                            truncate="END"
+                            style={{
+                              fontSize: 13,
+                              color: palette.text,
+                              width: 'match_parent',
+                            }}
+                          />
+                        </FlexWidget>
+                      </FlexWidget>
+                      <FlexWidget
+                        style={{
+                          width: 44,
+                          height: 'match_parent',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                        clickAction={model.isToday ? 'cycle' : undefined}
+                        clickActionData={item.click}
+                        accessibilityLabel={`${item.name}. ${statusLabels[item.status]}. ${!model.isToday ? 'View only' : nextActionLabel(item.status)}${item.status === 'pending' ? `. Priority: ${item.priority === 'suggested' ? 'Should' : 'Must'}` : ''}`}
+                      >
+                        <TextWidget
+                          text={symbols[item.status]}
+                          style={{
+                            width: circleSize,
+                            height: circleSize,
+                            borderRadius: 6,
+                            textAlign: 'center',
+                            fontSize: 17,
+                            color: '#ffffff',
+                            backgroundColor: palette[item.status],
                           }}
                         />
                       </FlexWidget>
                     </FlexWidget>
                     <FlexWidget
                       style={{
-                        width: 44,
-                        height: 'match_parent',
-                        alignItems: 'center',
-                        justifyContent: 'center',
+                        width: 'match_parent',
+                        height: 1,
+                        backgroundColor: palette.divider,
                       }}
-                      clickAction={model.isToday ? 'cycle' : undefined}
-                      clickActionData={item.click}
-                      accessibilityLabel={`${item.name}. ${statusLabels[item.status]}. ${!model.isToday ? 'View only' : nextActionLabel(item.status)}${item.status === 'pending' ? `. Priority: ${item.priority === 'suggested' ? 'Should' : 'Must'}` : ''}`}
-                    >
-                      <TextWidget
-                        text={symbols[item.status]}
-                        style={{
-                          width: circleSize,
-                          height: circleSize,
-                          borderRadius: 6,
-                          textAlign: 'center',
-                          fontSize: 17,
-                          color: '#ffffff',
-                          backgroundColor: palette[item.status],
-                        }}
-                      />
-                    </FlexWidget>
-                  </FlexWidget>
-                  <FlexWidget
-                    style={{
-                      width: 'match_parent',
-                      height: 1,
-                      backgroundColor: palette.divider,
-                    }}
+                    />
+                  </FlexWidget>,
+                  ...(view?.expanded?.kind === 'routine' &&
+                  view.expanded.id === item.id
+                    ? [
+                        <WidgetDetails
+                          key={`details-${item.id}`}
+                          editUrl={item.openUrl}
+                          height={rowHeight}
+                        />,
+                      ]
+                    : []),
+                ])
+              ) : (
+                <FlexWidget
+                  style={{
+                    width: 'match_parent',
+                    height: Math.min(24, rowHeight),
+                    paddingHorizontal: 12,
+                    justifyContent: 'center',
+                  }}
+                >
+                  <TextWidget
+                    text={
+                      model.isToday
+                        ? 'No routines scheduled today'
+                        : 'No routines for this day'
+                    }
+                    maxLines={1}
+                    style={{ fontSize: 11, color: palette.muted }}
                   />
-                </FlexWidget>,
-                ...(view?.expanded?.kind === 'routine' &&
-                view.expanded.id === item.id
+                </FlexWidget>
+              ))}
+            {showTasks && (
+              <WidgetSection
+                title="Tasks"
+                count={`${model.tasks.filter((task) => task.done).length}/${model.tasks.length}`}
+                addUrl={model.canAddTask ? model.addTaskUrl : undefined}
+                height={Math.min(44, rowHeight)}
+              />
+            )}
+            {showTasks &&
+              model.tasks.flatMap((task) => [
+                <TaskWidgetRow
+                  key={task.id}
+                  task={task}
+                  height={rowHeight}
+                  isToday={model.isToday}
+                  navigation={model.navigation}
+                />,
+                ...(view?.expanded?.kind === 'task' &&
+                view.expanded.id === task.id
                   ? [
                       <WidgetDetails
-                        key={`details-${item.id}`}
-                        editUrl={item.openUrl}
+                        key={`details-${task.id}`}
+                        editUrl={task.openUrl}
                         height={rowHeight}
+                        postpone={
+                          model.isToday && !task.done ? task.click : undefined
+                        }
                       />,
                     ]
                   : []),
-              ])
-            ) : (
-              <FlexWidget
-                style={{
-                  width: 'match_parent',
-                  height: Math.min(24, rowHeight),
-                  paddingHorizontal: 12,
-                  justifyContent: 'center',
-                }}
-              >
-                <TextWidget
-                  text={
-                    model.isToday
-                      ? 'No routines scheduled today'
-                      : 'No routines for this day'
-                  }
-                  maxLines={1}
-                  style={{ fontSize: 11, color: palette.muted }}
-                />
-              </FlexWidget>
-            )}
-            <WidgetSection
-              title="Tasks"
-              count={`${model.tasks.filter((task) => task.done).length}/${model.tasks.length}`}
-              addUrl={model.canAddTask ? model.addTaskUrl : undefined}
-              height={Math.min(28, rowHeight)}
-            />
-            {model.tasks.flatMap((task) => [
-              <TaskWidgetRow
-                key={task.id}
-                task={task}
-                height={rowHeight}
-                isToday={model.isToday}
-                navigation={model.navigation}
-              />,
-              ...(view?.expanded?.kind === 'task' &&
-              view.expanded.id === task.id
-                ? [
-                    <WidgetDetails
-                      key={`details-${task.id}`}
-                      editUrl={task.openUrl}
-                      height={rowHeight}
-                      postpone={
-                        model.isToday && !task.done ? task.click : undefined
-                      }
-                    />,
-                  ]
-                : []),
-            ])}
-            {!model.tasks.length && (
+              ])}
+            {showTasks && !model.tasks.length && (
               <TextWidget
                 text="No tasks for this day"
                 style={{
@@ -329,40 +384,44 @@ export function TodayWidget({
                 }}
               />
             )}
-            <WidgetSection
-              title="Daily note"
-              count={model.note.preview ? '1 note' : 'No note'}
-              addUrl={model.note.addUrl}
-              height={Math.min(28, rowHeight)}
-            />
-            <FlexWidget
-              style={{
-                width: 'match_parent',
-                height: noteHeight,
-                paddingHorizontal: 12,
-                paddingVertical: 2,
-                justifyContent: 'center',
-              }}
-              clickAction="expand"
-              clickActionData={{
-                ...model.navigation,
-                kind: 'note',
-                id: 'note',
-              }}
-              accessibilityLabel={
-                model.note.preview
-                  ? `Open daily note: ${model.note.preview}`
-                  : 'Add daily note'
-              }
-            >
-              <TextWidget
-                text={model.note.preview || 'Tap to add a daily note'}
-                maxLines={noteHeight < 36 ? 1 : 2}
-                truncate="END"
-                style={{ fontSize: 12, color: palette.text }}
+            {showNote && (
+              <WidgetSection
+                title="Daily note"
+                count={model.note.preview ? '1 note' : 'No note'}
+                addUrl={model.note.addUrl}
+                height={Math.min(44, rowHeight)}
               />
-            </FlexWidget>
-            {view?.expanded?.kind === 'note' && (
+            )}
+            {showNote && (
+              <FlexWidget
+                style={{
+                  width: 'match_parent',
+                  height: noteHeight,
+                  paddingHorizontal: 12,
+                  paddingVertical: 2,
+                  justifyContent: 'center',
+                }}
+                clickAction="expand"
+                clickActionData={{
+                  ...model.navigation,
+                  kind: 'note',
+                  id: 'note',
+                }}
+                accessibilityLabel={
+                  model.note.preview
+                    ? `Open daily note: ${model.note.preview}`
+                    : 'Add daily note'
+                }
+              >
+                <TextWidget
+                  text={model.note.preview || 'Tap to add a daily note'}
+                  maxLines={noteHeight < 36 ? 1 : 2}
+                  truncate="END"
+                  style={{ fontSize: 12, color: palette.text }}
+                />
+              </FlexWidget>
+            )}
+            {showNote && view?.expanded?.kind === 'note' && (
               <WidgetDetails editUrl={model.note.openUrl} height={rowHeight} />
             )}
             {view?.undo && (

@@ -74,6 +74,12 @@ def widget_item(label, name):
         node = find_label(root, label)
         if node is not None:
             return root, node
+        tab = ('Show Tasks' if label.startswith(('Task:', 'Open task:', 'Add task')) else 'Show Daily note' if 'daily note' in label.lower() else 'Show Routines' if label.startswith(('Open routine:', 'Add routine')) else None)
+        tab_node = find_label(root, tab) if tab else None
+        if tab_node is not None:
+            tap(tab_node)
+            time.sleep(1)
+            continue
         widget = find_label(root, 'RoutineLog today')
         if widget is None:
             # During a redraw only the launcher's host label may be accessible.
@@ -266,6 +272,59 @@ def verify_change_guide(date):
     print('In-app HTML guide preserved its draft after restart and copied the generated request to the native Android clipboard.')
 
 
+def verify_compact_editor(date):
+    root, add = wait_label('Add routine', 'compact-editor-add')
+    tap(add)
+    root, name = wait_label('Routine name', 'compact-editor-name')
+    tap(name)
+    adb('shell', 'input', 'text', 'Native%sform%sdraft')
+    verify_note_above_keyboard('compact-editor-keyboard', date, 'Native form draft', input_label='Routine name')
+    adb('shell', 'input', 'keyevent', 'KEYCODE_BACK')
+    root, frequency = wait_label('Set frequency', 'compact-editor-frequency')
+    tap(frequency)
+    for label in ['Daily', 'Selected days', 'Times per selected days', 'Every X days']:
+        wait_label(label, 'compact-frequency-options')
+    root, cancel = wait_label('Cancel frequency', 'compact-frequency-cancel')
+    tap(cancel)
+    root, close = wait_label('Close', 'compact-editor-close')
+    tap(close)
+    wait_label('Date marker legend', 'compact-editor-return')
+    print('Compact routine form kept its input above the keyboard and exposed all four frequency modes without saving the draft.')
+
+
+def widget_setup():
+    root, settings = wait_label('Settings', 'open-widget-settings')
+    tap(settings)
+    root, help_row = wait_label('Home-screen widget', 'widget-settings')
+    tap(help_row)
+    return wait_label('Add home-screen widget', 'widget-pin-action')[1]
+
+
+def verify_widget_sections(date):
+    adb('shell', 'am', 'force-stop', package)
+    root = screen('widget-tabs')
+    note_tab = find_label(root, 'Show Daily note')
+    if note_tab is not None:
+        tap(note_tab)
+        root, add = widget_item('Add daily note', 'compact-note-add')
+        tap(add)
+        root, editor = wait_label('Daily note for ' + date, 'compact-note-composer')
+        adb('shell', 'input', 'text', 'Native%scompact%snote')
+        verify_note_above_keyboard('compact-note-keyboard', date, 'Native compact note')
+        root, save = wait_label('Save note', 'compact-note-save')
+        tap(save)
+        root, note = widget_item('Open daily note: Native compact note', 'compact-note-saved')
+        root, tab = wait_label('Show Routines', 'compact-routines-tab')
+        tap(tab)
+        widget_item('Open routine:', 'compact-routines')
+        root, tab = wait_label('Show Tasks', 'compact-tasks-tab')
+        tap(tab)
+        widget_item('Open task: Native widget task edited', 'compact-tasks-retained')
+        print('Compact section tabs opened the note composer, saved its note and retained tasks while switching sections.')
+    else:
+        print('Launcher selected the stacked layout; compact sections are covered by the native serializer tests.')
+
+
 def pin_widget(button):
     tap(button)
     time.sleep(3)
@@ -311,7 +370,7 @@ try:
         for _ in range(6):
             time.sleep(2)
             root = screen('app')
-            button = find_label(root, 'Add home-screen widget')
+            button = find_label(root, 'Date marker legend')
             priority_ready = any('Priority: Must' in node.attrib.get('content-desc', '') or 'Priority: Should' in node.attrib.get('content-desc', '') for node in root.iter('node'))
             if button is not None and find_label(root, 'Add routine') is not None and priority_ready:
                 break
@@ -325,8 +384,10 @@ try:
     # Exercise inline daily notes and durable navigation on the real Android UI.
     date = adb('shell', 'date', '+%F').strip()
     if os.environ.get('ROUTINELOG_SMOKE_SCOPE') == 'tasks':
-        pin_widget(button)
+        verify_compact_editor(date)
+        pin_widget(widget_setup())
         verify_daily_tasks(date, from_launcher=True)
+        verify_widget_sections(date)
         print('Targeted native daily-task flow passed.')
         raise SystemExit(0)
     details = find_label(root, 'Routine details: Wyjście na spacer z psem')
@@ -381,9 +442,9 @@ try:
     if today_tab is None:
         raise RuntimeError('Today tab is missing.')
     tap(today_tab)
-    root, button = wait_label('Add home-screen widget', 'app')
+    root, button = wait_label('Date marker legend', 'app')
     print('Native daily note saved inline, appeared in Notes and survived process restart.')
-    root = pin_widget(button)
+    root = pin_widget(widget_setup())
     widget = find_label(root, 'RoutineLog today')
     bounds = tuple(map(int, re.findall(r'\d+', widget.attrib['bounds'])))
     pixels = Image.open(results / 'launcher.png').convert('RGB').crop(bounds)

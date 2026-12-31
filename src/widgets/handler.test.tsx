@@ -15,6 +15,7 @@ const mock = vi.hoisted(() => ({
   postponeTask: vi.fn(),
   expand: vi.fn(),
   setUndo: vi.fn(),
+  selectSection: vi.fn(),
 }));
 vi.mock('../store/useRoutines', () => ({
   routineStore: { getState: mock.getState, subscribe: mock.subscribe },
@@ -27,6 +28,7 @@ vi.mock('./storage', () => ({
     remove: mock.remove,
     expand: mock.expand,
     setUndo: mock.setUndo,
+    selectSection: mock.selectSection,
   },
 }));
 vi.mock('./bridge', () => ({ refreshWidgets: mock.refresh }));
@@ -72,6 +74,23 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 describe('widget update targeting', () => {
+  it('switches sections only on the clicked widget with a single render and no status write', async () => {
+    const event = {
+      ...props(),
+      clickAction: 'section',
+      clickActionData: {
+        date: '2026-11-08',
+        viewedOn: '2026-11-08',
+        section: 'tasks',
+      },
+    };
+    await widgetTaskHandler(event);
+    expect(mock.selectSection).toHaveBeenCalledWith(7, event.clickActionData);
+    expect(event.renderWidget).toHaveBeenCalledTimes(1);
+    expect(mock.cycle).not.toHaveBeenCalled();
+    expect(mock.toggleTask).not.toHaveBeenCalled();
+    expect(mock.refresh).not.toHaveBeenCalled();
+  });
   it('expands only the clicked instance with one render and no broadcast refresh', async () => {
     const event = {
       ...props(),
