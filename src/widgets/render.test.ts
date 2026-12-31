@@ -34,7 +34,7 @@ function widgetProps(tree: WidgetTree): Record<string, unknown>[] {
 }
 
 describe('native widget rendering', () => {
-  it('uses one independently scrollable section on compact widgets, with direct task/note entry and full-height allocation', () => {
+  it('keeps all sections and items in one scrolling list at every widget height, without tabs', () => {
     const now = new Date(2026, 10, 4, 12);
     const task = createTask('compact-task', '2026-11-04', 'Compact task', now);
     const model = todayWidgetModel(
@@ -45,45 +45,45 @@ describe('native widget rendering', () => {
       [{ date: '2026-11-04', content: 'Compact note' }],
       [task],
     );
-    for (const section of ['routines', 'tasks', 'note'] as const) {
-      const props = widgetProps(
-        buildWidgetTree(
-          createElement(TodayWidget, {
-            model,
-            height: 260,
-            view: {
-              date: model.date,
-              viewedOn: model.navigation.viewedOn,
-              section,
-            },
-          }),
-        ),
+    for (const height of [110, 145, 176, 260, 399, 400, 500]) {
+      const tree = buildWidgetTree(
+        createElement(TodayWidget, {
+          model,
+          height,
+          view: { date: model.date, viewedOn: model.navigation.viewedOn },
+        }),
       );
-      expect(props.filter((p) => p.clickAction === 'section')).toHaveLength(3);
+      const props = widgetProps(tree);
+      expect(props.filter((p) => p.clickAction === 'section')).toHaveLength(0);
       expect(props.find((p) => p.backgroundColor === '#f1f1f1')).toMatchObject({
-        height: 260,
+        height,
       });
-      expect(props.some((p) => p.accessibilityLabel === 'Add task')).toBe(
-        section === 'tasks',
+      const lists = widgetNodes(tree).filter(
+        (node) => node.type === 'ListWidget',
       );
+      expect(lists).toHaveLength(1);
+      const content = widgetProps(lists[0]!);
       expect(
-        props.some(
-          (p) => p.accessibilityLabel === 'Open daily note: Compact note',
-        ),
-      ).toBe(section === 'note');
-      expect(
-        props.some(
-          (p) =>
-            p.accessibilityLabel === `Open routine: ${model.items[0]!.name}`,
-        ),
-      ).toBe(section === 'routines');
-      const add = props.find(
-        (p) =>
-          p.accessibilityLabel ===
-          (section === 'tasks' ? 'Add task' : 'Add daily note'),
-      );
-      if (section !== 'routines')
-        expect(add).toMatchObject({ clickAction: 'OPEN_URI' });
+        content
+          .map((p) => p.text)
+          .filter((text) =>
+            ['Routines', 'Tasks', 'Daily note'].includes(String(text)),
+          ),
+      ).toEqual(['Routines', 'Tasks', 'Daily note']);
+      for (const label of [
+        `Open routine: ${model.items[0]!.name}`,
+        'Open task: Compact task',
+        'Open daily note: Compact note',
+      ])
+        expect(content.some((p) => p.accessibilityLabel === label)).toBe(true);
+      for (const label of ['Add task', 'Add daily note'])
+        expect(
+          content.find((p) => p.accessibilityLabel === label),
+        ).toMatchObject({ clickAction: 'OPEN_URI' });
+      expect(content.some((p) => p.clickAction === 'cycle')).toBe(true);
+      expect(content.some((p) => p.clickAction === 'task_toggle')).toBe(true);
+      expect(content.some((p) => p.clickAction === 'previous_day')).toBe(false);
+      expect(props.some((p) => p.clickAction === 'previous_day')).toBe(true);
     }
   });
   it('uses a purple solid line and diamond before suggested names, without written priority labels', () => {
@@ -229,7 +229,6 @@ describe('native widget rendering', () => {
             view: {
               date: model.date,
               viewedOn: model.navigation.viewedOn,
-              section: 'tasks',
             },
           }),
         ),
@@ -296,7 +295,6 @@ describe('native widget rendering', () => {
               view: {
                 date: model.date,
                 viewedOn: model.navigation.viewedOn,
-                section: 'tasks',
               },
             }),
           );

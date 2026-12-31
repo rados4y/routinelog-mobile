@@ -7,11 +7,7 @@ const expansionSchema = z.object({
   kind: z.enum(['routine', 'task', 'note']),
   id: z.string().min(1),
 });
-export const widgetSections = ['routines', 'tasks', 'note'] as const;
-export type WidgetSectionId = (typeof widgetSections)[number];
-const sectionSchema = z.enum(widgetSections);
 const viewSchema = z.object({
-  section: sectionSchema.optional(),
   date: z.iso.date(),
   viewedOn: z.iso.date(),
   expanded: expansionSchema.optional(),
@@ -69,7 +65,6 @@ export function createWidgetViewRepository(storage: KeyValueStorage) {
       const next = {
         date,
         viewedOn: localDate(now),
-        ...(view.section ? { section: view.section } : {}),
       };
       await storage.setItem(key(id), JSON.stringify(next));
       return next;
@@ -99,27 +94,6 @@ export function createWidgetViewRepository(storage: KeyValueStorage) {
   return {
     get,
     navigate,
-    selectSection: (id: number, payload: unknown, now = new Date()) =>
-      update(
-        id,
-        (view) => {
-          const parsed = z
-            .object({
-              date: z.iso.date(),
-              viewedOn: z.iso.date(),
-              section: sectionSchema,
-            })
-            .safeParse(payload);
-          if (
-            !parsed.success ||
-            parsed.data.date !== view.date ||
-            parsed.data.viewedOn !== localDate(now)
-          )
-            return view;
-          return { ...view, section: parsed.data.section, expanded: undefined };
-        },
-        now,
-      ),
     remove: (id: number) => storage.removeItem(key(id)),
     expand: (id: number, payload: unknown, now = new Date()) =>
       update(
