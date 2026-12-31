@@ -5,8 +5,8 @@ import { colors, common } from '../../theme';
 import { categoryLabels } from '../../i18n/en';
 import { Chip } from './ScheduleEditor';
 
-export function useRoutineFilter() {
-  const [search, setSearch] = useState(false);
+export function useRoutineFilter(initialSearch = false) {
+  const [search, setSearch] = useState(initialSearch);
   const [filters, setFilters] = useState(false);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<string | null>(null);

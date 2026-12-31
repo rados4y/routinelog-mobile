@@ -9,6 +9,9 @@ test('routine date ranges validate, persist and control the daily plan', async (
   await page
     .getByLabel('Routine name', { exact: true })
     .fill('Range test routine');
+  await page
+    .getByRole('button', { name: 'Date range and active state', exact: true })
+    .click();
   await page.getByLabel('Start date', { exact: true }).fill('2026-11-01');
   await page.getByLabel('End date', { exact: true }).fill('2026-10-31');
   await page.getByRole('button', { name: 'Save routine', exact: true }).click();
@@ -34,6 +37,9 @@ test('routine date ranges validate, persist and control the daily plan', async (
       name: 'Edit routine: Range test routine',
       exact: true,
     })
+    .click();
+  await page
+    .getByRole('button', { name: 'Date range and active state', exact: true })
     .click();
   await expect(page.getByLabel('Start date', { exact: true })).toHaveValue(
     '2026-11-03',

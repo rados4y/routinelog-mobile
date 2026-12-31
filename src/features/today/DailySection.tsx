@@ -9,6 +9,7 @@ export function DailySection({
   addLabel,
   onAdd,
   children,
+  tools,
   disabled = false,
 }: {
   title: string;
@@ -16,6 +17,7 @@ export function DailySection({
   addLabel: string;
   onAdd(): void;
   children: ReactNode;
+  tools?: ReactNode;
   disabled?: boolean;
 }) {
   return (
@@ -25,6 +27,7 @@ export function DailySection({
           {title}
         </Text>
         <Text style={common.small}>{count}</Text>
+        {tools}
         <ToolButton
           icon="plus"
           label={addLabel}
@@ -40,7 +43,9 @@ export function DailySection({
 export const dailyStyles = StyleSheet.create({
   section: {
     backgroundColor: colors.panel,
-    borderRadius: 17,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
     overflow: 'hidden',
     paddingHorizontal: 10,
     paddingBottom: 2,
@@ -61,7 +66,7 @@ export const dailyStyles = StyleSheet.create({
     paddingVertical: 6,
     minHeight: 44,
   },
-  name: { color: colors.text, fontSize: 13, lineHeight: 18, flex: 1 },
+  name: { color: colors.text, fontSize: 14, lineHeight: 20, flex: 1 },
   details: {
     gap: 6,
     paddingVertical: 6,

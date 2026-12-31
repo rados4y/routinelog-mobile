@@ -1,5 +1,6 @@
+import { FormInput } from '../../components/FormInput';
 import { useState } from 'react';
-import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { scheduleSchema, type Schedule } from '../../domain/models';
 import { localDate } from '../../domain/dates';
 import { scheduleLabel } from '../../domain/schedule';
@@ -188,7 +189,7 @@ export function ScheduleEditor({
                 {draft.kind === 'weeklyTarget' && (
                   <>
                     <Text style={common.label}>Number of completions</Text>
-                    <TextInput
+                    <FormInput
                       accessibilityLabel="Number of completions"
                       keyboardType="number-pad"
                       value={draft.count ? String(draft.count) : ''}
@@ -206,7 +207,7 @@ export function ScheduleEditor({
                 {draft.kind === 'interval' && (
                   <>
                     <Text style={common.label}>Interval in days</Text>
-                    <TextInput
+                    <FormInput
                       accessibilityLabel="Interval in days"
                       keyboardType="number-pad"
                       value={draft.every ? String(draft.every) : ''}

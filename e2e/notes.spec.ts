@@ -36,6 +36,10 @@ test('note dates are marked in the daily strip and every calendar, without chang
   await page.getByRole('tab', { name: 'Routines', exact: true }).click();
   await page
     .getByTestId('routine-preset-dog')
+    .getByRole('button', { name: /^Routine overview:/ })
+    .click();
+  await page
+    .getByTestId('routine-preset-dog')
     .getByRole('button', { name: /^Open calendar:/ })
     .click();
   const day = page

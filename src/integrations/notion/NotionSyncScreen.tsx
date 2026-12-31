@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 import { Button } from '../../components/Button';
+import { Disclosure } from '../../components/Disclosure';
 import { Screen } from '../../components/Screen';
 import { colors, common } from '../../theme';
 import { supportsNotionConnection } from './credentials';
@@ -29,28 +30,9 @@ export function NotionSyncScreen() {
       action={<Button label="Back" compact onPress={() => router.back()} />}
     >
       <View style={common.card}>
-        <Text style={common.heading}>Routines, tasks + monthly tables</Text>
-        <Text style={common.subtitle}>
-          Manage definitions in the Routines database: one row per routine, with
-          frequency, start/end dates and description. Edit here or in the app;
-          changes sync both ways.
+        <Text style={common.small}>
+          Sync errors keep your existing local records.
         </Text>
-        <Text style={common.subtitle}>
-          The Tasks database holds one-off tasks: Description, Date and Done.
-          Add or edit tasks here or in the app. Archived removes a task from the
-          app; tasks never carry over to another day.
-        </Text>
-        <Text style={common.subtitle}>
-          The Notes text column holds one daily note per row. Notes sync both
-          ways, including cleared text. Keep this column as Text; renaming it is
-          supported. Conflicting edits ask which version to keep.
-        </Text>
-        <Button
-          label="Open RoutineLog in Notion"
-          onPress={() => void Linking.openURL(notionPageUrl)}
-        />
-      </View>
-      <View style={common.card}>
         <Text style={common.heading}>
           {state.connected ? 'Connected to Notion' : 'Connect your account'}
         </Text>
@@ -72,11 +54,6 @@ export function NotionSyncScreen() {
               tone="primary"
               disabled={state.busy}
               onPress={() => void state.sync()}
-            />
-            <Button
-              label="Disconnect Notion"
-              disabled={state.busy}
-              onPress={() => void state.disconnect()}
             />
           </>
         ) : (
@@ -151,8 +128,29 @@ export function NotionSyncScreen() {
           </>
         )}
       </View>
-      <View style={common.card}>
-        <Text style={common.heading}>How sync works</Text>
+      <Button
+        label="Open RoutineLog in Notion"
+        onPress={() => void Linking.openURL(notionPageUrl)}
+      />
+      <Disclosure title="What syncs">
+        <Text style={common.heading}>Routines, tasks + monthly tables</Text>
+        <Text style={common.subtitle}>
+          Manage definitions in the Routines database: one row per routine, with
+          frequency, start/end dates and description. Edit here or in the app;
+          changes sync both ways.
+        </Text>
+        <Text style={common.subtitle}>
+          The Tasks database holds one-off tasks: Description, Date and Done.
+          Add or edit tasks here or in the app. Archived removes a task from the
+          app; tasks never carry over to another day.
+        </Text>
+        <Text style={common.subtitle}>
+          The Notes text column holds one daily note per row. Notes sync both
+          ways, including cleared text. Keep this column as Text; renaming it is
+          supported. Conflicting edits ask which version to keep.
+        </Text>
+      </Disclosure>
+      <Disclosure title="How sync works">
         <Text style={common.subtitle}>
           Sync runs when you open the app, after saved changes, and every minute
           while the app is open. Offline changes stay on your device. Sync does
@@ -183,7 +181,17 @@ export function NotionSyncScreen() {
           completion times, log values and historical schedule versions remain
           local. Routine completion syncs directly.
         </Text>
-      </View>
+      </Disclosure>
+      {state.connected && (
+        <Disclosure title="Manage connection">
+          {' '}
+          <Button
+            label="Disconnect Notion"
+            disabled={state.busy}
+            onPress={() => void state.disconnect()}
+          />
+        </Disclosure>
+      )}
     </Screen>
   );
 }

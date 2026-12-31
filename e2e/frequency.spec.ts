@@ -10,9 +10,6 @@ test('reference cards, calendar, statistics and search use real routines', async
   await expect(cards.first()).toContainText('Book: umysł ponad nastrojem');
   await page.screenshot({ path: 'test-results/routines-reference.png' });
   await page
-    .getByRole('button', { name: 'Search routines', exact: true })
-    .click();
-  await page
     .getByRole('textbox', { name: 'Search routines', exact: true })
     .fill('Piotrkiem');
   await expect(cards).toHaveCount(1);
@@ -20,6 +17,10 @@ test('reference cards, calendar, statistics and search use real routines', async
     .getByRole('textbox', { name: 'Search routines', exact: true })
     .fill('');
   await expect(cards).toHaveCount(5);
+  await cards
+    .first()
+    .getByRole('button', { name: /^Routine overview:/ })
+    .click();
   await page
     .getByRole('button', {
       name: 'Open calendar: Book: umysł ponad nastrojem',

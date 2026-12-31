@@ -8,7 +8,6 @@ import type { Routine } from '../../domain/models';
 import { localDate } from '../../domain/dates';
 import { useRoutines } from '../../store/useRoutines';
 import { common } from '../../theme';
-import { NotionButton } from '../../integrations/notion/NotionButton';
 import { useNow } from '../../utils/useNow';
 import { useRoutineFilter } from './useRoutineFilter';
 import { RoutineCard } from './RoutineCard';
@@ -16,7 +15,7 @@ import { RoutineInsights } from './RoutineInsights';
 
 export function RoutinesScreen() {
   const today = localDate(useNow());
-  const filter = useRoutineFilter();
+  const filter = useRoutineFilter(true);
   const [inactiveOnly, setInactiveOnly] = useState(false);
   const routines = useRoutines((state) => state.routines)
     .filter(
@@ -43,12 +42,6 @@ export function RoutinesScreen() {
         tools={
           <>
             <ToolButton
-              icon="search"
-              label="Search routines"
-              selected={filter.search}
-              onPress={filter.toggleSearch}
-            />
-            <ToolButton
               icon="filter"
               label="Filter routines"
               selected={filter.filters || filter.activeFilter}
@@ -60,7 +53,6 @@ export function RoutinesScreen() {
               selected={inactiveOnly}
               onPress={() => setInactiveOnly(!inactiveOnly)}
             />
-            <NotionButton />
           </>
         }
         fixed={filter.panel}

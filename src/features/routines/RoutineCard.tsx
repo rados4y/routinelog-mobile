@@ -1,7 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { addDays, dateLabel } from '../../domain/dates';
-import { getStats } from '../../domain/insights';
 import { historyForRange } from '../../domain/history';
 import { occurrencesForDate, scheduleLabel } from '../../domain/schedule';
 import type { Routine, RoutineLog } from '../../domain/models';
@@ -13,6 +12,8 @@ import { useRoutines } from '../../store/useRoutines';
 import { nextActionLabel, statusLabels } from '../../domain/status';
 import { entryBlockReason } from '../../domain/entry';
 import { colors, common } from '../../theme';
+import { categoryLabels } from '../../i18n/en';
+import { Button } from '../../components/Button';
 
 export function RoutineCard({
   routine,
@@ -29,6 +30,8 @@ export function RoutineCard({
   onInsights(): void;
   onEdit(): void;
 }) {
+  const [expanded, setExpanded] = useState(false);
+  const toggle = useRoutines((state) => state.toggleRoutine);
   const { cycleStatus } = useRoutineActions();
   const saving = useRoutines((state) => state.saving);
   const tint = categoryColors[routine.category];
@@ -41,12 +44,7 @@ export function RoutineCard({
       today,
       now,
     );
-    let streak = 0;
-    for (const entry of entries) {
-      if (entry.status !== 'done') break;
-      streak++;
-    }
-    return { entries, streak, stats: getStats([routine], logs, now, 30) };
+    return { entries };
   }, [routine, logs, today]);
   return (
     <View
@@ -54,162 +52,177 @@ export function RoutineCard({
       style={[styles.card, !routine.active && { opacity: 0.6 }]}
     >
       <View style={styles.top}>
-        <View style={common.grow}>
-          <Text style={styles.name}>{routine.name}</Text>
-          <View style={styles.badgeRow}>
-            <Text
-              style={[
-                styles.badge,
-                { color: tint, backgroundColor: `${tint}26` },
-              ]}
-            >
-              {scheduleLabel(routine.schedule)}
-            </Text>
-          </View>
-          {!routine.active && <Text style={common.small}>Paused</Text>}
-        </View>
-        <HabitIcon routine={routine} small />
-      </View>
-      <View style={styles.week}>
-        {Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)).map(
-          (date) => {
-            const log = logs.find(
-              (item) =>
-                item.routineId === routine.id && item.scheduledFor === date,
-            );
-            const canMark = !entryBlockReason(
-              routine,
-              date,
-              'calendar',
-              Boolean(log),
-              today,
-            );
-            const occurrence = occurrencesForDate(
-              [routine],
-              logs,
-              date,
-              new Date(`${today}T12:00:00`),
-            )[0];
-            const missed = metrics.entries.some(
-              (item) => item.scheduledFor === date && item.status === 'missed',
-            );
-            const due =
-              (occurrence?.status === 'pending' && date < today) || missed;
-            return (
-              <Pressable
-                key={date}
-                accessibilityRole="button"
-                accessibilityLabel={`Status: ${routine.name}, ${dateLabel(date)}. ${statusLabels[log?.status ?? 'pending']}. ${nextActionLabel(log?.status)}`}
-                accessibilityState={{ disabled: !canMark || saving }}
-                disabled={!canMark || saving}
-                onPress={() => cycleStatus(routine.id, date, 'calendar')}
-                style={[styles.weekDay, !canMark && { opacity: 0.4 }]}
-              >
-                <Text style={styles.weekLabel}>
-                  {dateLabel(date, { weekday: 'short' }).replace('.', '')}
-                </Text>
-                <View
-                  style={[
-                    styles.date,
-                    due && styles.due,
-                    log?.status === 'done' && {
-                      backgroundColor: `${tint}44`,
-                      borderColor: tint,
-                    },
-                    date === today && styles.current,
-                    log?.status === 'missed' && { borderColor: colors.danger },
-                    log?.status === 'skipped' && {
-                      borderColor: colors.warning,
-                      backgroundColor: `${colors.warning}20`,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.dayNumber,
-                      date === today && { fontWeight: '700' },
-                    ]}
-                  >
-                    {Number(date.slice(-2))}
-                  </Text>
-                  {log && (
-                    <View
-                      style={{
-                        position: 'absolute',
-                        right: -3,
-                        bottom: -4,
-                        backgroundColor: colors.panel,
-                        borderRadius: 8,
-                      }}
-                    >
-                      <Icon
-                        name={
-                          log.status === 'done'
-                            ? 'check'
-                            : log.status === 'missed'
-                              ? 'close'
-                              : 'skip'
-                        }
-                        size={13}
-                        color={
-                          log.status === 'done'
-                            ? colors.success
-                            : log.status === 'missed'
-                              ? colors.danger
-                              : colors.warning
-                        }
-                      />
-                    </View>
-                  )}
-                </View>
-              </Pressable>
-            );
-          },
-        )}
-      </View>
-      <View style={styles.footer}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Progress: ${routine.name}, 30-day streak ${metrics.streak}, consistency ${metrics.stats.regularity}%`}
-          onPress={onInsights}
-          style={styles.metrics}
+          accessibilityLabel={`Routine overview: ${routine.name}`}
+          accessibilityState={{ expanded }}
+          aria-expanded={expanded}
+          onPress={() => setExpanded(!expanded)}
+          style={[common.row, common.grow, { minHeight: 48, gap: 8 }]}
         >
-          <Icon name="chain" color={tint} size={16} />
-          <Text style={styles.metric}>{metrics.streak}</Text>
-          <Icon name="checkCircle" color={tint} size={16} />
-          <Text style={styles.metric}>{metrics.stats.regularity}%</Text>
+          <HabitIcon routine={routine} small />
+          <View style={common.grow}>
+            <Text style={styles.name}>{routine.name}</Text>
+            <Text style={common.small}>
+              {routine.schedule.kind === 'weeklyTarget'
+                ? `${routine.schedule.count}× per week`
+                : routine.schedule.kind === 'interval'
+                  ? `Every ${routine.schedule.every} days`
+                  : scheduleLabel(routine.schedule)}{' '}
+              · {routine.reminderTime} · {categoryLabels[routine.category]}
+              {!routine.active ? ' · Paused' : ''}
+            </Text>
+          </View>
+          <Icon name="chevronDown" size={15} />
         </Pressable>
-        <View style={common.row}>
-          <ToolButton
-            icon="calendar"
-            label={`Open calendar: ${routine.name}`}
-            onPress={() => onCalendar(today)}
-          />
-          <ToolButton
-            icon="insights"
-            label={`Insights: ${routine.name}`}
-            onPress={onInsights}
-          />
-          <ToolButton
-            icon="edit"
-            label={`Edit routine: ${routine.name}`}
-            onPress={onEdit}
-          />
-        </View>
+        <ToolButton
+          icon="edit"
+          label={`Edit routine: ${routine.name}`}
+          onPress={onEdit}
+        />
       </View>
+      {expanded && (
+        <>
+          <Text
+            style={[common.small, { paddingHorizontal: 12, paddingTop: 6 }]}
+          >
+            {scheduleLabel(routine.schedule)}
+          </Text>
+          <View style={styles.week}>
+            {Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)).map(
+              (date) => {
+                const log = logs.find(
+                  (item) =>
+                    item.routineId === routine.id && item.scheduledFor === date,
+                );
+                const canMark = !entryBlockReason(
+                  routine,
+                  date,
+                  'calendar',
+                  Boolean(log),
+                  today,
+                );
+                const occurrence = occurrencesForDate(
+                  [routine],
+                  logs,
+                  date,
+                  new Date(`${today}T12:00:00`),
+                )[0];
+                const missed = metrics.entries.some(
+                  (item) =>
+                    item.scheduledFor === date && item.status === 'missed',
+                );
+                const due =
+                  (occurrence?.status === 'pending' && date < today) || missed;
+                return (
+                  <Pressable
+                    key={date}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Status: ${routine.name}, ${dateLabel(date)}. ${statusLabels[log?.status ?? 'pending']}. ${nextActionLabel(log?.status)}`}
+                    accessibilityState={{ disabled: !canMark || saving }}
+                    disabled={!canMark || saving}
+                    onPress={() => cycleStatus(routine.id, date, 'calendar')}
+                    style={[styles.weekDay, !canMark && { opacity: 0.4 }]}
+                  >
+                    <Text style={styles.weekLabel}>
+                      {dateLabel(date, { weekday: 'short' }).replace('.', '')}
+                    </Text>
+                    <View
+                      style={[
+                        styles.date,
+                        due && styles.due,
+                        log?.status === 'done' && {
+                          backgroundColor: `${tint}44`,
+                          borderColor: tint,
+                        },
+                        date === today && styles.current,
+                        log?.status === 'missed' && {
+                          borderColor: colors.danger,
+                        },
+                        log?.status === 'skipped' && {
+                          borderColor: colors.warning,
+                          backgroundColor: `${colors.warning}20`,
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.dayNumber,
+                          date === today && { fontWeight: '700' },
+                        ]}
+                      >
+                        {Number(date.slice(-2))}
+                      </Text>
+                      {log && (
+                        <View
+                          style={{
+                            position: 'absolute',
+                            right: -3,
+                            bottom: -4,
+                            backgroundColor: colors.panel,
+                            borderRadius: 8,
+                          }}
+                        >
+                          <Icon
+                            name={
+                              log.status === 'done'
+                                ? 'check'
+                                : log.status === 'missed'
+                                  ? 'close'
+                                  : 'skip'
+                            }
+                            size={13}
+                            color={
+                              log.status === 'done'
+                                ? colors.success
+                                : log.status === 'missed'
+                                  ? colors.danger
+                                  : colors.warning
+                            }
+                          />
+                        </View>
+                      )}
+                    </View>
+                  </Pressable>
+                );
+              },
+            )}
+          </View>
+          <View style={styles.footer}>
+            <Button
+              compact
+              label={routine.active ? 'Pause routine' : 'Resume routine'}
+              disabled={saving}
+              onPress={() => void toggle(routine.id)}
+            />
+            <View style={common.row}>
+              <ToolButton
+                icon="calendar"
+                label={`Open calendar: ${routine.name}`}
+                onPress={() => onCalendar(today)}
+              />
+              <ToolButton
+                icon="insights"
+                label={`Insights: ${routine.name}`}
+                onPress={onInsights}
+              />
+            </View>
+          </View>
+        </>
+      )}
     </View>
   );
 }
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.panel, borderRadius: 26, overflow: 'hidden' },
+  card: { backgroundColor: colors.panel, borderRadius: 14, overflow: 'hidden' },
   top: {
     paddingHorizontal: 14,
-    paddingTop: 14,
+    paddingVertical: 6,
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: 10,
   },
-  name: { fontSize: 15, lineHeight: 20, fontWeight: '700', color: colors.text },
+  name: { fontSize: 14, lineHeight: 20, fontWeight: '700', color: colors.text },
   badgeRow: { flexDirection: 'row', marginTop: 4 },
   badge: {
     fontSize: 10,

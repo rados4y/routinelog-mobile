@@ -1,3 +1,4 @@
+import { Disclosure } from './Disclosure';
 import { useState } from 'react';
 import {
   View,
@@ -215,7 +216,9 @@ export function CalendarSheet({
           );
         })}
       </View>
-      <DayMarkerLegend />
+      <Disclosure title="Date marker legend">
+        <DayMarkerLegend />
+      </Disclosure>
       {routine && (
         <>
           <Text style={common.subtitle}>

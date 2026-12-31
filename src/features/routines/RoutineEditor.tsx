@@ -1,8 +1,8 @@
+import { FormInput } from '../../components/FormInput';
 import { useState } from 'react';
 import {
   View,
   Text,
-  TextInput,
   Switch,
   KeyboardAvoidingView,
   Platform,
@@ -23,6 +23,7 @@ import { Chip, ScheduleEditor } from './ScheduleEditor';
 import { categoryLabels } from '../../i18n/en';
 import { localDate } from '../../domain/dates';
 import { routineStartDate } from '../../domain/routine';
+import { Disclosure } from '../../components/Disclosure';
 
 const emojis = [
   '🎓',
@@ -118,13 +119,13 @@ export function RoutineEditor() {
     >
       <Screen
         title={id ? 'Edit routine' : 'New routine'}
-        subtitle="Build a habit that fits your life"
+        subtitle="Name, timing and description"
         action={<Button label="Close" icon="close" onPress={close} compact />}
       >
         <View style={common.card}>
           <View>
             <Text style={common.label}>Routine name</Text>
-            <TextInput
+            <FormInput
               accessibilityLabel="Routine name"
               placeholder="e.g. 15 minutes for yourself"
               placeholderTextColor={colors.muted}
@@ -134,7 +135,7 @@ export function RoutineEditor() {
               style={common.field}
             />
           </View>
-          <View>
+          <Disclosure title={`Icon · ${icon}`}>
             <Text style={common.label}>Icon</Text>
             <View style={common.wrap}>
               {emojis.map((emoji) => (
@@ -146,15 +147,15 @@ export function RoutineEditor() {
                 />
               ))}
             </View>
-            <TextInput
+            <FormInput
               accessibilityLabel="Custom emoji icon"
               value={icon}
               onChangeText={setIcon}
               maxLength={16}
               style={[common.field, { marginTop: 10 }]}
             />
-          </View>
-          <View>
+          </Disclosure>
+          <Disclosure title={`Category · ${categoryLabels[category]}`}>
             <Text style={common.label}>Category</Text>
             <View style={common.wrap}>
               {categories.map((value) => (
@@ -166,13 +167,13 @@ export function RoutineEditor() {
                 />
               ))}
             </View>
-          </View>
+          </Disclosure>
         </View>
         <View style={common.card}>
           <ScheduleEditor schedule={schedule} onChange={setSchedule} />
           <View>
             <Text style={common.label}>Time (HH:MM)</Text>
-            <TextInput
+            <FormInput
               accessibilityLabel="Time"
               placeholder="08:00"
               placeholderTextColor={colors.muted}
@@ -192,7 +193,7 @@ export function RoutineEditor() {
         <View style={common.card}>
           <View>
             <Text style={common.label}>Note (optional)</Text>
-            <TextInput
+            <FormInput
               accessibilityLabel="Note"
               value={note}
               onChangeText={setNote}
@@ -206,45 +207,48 @@ export function RoutineEditor() {
               ]}
             />
           </View>
-          <View style={common.spread}>
-            <View style={common.grow}>
-              <Text style={common.text}>Routine active</Text>
-              <Text style={common.small}>Include in your daily plan</Text>
-            </View>
-            <Switch
-              accessibilityLabel="Routine active"
-              value={active}
-              onValueChange={setActive}
-              trackColor={{ false: colors.border, true: colors.accent }}
-              thumbColor={colors.text}
-            />
-          </View>
         </View>
         <View style={common.card}>
-          <Text style={common.heading}>Date range</Text>
-          <Text style={common.label}>Start date (YYYY-MM-DD)</Text>
-          <TextInput
-            accessibilityLabel="Start date"
-            value={startDate}
-            onChangeText={setStartDate}
-            placeholder="YYYY-MM-DD"
-            placeholderTextColor={colors.muted}
-            maxLength={10}
-            style={common.field}
-          />
-          <Text style={common.label}>End date (optional, inclusive)</Text>
-          <TextInput
-            accessibilityLabel="End date"
-            value={endDate}
-            onChangeText={setEndDate}
-            placeholder="No end date"
-            placeholderTextColor={colors.muted}
-            maxLength={10}
-            style={common.field}
-          />
-          <Text style={common.small}>
-            Dates limit your plan. Existing results are kept.
-          </Text>
+          <Disclosure title="Date range and active state">
+            <View style={common.spread}>
+              <View style={common.grow}>
+                <Text style={common.text}>Routine active</Text>
+                <Text style={common.small}>Include in your daily plan</Text>
+              </View>
+              <Switch
+                accessibilityLabel="Routine active"
+                value={active}
+                onValueChange={setActive}
+                trackColor={{ false: colors.border, true: colors.accent }}
+                thumbColor={colors.text}
+              />
+            </View>
+
+            <Text style={common.heading}>Date range</Text>
+            <Text style={common.label}>Start date (YYYY-MM-DD)</Text>
+            <FormInput
+              accessibilityLabel="Start date"
+              value={startDate}
+              onChangeText={setStartDate}
+              placeholder="YYYY-MM-DD"
+              placeholderTextColor={colors.muted}
+              maxLength={10}
+              style={common.field}
+            />
+            <Text style={common.label}>End date (optional, inclusive)</Text>
+            <FormInput
+              accessibilityLabel="End date"
+              value={endDate}
+              onChangeText={setEndDate}
+              placeholder="No end date"
+              placeholderTextColor={colors.muted}
+              maxLength={10}
+              style={common.field}
+            />
+            <Text style={common.small}>
+              Dates limit your plan. Existing results are kept.
+            </Text>
+          </Disclosure>
         </View>
         {!!error && (
           <Text

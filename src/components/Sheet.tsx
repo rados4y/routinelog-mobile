@@ -32,7 +32,7 @@ export function Sheet({
         >
           {title}
         </Text>
-        {!fullScreen && (
+        {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Close"
@@ -41,7 +41,7 @@ export function Sheet({
           >
             <Icon name="close" />
           </Pressable>
-        )}
+        }
       </View>
       <KeyboardAwareScrollView
         contentContainerStyle={[
@@ -111,13 +111,13 @@ const styles = StyleSheet.create({
     paddingRight: 6,
     minHeight: 56,
   },
-  title: { color: colors.text, fontSize: 19, fontWeight: '700', flex: 1 },
-  fullTitle: { color: colors.accent, fontSize: 20, textAlign: 'center' },
+  title: { color: colors.text, fontSize: 21, fontWeight: '700', flex: 1 },
+  fullTitle: { color: colors.text, fontSize: 21, textAlign: 'left' },
   close: {
     width: 44,
     height: 44,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  content: { padding: 16, paddingBottom: 30, gap: 16 },
+  content: { padding: 12, paddingBottom: 24, gap: 12 },
 });
