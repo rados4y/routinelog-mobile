@@ -129,6 +129,12 @@ export function TaskSection({
                   width: 27,
                   height: 27,
                   borderRadius: 8,
+                  borderWidth: 1,
+                  borderColor: task.done
+                    ? colors.success
+                    : date < today
+                      ? colors.danger
+                      : '#686e78',
                   backgroundColor: task.done
                     ? colors.success
                     : date < today

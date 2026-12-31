@@ -3,7 +3,7 @@ import { Keyboard, Text, View } from 'react-native';
 import { HabitScreen, ToolButton } from '../../components/HabitScreen';
 import { EmptyState } from '../../components/Screen';
 import { CalendarSheet } from '../../components/CalendarSheet';
-import { localDate } from '../../domain/dates';
+import { dateLabel, localDate } from '../../domain/dates';
 import { occurrencesForDate } from '../../domain/schedule';
 import { useRoutines } from '../../store/useRoutines';
 import { common } from '../../theme';
@@ -11,8 +11,6 @@ import { useNow } from '../../utils/useNow';
 import { useRoutineFilter } from '../routines/useRoutineFilter';
 import { DateSelector } from './DateSelector';
 import { OccurrenceCard } from './OccurrenceCard';
-import { WidgetButton } from '../../widgets/WidgetButton';
-import { NotionButton } from '../../integrations/notion/NotionButton';
 import { DailyNoteEditor } from '../notes/DailyNoteEditor';
 import { useDayHighlights } from './useDayHighlights';
 import { DailySection } from './DailySection';
@@ -29,6 +27,7 @@ export function TodayScreen() {
   const request = useTodayFocus((state) => state.request);
   const focus = target ? { ...target, request } : null;
   const selected = target?.date ?? chosenDate ?? today;
+  const [legend, setLegend] = useState(false);
   const [calendar, setCalendar] = useState(false);
   const filter = useRoutineFilter();
   const resetFilter = filter.reset;
@@ -50,34 +49,30 @@ export function TodayScreen() {
     <>
       <HabitScreen
         title="Today"
+        subtitle={dateLabel(selected, {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+        })}
         dense
         addRoutine={false}
         tools={
           <>
             <ToolButton
-              icon="search"
-              label="Search routines"
-              selected={filter.search}
-              onPress={filter.toggleSearch}
-            />
-            <ToolButton
-              icon="filter"
-              label="Filter routines"
-              selected={filter.filters || filter.activeFilter}
-              onPress={filter.toggleFilters}
+              icon="notes"
+              label="Date marker legend"
+              selected={legend}
+              onPress={() => setLegend(!legend)}
             />
             <ToolButton
               icon="calendar"
               label="Choose date"
               onPress={() => setCalendar(true)}
             />
-            <WidgetButton />
-            <NotionButton />
           </>
         }
         fixed={
           <>
-            {filter.panel}
             <View style={{ paddingHorizontal: 10, paddingBottom: 0 }}>
               <DateSelector
                 today={today}
@@ -85,7 +80,7 @@ export function TodayScreen() {
                 {...highlights}
                 onSelect={selectDate}
               />
-              <DayMarkerLegend />
+              {legend && <DayMarkerLegend />}
             </View>
           </>
         }
@@ -103,11 +98,28 @@ export function TodayScreen() {
         )}
         <DailySection
           title="Routines"
+          tools={
+            <>
+              <ToolButton
+                icon="search"
+                label="Search routines"
+                selected={filter.search}
+                onPress={filter.toggleSearch}
+              />
+              <ToolButton
+                icon="filter"
+                label="Filter routines"
+                selected={filter.filters || filter.activeFilter}
+                onPress={filter.toggleFilters}
+              />
+            </>
+          }
           count={`${occurrences.filter((item) => item.status === 'done').length}/${occurrences.length}`}
           addLabel="Add routine"
           onAdd={() => router.push('/routine-editor')}
           disabled={selected < today}
         >
+          {filter.panel}
           {occurrences.length ? (
             <View>
               {occurrences.map((occurrence) => (

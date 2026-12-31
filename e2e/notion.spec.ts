@@ -5,10 +5,12 @@ test('Notion setup is reachable without leaving the compact daily workflow', asy
   page,
 }) => {
   await openApp(page);
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByRole('button', { name: 'Notion sync', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'Notion', exact: true }),
   ).toBeVisible();
+  await page.getByRole('button', { name: 'What syncs', exact: true }).click();
   await expect(
     page.getByText('Routines, tasks + monthly tables'),
   ).toBeVisible();
@@ -23,6 +25,7 @@ test('Notion setup is reachable without leaving the compact daily workflow', asy
   await expect(
     page.getByLabel('Personal Notion token', { exact: true }),
   ).toHaveCount(0);
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: 'Today', exact: true }),

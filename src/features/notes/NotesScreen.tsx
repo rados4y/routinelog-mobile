@@ -4,7 +4,6 @@ import { HabitScreen, ToolButton } from '../../components/HabitScreen';
 import { Sheet } from '../../components/Sheet';
 import { CalendarSheet } from '../../components/CalendarSheet';
 import { EmptyState } from '../../components/Screen';
-import { NotionButton } from '../../integrations/notion/NotionButton';
 import { dateLabel, localDate } from '../../domain/dates';
 import { useRoutines } from '../../store/useRoutines';
 import { useNoteDrafts } from '../../store/useNoteDrafts';
@@ -54,7 +53,6 @@ export function NotesScreen() {
               label="Choose note date"
               onPress={() => setCalendar(true)}
             />
-            <NotionButton />
           </>
         }
         fixed={
@@ -88,7 +86,7 @@ export function NotesScreen() {
               <View style={common.spread}>
                 <Text
                   accessibilityRole="header"
-                  style={[common.heading, { flex: 1 }]}
+                  style={[common.heading, { flex: 1, fontSize: 14 }]}
                 >
                   {dateLabel(note.date, {
                     day: 'numeric',
@@ -105,7 +103,7 @@ export function NotesScreen() {
               <Text style={common.small}>
                 {dateLabel(note.date, { weekday: 'long' })}
               </Text>
-              <Text numberOfLines={6} style={styles.preview}>
+              <Text numberOfLines={2} style={styles.preview}>
                 {note.content || 'Empty note · changes not yet saved'}
               </Text>
             </View>
@@ -153,14 +151,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.panel,
     borderColor: colors.border,
     borderWidth: 1,
-    borderRadius: 18,
-    padding: 14,
+    borderRadius: 14,
+    padding: 10,
     gap: 6,
   },
   preview: {
     color: colors.text,
     fontSize: 14,
-    lineHeight: 22,
+    lineHeight: 20,
     paddingVertical: 6,
   },
 });

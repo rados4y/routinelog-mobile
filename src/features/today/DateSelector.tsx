@@ -83,13 +83,14 @@ export function DateSelector({
 const styles = StyleSheet.create({
   row: { flexGrow: 1, justifyContent: 'space-between', gap: 4 },
   day: {
-    width: 46,
-    minHeight: 66,
+    minWidth: 44,
+    flex: 1,
+    minHeight: 62,
     paddingVertical: 5,
     alignItems: 'center',
     gap: 2,
-    borderRadius: 18,
-    backgroundColor: '#232323',
+    borderRadius: 12,
+    backgroundColor: colors.panel,
     borderWidth: 1,
     borderColor: 'transparent',
   },

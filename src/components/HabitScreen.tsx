@@ -43,12 +43,14 @@ export function HabitScreen({
   title,
   tools,
   fixed,
+  subtitle,
   children,
   addRoutine = true,
   addAction,
   dense = false,
 }: {
   title: string;
+  subtitle?: string;
   tools?: ReactNode;
   fixed?: ReactNode;
   children: ReactNode;
@@ -61,16 +63,19 @@ export function HabitScreen({
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.root}>
       <View style={[styles.toolbar, dense && { minHeight: 52 }]}>
         <View style={styles.brand}>
+          <Text accessibilityRole="header" style={styles.title}>
+            {title}
+          </Text>
+          {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+        </View>
+        <View style={styles.tools}>
+          {tools}
           <ToolButton
             icon="settings"
             label="Settings"
             onPress={() => router.push('/settings')}
           />
-          <Text accessibilityRole="header" style={styles.title}>
-            {title}
-          </Text>
         </View>
-        <View style={styles.tools}>{tools}</View>
       </View>
       {fixed}
       <KeyboardAwareScrollView
@@ -98,13 +103,14 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   toolbar: {
     minHeight: 56,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  brand: { flexDirection: 'row', gap: 4, alignItems: 'center' },
-  title: { fontSize: 20, fontWeight: '700', color: colors.text },
+  brand: { flex: 1, minWidth: 0, gap: 2 },
+  subtitle: { fontSize: 12, color: colors.muted },
+  title: { fontSize: 21, fontWeight: '700', color: colors.text },
   tools: { flexDirection: 'row', alignItems: 'center' },
   tool: {
     width: 44,
@@ -116,7 +122,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingTop: 8,
     paddingBottom: 100,
-    gap: 14,
+    gap: 10,
     maxWidth: 660,
     width: '100%',
     alignSelf: 'center',

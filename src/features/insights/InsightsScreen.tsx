@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet } from 'react-native';
-import { Screen } from '../../components/Screen';
-import { ProgressRing } from '../../components/ProgressRing';
+import { HabitScreen } from '../../components/HabitScreen';
+import { Disclosure } from '../../components/Disclosure';
 import { dateLabel } from '../../domain/dates';
 import { getStats } from '../../domain/insights';
 import { useRoutines } from '../../store/useRoutines';
@@ -13,16 +13,21 @@ export function InsightsScreen() {
   const stats = getStats(routines, logs, useNow());
   const max = Math.max(1, ...stats.activity.map((day) => day.done));
   return (
-    <Screen title="Insights" subtitle="See your progress, one day at a time">
-      <View style={common.spread}>
-        <Text style={common.heading}>Your last week</Text>
-        <Text style={styles.period}>7 days</Text>
-      </View>
+    <HabitScreen
+      title="Insights"
+      subtitle="Your last 7 days"
+      addRoutine={false}
+    >
       <View style={styles.metrics}>
         {[
           { label: 'Done', value: stats.done, color: colors.success },
           { label: 'Skipped', value: stats.skipped, color: colors.warning },
           { label: 'Not done', value: stats.missed, color: colors.danger },
+          {
+            label: 'Consistency',
+            value: `${stats.regularity}%`,
+            color: colors.text,
+          },
         ].map((metric) => (
           <View key={metric.label} style={styles.metric}>
             <Text style={[styles.number, { color: metric.color }]}>
@@ -59,21 +64,14 @@ export function InsightsScreen() {
           ))}
         </View>
       </View>
-      <View style={[common.card, common.row]}>
-        <ProgressRing percent={stats.regularity} />
-        <View style={common.grow}>
-          <Text style={common.heading}>Consistency</Text>
-          <Text style={[common.subtitle, { marginTop: 8 }]}>
-            Every step counts. Keep returning, without chasing perfection.
-          </Text>
-        </View>
-      </View>
-      <Text style={common.small}>
-        Consistency = done / (done + skipped + missed + pending fixed deadlines
-        today). Flexible weekly targets are evaluated after the week ends.
-        Activity uses the date assigned to each entry.
-      </Text>
-    </Screen>
+      <Disclosure title="How consistency works">
+        <Text style={common.small}>
+          Consistency = done / (done + skipped + missed + pending fixed
+          deadlines today). Flexible weekly targets are evaluated after the week
+          ends. Activity uses the date assigned to each entry.
+        </Text>
+      </Disclosure>
+    </HabitScreen>
   );
 }
 const styles = StyleSheet.create({
@@ -86,19 +84,20 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
   },
-  metrics: { flexDirection: 'row', gap: 8 },
+  metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   metric: {
-    flex: 1,
+    width: '48%',
+    flexGrow: 1,
     backgroundColor: colors.panel,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 20,
-    paddingVertical: 20,
+    borderRadius: 14,
+    paddingVertical: 12,
     paddingHorizontal: 6,
     alignItems: 'center',
     gap: 9,
   },
-  number: { fontSize: 32, fontWeight: '800' },
+  number: { fontSize: 25, fontWeight: '800' },
   metricLabel: { fontSize: 10, color: colors.muted },
   chart: { flexDirection: 'row', gap: 10, paddingTop: 20 },
   column: { flex: 1, alignItems: 'center', gap: 10 },

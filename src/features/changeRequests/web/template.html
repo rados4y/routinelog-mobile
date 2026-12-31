@@ -29,32 +29,12 @@
         </div>
         <label for="screen">Screen</label
         ><select id="screen" aria-label="Screen"></select>
-        <div class="screen-info">
-          <h2 id="screen-name"></h2>
-          <p id="purpose"></p>
-        </div>
-        <details id="reference" hidden>
-          <summary>View reference layout</summary>
-          <img id="screen-image" alt="" />
-          <p class="hint">
-            Reference layout; the section descriptions below explain current
-            behavior.
-          </p>
-        </details>
         <h3>Choose a section</h3>
         <div
           id="sections"
           class="section-grid"
           aria-label="Screen sections"
         ></div>
-        <div class="logic">
-          <span class="eyebrow" id="section-name"></span>
-          <p id="section-logic"></p>
-          <details>
-            <summary>Screen logic</summary>
-            <p id="screen-logic"></p>
-          </details>
-        </div>
         <form id="change-form">
           <label for="change">What should change?</label
           ><textarea
@@ -69,6 +49,29 @@
             ><button id="cancel-edit" type="button" hidden>Cancel edit</button>
           </div>
         </form>
+        <details>
+          <summary>Reference and current logic</summary>
+          <div class="screen-info">
+            <h2 id="screen-name"></h2>
+            <p id="purpose"></p>
+          </div>
+          <details id="reference" hidden>
+            <summary>View reference layout</summary>
+            <img id="screen-image" alt="" />
+            <p class="hint">
+              Reference layout; the section descriptions below explain current
+              behavior.
+            </p>
+          </details>
+          <div class="logic">
+            <span class="eyebrow" id="section-name"></span>
+            <p id="section-logic"></p>
+            <details>
+              <summary>Screen logic</summary>
+              <p id="screen-logic"></p>
+            </details>
+          </div>
+        </details>
         <p id="error" class="error" role="alert" hidden></p>
         <section class="queue">
           <div class="section-heading">

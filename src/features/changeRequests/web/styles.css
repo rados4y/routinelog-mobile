@@ -22,10 +22,10 @@ body {
 main {
   max-width: 680px;
   margin: auto;
-  padding: 18px 16px max(28px, env(safe-area-inset-bottom));
+  padding: 12px 12px max(28px, env(safe-area-inset-bottom));
 }
 h1 {
-  font-size: 25px;
+  font-size: 21px;
   line-height: 1.2;
   letter-spacing: -0.7px;
   margin: 6px 0 10px;

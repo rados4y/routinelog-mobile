@@ -31,9 +31,9 @@ export function HabitIcon({
       ]}
     >
       {glyph ? (
-        <Icon name={glyph} color="#15231f" size={small ? 23 : 26} />
+        <Icon name={glyph} color="#15231f" size={small ? 21 : 26} />
       ) : (
-        <Text style={{ fontSize: small ? 21 : 24 }}>{routine.icon}</Text>
+        <Text style={{ fontSize: small ? 19 : 24 }}>{routine.icon}</Text>
       )}
     </View>
   );
@@ -46,5 +46,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  small: { width: 36, height: 36, borderRadius: 10 },
+  small: { width: 30, height: 30, borderRadius: 8 },
 });

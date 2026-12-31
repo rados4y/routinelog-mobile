@@ -56,6 +56,10 @@ test('widget setup explains Android availability without breaking the browser pr
   page,
 }) => {
   await openApp(page);
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'Home-screen widget', exact: true })
+    .click();
   await page
     .getByRole('button', { name: 'Add home-screen widget', exact: true })
     .click();

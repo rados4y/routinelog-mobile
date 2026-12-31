@@ -539,3 +539,28 @@ References: [SDK 57 activity template](https://github.com/expo/expo/blob/sdk-57/
 [Expo config plugins](https://docs.expo.dev/config-plugins/introduction/),
 [Android activities](https://developer.android.com/guide/topics/manifest/activity-element),
 [Android RemoteViews](https://developer.android.com/reference/android/widget/RemoteViews).
+
+## Compact screen redesign
+
+The approved UI proposal is implemented with a shared dark surface/type scale,
+compact headers and 44dp action targets. Today keeps the selected full date and
+week strip; search/filter is inside Routines, the marker legend opens on demand,
+and widget/Notion setup lives in Settings. Routines are compact expandable rows
+with a direct edit pencil; expansion reveals the recent-result calendar,
+pause/resume and insights. Notes use date-led two-line excerpts; the inline
+editor replaces its preview and Done restores it. The routine editor opens icon,
+category and advanced date/active controls on demand. Form fields use the same
+keyboard-aware scroll context as notes and tasks. Insights uses four compact
+metrics and one chart; the formula is under a disclosure. Notion connection,
+errors and conflict choices precede explanatory disclosures. Request changes
+puts its writing form before optional reference/logic information.
+
+Widgets at 176–399dp height show Routines / Tasks / Daily note tabs, each with a
+scrolling section. Larger widgets keep the full stacked layout; very short
+widgets retain the scrolling stacked fallback so navigation still fits. Selected
+sections are per-widget UI preferences, retained during date navigation and reset
+at local midnight. Switching sections renders only that instance once and never
+writes a routine result. The existing task/note quick composer is preserved.
+Schedules, results, task dates/postpone, note drafts and Notion synchronization
+are unchanged. This redesign is JS/TS/assets only and uses the existing 1.5.0
+build 7 fingerprint runtime through EAS Update; a new APK is not required.

@@ -56,6 +56,9 @@ test('compact English UI preserves status, history, editing, pause and delete', 
     .getByLabel('Routine name', { exact: true })
     .fill('Updated phone routine');
   await page
+    .getByRole('button', { name: 'Date range and active state', exact: true })
+    .click();
+  await page
     .getByRole('switch', { name: 'Routine active', exact: true })
     .uncheck();
   await page.getByRole('button', { name: 'Save routine', exact: true }).click();
@@ -70,6 +73,9 @@ test('compact English UI preserves status, history, editing, pause and delete', 
       name: 'Edit routine: Updated phone routine',
       exact: true,
     })
+    .click();
+  await page
+    .getByRole('button', { name: 'Date range and active state', exact: true })
     .click();
   await page
     .getByRole('switch', { name: 'Routine active', exact: true })

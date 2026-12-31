@@ -23,7 +23,7 @@ export function RequestChangesScreen() {
           { padding: 12, borderBottomWidth: 1, borderColor: colors.border },
         ]}
       >
-        <Text accessibilityRole="header" style={common.heading}>
+        <Text accessibilityRole="header" style={common.title}>
           Request changes
         </Text>
         <Button

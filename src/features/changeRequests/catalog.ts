@@ -1,4 +1,4 @@
-export const guideVersion = '2026-12-27';
+export const guideVersion = '2026-12-28';
 export const repositoryUrl = 'https://github.com/rados4y/routinelog-mobile';
 export interface GuideSection {
   id: string;
@@ -31,12 +31,12 @@ export const screens: GuideScreen[] = [
       section(
         'T1',
         'Toolbar',
-        'Settings, search, category filter, date picker, widget and Notion shortcuts.',
+        'Compact title, full selected date, date picker, marker legend and Settings. Routine search/filter lives in its section; widget setup and Notion are in Settings.',
       ),
       section(
         'T2',
         'Date strip',
-        'Select a date to change all three sections. Blue note, red missed-task and green completed-task markers can coexist in the strip and calendar. Unfinished tasks become missed only after their assigned day ends.',
+        'Select a date to change all three sections; the marker legend opens on demand. Blue note, red missed-task and green completed-task markers can coexist in the strip and calendar. Unfinished tasks become missed only after their assigned day ends.',
       ),
       section(
         'T3',
@@ -51,7 +51,7 @@ export const screens: GuideScreen[] = [
       section(
         'T5',
         'Daily note',
-        'Daily note section has a heading and + that edits the same single note. Tap its preview to expand the inline autosave editor; clearing needs confirmation. Drafts and save failures remain protected above the keyboard.',
+        'Daily note section has a heading and + that edits the same single note. The preview is replaced by the inline autosave editor; Done returns to the preview and clearing needs confirmation. Drafts and save failures remain protected above the keyboard.',
       ),
       section(
         'T6',
@@ -76,22 +76,22 @@ export const screens: GuideScreen[] = [
       section(
         'R1',
         'Toolbar',
-        'Settings, name search, category filter, paused-only toggle and Notion shortcut.',
+        'Settings, always-visible name search, category filter and paused-only toggle.',
       ),
       section(
         'R2',
         'Routine cards',
-        'Name, category icon, frequency badge and paused state.',
+        'Compact name, category icon, frequency, time and paused state; direct pencil edit. Tap a row to expand recent results and actions.',
       ),
       section(
         'R3',
         'Week strip',
-        'Seven days through today; tap a date to cycle that routine’s result.',
+        'Available after expanding a routine. Seven days through today; tap a date to cycle its result.',
       ),
       section(
         'R4',
         'Card footer',
-        '30-day streak/consistency, calendar, routine insights and direct edit icons.',
+        'Expanded actions: pause/resume, calendar and routine insights. The direct edit pencil remains visible while collapsed.',
       ),
       section(
         'R5',
@@ -113,7 +113,11 @@ export const screens: GuideScreen[] = [
     logic:
       'Save validates and persists the form. Cancel discards form edits. Deletion requires confirmation and keeps past results.',
     sections: [
-      section('E1', 'Identity', 'Name, emoji and category.'),
+      section(
+        'E1',
+        'Identity',
+        'Name first, with compact emoji/category disclosures that open their choices on demand.',
+      ),
       section(
         'E2',
         'Frequency and time',
@@ -122,12 +126,12 @@ export const screens: GuideScreen[] = [
       section(
         'E3',
         'Description and active state',
-        'Reusable instruction/note and pause/resume switch.',
+        'Reusable description. The active switch is under Date range and active state.',
       ),
       section(
         'E6',
         'Date range',
-        'Inclusive start and optional end date. Existing results are kept outside a revised range.',
+        'Advanced disclosure with inclusive start, optional end date and active state. Existing results are kept outside a revised range.',
       ),
       section(
         'E5',
@@ -193,13 +197,13 @@ export const screens: GuideScreen[] = [
       section(
         'N1',
         'Toolbar',
-        'Settings, today’s note, note-date calendar and Notion shortcut.',
+        'Settings, today’s note and note-date calendar.',
       ),
       section('N2', 'Search', 'Matches note text or date.'),
       section(
         'N3',
         'Note list',
-        'Newest dates first, content previews and edit icons.',
+        'Newest dates first, compact date-led rows with two-line excerpts and edit icons.',
       ),
       section(
         'N4',
@@ -219,7 +223,7 @@ export const screens: GuideScreen[] = [
       section(
         'I1',
         'Your last week',
-        'Seven days through today: done, skipped and not-done counts.',
+        'Compact 2×2 metrics for seven days through today: done, skipped, not-done and consistency.',
       ),
       section(
         'I2',
@@ -229,7 +233,7 @@ export const screens: GuideScreen[] = [
       section(
         'I3',
         'Consistency',
-        'Percentage ring for applicable results/deadlines.',
+        'Percentage metric, with formula and limitations under How consistency works.',
       ),
     ],
   },
@@ -249,7 +253,7 @@ export const screens: GuideScreen[] = [
       section(
         'S2',
         'Connection and sync',
-        'Connect/disconnect, last sync, Sync now, errors and conflict choices. Diagnostics distinguish database metadata from routine-column writes; failed sync keeps local data.',
+        'Status, last sync, Sync now, errors and conflict choices come first. Connection management and sync explanations are disclosures. Diagnostics distinguish database metadata from routine-column writes; failed sync keeps local data.',
       ),
       section(
         'S3',
@@ -270,6 +274,11 @@ export const screens: GuideScreen[] = [
     logic:
       'The light panel fills its allocated height. Date navigation updates one instance once. Statuses outside today are read-only; the heading returns to today. Adding tasks is allowed for today/future dates. Stale taps refresh without recording an old result. Requires the Android APK.',
     sections: [
+      section(
+        'W5',
+        'Compact section tabs',
+        'At 176–399dp height, Routines / Tasks / Daily note tabs show one scrolling section. Larger and very short widgets retain the stacked list. Selection is local per widget, survives date navigation, and resets at midnight. Widget + uses the existing task/note overlay.',
+      ),
       section(
         'W1',
         'Header',
@@ -352,12 +361,17 @@ export const screens: GuideScreen[] = [
     name: 'Settings',
     purpose: 'Configuration and application tools.',
     logic:
-      'Settings is opened using the gear in the main screen toolbar. The four bottom tabs remain Today, Routines, Notes and Insights.',
+      'Settings contains Notion sync, widget setup/help and Request changes. It is opened using the gear in the main screen toolbar. The four bottom tabs remain Today, Routines, Notes and Insights.',
     sections: [
       section(
         'P1',
         'Request changes',
-        'Opens this interactive guide and persistent change-request draft.',
+        'Opens the form-first interactive guide and persistent change-request draft.',
+      ),
+      section(
+        'P3',
+        'Home-screen widget',
+        'Add or resize the Android widget, understand compact tabs and open the system pin prompt.',
       ),
       section(
         'P2',

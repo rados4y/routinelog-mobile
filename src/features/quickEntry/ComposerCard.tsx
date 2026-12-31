@@ -210,7 +210,7 @@ export function ComposerCard({
                 },
               ]}
             >
-              <Icon name="check" size={24} />
+              <Icon name="check" size={24} color={colors.text} />
             </Pressable>
           </View>
         </ScrollView>

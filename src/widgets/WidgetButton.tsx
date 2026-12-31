@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Text } from 'react-native';
 import { ToolButton } from '../components/HabitScreen';
+import { Button } from '../components/Button';
 import { Sheet } from '../components/Sheet';
 import { colors, common } from '../theme';
 import { isWidgetAvailable, pinTodayWidget } from './bridge';
 
-export function WidgetButton() {
+export function WidgetButton({ full = false }: { full?: boolean }) {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const add = async () => {
@@ -32,12 +33,21 @@ export function WidgetButton() {
   };
   return (
     <>
-      <ToolButton
-        icon="widget"
-        label="Add home-screen widget"
-        disabled={busy}
-        onPress={() => void add()}
-      />
+      {full ? (
+        <Button
+          label="Add home-screen widget"
+          icon="widget"
+          disabled={busy}
+          onPress={() => void add()}
+        />
+      ) : (
+        <ToolButton
+          icon="widget"
+          label="Add home-screen widget"
+          disabled={busy}
+          onPress={() => void add()}
+        />
+      )}
       <Sheet
         visible={Boolean(message)}
         title="Today widget"

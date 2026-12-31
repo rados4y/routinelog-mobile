@@ -182,20 +182,35 @@ export function DailyNoteEditor({
           });
         }}
       >
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Daily note details"
-          accessibilityState={{ expanded: open }}
-          onPress={() => setOpen(!open)}
-          style={dailyStyles.body}
-        >
-          <Icon name="notes" size={20} />
-          <Text numberOfLines={2} style={dailyStyles.name}>
-            {value || 'Tap + to write about this day.'}
-          </Text>
-          <Icon name="chevronDown" size={14} />
-        </Pressable>
-        {open && <View style={dailyStyles.details}>{editor}</View>}
+        {!open && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Daily note details"
+            accessibilityState={{ expanded: open }}
+            onPress={() => setOpen(!open)}
+            style={dailyStyles.body}
+          >
+            <Icon name="notes" size={20} />
+            <Text numberOfLines={2} style={dailyStyles.name}>
+              {value || 'Tap + to write about this day.'}
+            </Text>
+            <Icon name="chevronDown" size={14} />
+          </Pressable>
+        )}
+        {open && (
+          <View style={dailyStyles.details}>
+            {editor}
+            <Button
+              compact
+              label="Done editing note"
+              onPress={() => {
+                void save(date);
+                input.current?.blur();
+                setOpen(false);
+              }}
+            />
+          </View>
+        )}
       </DailySection>
     </View>
   );

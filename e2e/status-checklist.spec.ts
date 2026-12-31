@@ -13,6 +13,14 @@ test('daily checkbox and routine calendars share the four-state cycle', async ({
     await expect(daily).toHaveAccessibleName(new RegExp(`\\. ${status}\\.`));
   }
   await page.getByRole('tab', { name: 'Routines', exact: true }).click();
+  await page
+    .getByTestId('routine-preset-book')
+    .getByRole('button', { name: /^Routine overview:/ })
+    .click();
+  await page
+    .getByTestId('routine-preset-dog')
+    .getByRole('button', { name: /^Routine overview:/ })
+    .click();
   await expect(
     page
       .getByTestId('routine-preset-book')
@@ -91,6 +99,7 @@ test.describe('touchscreen date buttons', () => {
     const day = (card: typeof book) =>
       card.getByRole('button', { name: /^Status:.*\b1 November/ });
     for (const card of [book, pawel]) {
+      await card.getByRole('button', { name: /^Routine overview:/ }).click();
       for (const status of ['Done', 'Not done', 'Skipped', 'Unchecked']) {
         await day(card).tap();
         await expect(day(card)).toHaveAccessibleName(
@@ -100,9 +109,10 @@ test.describe('touchscreen date buttons', () => {
     }
     await day(book).tap();
     await expect(
-      pawel.getByRole('button', { name: /^Progress:.*consistency 0%/ }),
+      pawel.getByRole('button', { name: /^Insights:/ }),
     ).toBeVisible();
     await page.reload();
+    await book.getByRole('button', { name: /^Routine overview:/ }).click();
     await expect(day(book)).toHaveAccessibleName(/\. Done\./);
     await book
       .getByRole('button', {

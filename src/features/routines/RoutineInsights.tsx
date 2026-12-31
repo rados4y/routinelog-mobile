@@ -61,7 +61,6 @@ export function RoutineInsights({
         ))}
       </View>
       <Text style={common.small}>
-        The streak counts consecutive completions in the last 30 days.
         Consistency includes recorded results and closed deadlines. Open
         flexible targets do not create daily failures.
       </Text>

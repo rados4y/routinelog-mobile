@@ -34,6 +34,58 @@ function widgetProps(tree: WidgetTree): Record<string, unknown>[] {
 }
 
 describe('native widget rendering', () => {
+  it('uses one independently scrollable section on compact widgets, with direct task/note entry and full-height allocation', () => {
+    const now = new Date(2026, 10, 4, 12);
+    const task = createTask('compact-task', '2026-11-04', 'Compact task', now);
+    const model = todayWidgetModel(
+      [routine()],
+      [],
+      now,
+      '2026-11-04',
+      [{ date: '2026-11-04', content: 'Compact note' }],
+      [task],
+    );
+    for (const section of ['routines', 'tasks', 'note'] as const) {
+      const props = widgetProps(
+        buildWidgetTree(
+          createElement(TodayWidget, {
+            model,
+            height: 260,
+            view: {
+              date: model.date,
+              viewedOn: model.navigation.viewedOn,
+              section,
+            },
+          }),
+        ),
+      );
+      expect(props.filter((p) => p.clickAction === 'section')).toHaveLength(3);
+      expect(props.find((p) => p.backgroundColor === '#f1f1f1')).toMatchObject({
+        height: 260,
+      });
+      expect(props.some((p) => p.accessibilityLabel === 'Add task')).toBe(
+        section === 'tasks',
+      );
+      expect(
+        props.some(
+          (p) => p.accessibilityLabel === 'Open daily note: Compact note',
+        ),
+      ).toBe(section === 'note');
+      expect(
+        props.some(
+          (p) =>
+            p.accessibilityLabel === `Open routine: ${model.items[0]!.name}`,
+        ),
+      ).toBe(section === 'routines');
+      const add = props.find(
+        (p) =>
+          p.accessibilityLabel ===
+          (section === 'tasks' ? 'Add task' : 'Add daily note'),
+      );
+      if (section !== 'routines')
+        expect(add).toMatchObject({ clickAction: 'OPEN_URI' });
+    }
+  });
   it('uses a purple solid line and diamond before suggested names, without written priority labels', () => {
     const now = new Date('2026-10-17T12:00:00');
     const must = { ...routine(), id: 'required', name: 'Required routine' };
@@ -43,7 +95,9 @@ describe('native widget rendering', () => {
       name: 'Suggested routine',
     };
     const model = todayWidgetModel([must, should], [], now);
-    const tree = buildWidgetTree(createElement(TodayWidget, { model }));
+    const tree = buildWidgetTree(
+      createElement(TodayWidget, { model, height: 500 }),
+    );
     const props = widgetProps(tree);
     expect(model.items.find((item) => item.id === must.id)?.color).toBe(
       categoryColors[must.category],
@@ -98,7 +152,7 @@ describe('native widget rendering', () => {
       const model = todayWidgetModel([habit], [log], now);
       expect(model.items[0]?.color).toBe(categoryColors[habit.category]);
       const props = widgetProps(
-        buildWidgetTree(createElement(TodayWidget, { model })),
+        buildWidgetTree(createElement(TodayWidget, { model, height: 500 })),
       );
       expect(
         props.some(
@@ -168,7 +222,17 @@ describe('native widget rendering', () => {
     for (const height of [110, 145, 260, 420]) {
       const model = todayWidgetModel([], [], now, '2026-11-04', [], [task]);
       const props = widgetProps(
-        buildWidgetTree(createElement(TodayWidget, { model, height })),
+        buildWidgetTree(
+          createElement(TodayWidget, {
+            model,
+            height,
+            view: {
+              date: model.date,
+              viewedOn: model.navigation.viewedOn,
+              section: 'tasks',
+            },
+          }),
+        ),
       );
       expect(
         props.find((item) => item.accessibilityLabel === 'Add task'),
@@ -204,7 +268,7 @@ describe('native widget rendering', () => {
         [{ ...task, date }],
       );
       const props = widgetProps(
-        buildWidgetTree(createElement(TodayWidget, { model })),
+        buildWidgetTree(createElement(TodayWidget, { model, height: 500 })),
       );
       expect(props.some((item) => item.clickAction === 'task_toggle')).toBe(
         false,
@@ -226,7 +290,15 @@ describe('native widget rendering', () => {
           }));
           const model = todayWidgetModel(routines, [], now, date);
           const tree = buildWidgetTree(
-            createElement(TodayWidget, { model, height }),
+            createElement(TodayWidget, {
+              model,
+              height,
+              view: {
+                date: model.date,
+                viewedOn: model.navigation.viewedOn,
+                section: 'tasks',
+              },
+            }),
           );
           const props = widgetProps(tree);
           const panel = props.find((p) => p.backgroundColor === '#f1f1f1');
@@ -253,7 +325,9 @@ describe('native widget rendering', () => {
     const now = new Date(2026, 10, 4, 12);
     for (const date of ['2026-11-03', '2026-11-05']) {
       const model = todayWidgetModel([routine()], [], now, date);
-      const tree = buildWidgetTree(createElement(TodayWidget, { model }));
+      const tree = buildWidgetTree(
+        createElement(TodayWidget, { model, height: 500 }),
+      );
       const json = JSON.stringify(tree);
       expect(json).toContain('previous_day');
       expect(json).toContain('next_day');
@@ -270,7 +344,7 @@ describe('native widget rendering', () => {
       { date: '2026-11-04', content: 'Remember this day' },
     ]);
     const props = widgetProps(
-      buildWidgetTree(createElement(TodayWidget, { model })),
+      buildWidgetTree(createElement(TodayWidget, { model, height: 500 })),
     );
     expect(
       props.find((p) => p.accessibilityLabel === `Open routine: ${r.name}`),

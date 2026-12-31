@@ -6,6 +6,31 @@ import { cycleFromWidget } from './actions';
 
 const now = () => new Date('2026-11-05T12:00:00');
 describe('widget date selection', () => {
+  it('keeps section tabs local, retains them across navigation and rejects stale or invalid tab clicks', async () => {
+    const storage = new MemoryStorage();
+    const views = createWidgetViewRepository(storage);
+    const today = await views.get(1, now());
+    const tasks = await views.selectSection(
+      1,
+      { ...today, section: 'tasks' },
+      now(),
+    );
+    expect(tasks.section).toBe('tasks');
+    expect((await views.get(2, now())).section).toBeUndefined();
+    const tomorrow = await views.navigate(1, 'next_day', tasks, now());
+    expect(tomorrow.section).toBe('tasks');
+    expect(
+      await views.selectSection(1, { ...today, section: 'note' }, now()),
+    ).toEqual(tomorrow);
+    expect(
+      await views.selectSection(1, { ...tomorrow, section: 'unknown' }, now()),
+    ).toEqual(tomorrow);
+    const reload = createWidgetViewRepository(storage);
+    expect((await reload.get(1, now())).section).toBe('tasks');
+    expect(
+      (await reload.get(1, new Date('2026-11-06T08:00:00'))).section,
+    ).toBeUndefined();
+  });
   it('keeps expansion per instance, toggles it and clears it on date changes or midnight', async () => {
     const storage = new MemoryStorage();
     const views = createWidgetViewRepository(storage);

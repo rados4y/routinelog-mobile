@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react';
-import { ScrollView, View, StyleSheet, Text } from 'react-native';
+import { View, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, common } from '../theme';
+import { KeyboardAwareScrollView } from './KeyboardAwareScrollView';
 
 export function Screen({
   children,
   title,
   subtitle,
   action,
-  compact = false,
+  compact = true,
 }: {
   children: ReactNode;
   title: string;
@@ -18,7 +19,7 @@ export function Screen({
 }) {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-      <ScrollView
+      <KeyboardAwareScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           styles.content,
@@ -26,6 +27,7 @@ export function Screen({
         ]}
       >
         <View style={common.spread}>
+          {action}
           <View style={common.grow}>
             <Text
               accessibilityRole="header"
@@ -45,10 +47,9 @@ export function Screen({
               </Text>
             )}
           </View>
-          {action}
         </View>
         {children}
-      </ScrollView>
+      </KeyboardAwareScrollView>
     </SafeAreaView>
   );
 }
@@ -72,18 +73,18 @@ export function EmptyState({
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: {
-    padding: 24,
+    padding: 12,
     paddingBottom: 110,
-    gap: 28,
+    gap: 12,
     width: '100%',
     maxWidth: 660,
     alignSelf: 'center',
   },
   subtitle: { marginTop: 6 },
-  compactContent: { padding: 16, paddingTop: 12, paddingBottom: 24, gap: 12 },
-  compactTitle: { fontSize: 24, letterSpacing: -0.7 },
+  compactContent: { padding: 12, paddingTop: 10, paddingBottom: 24, gap: 12 },
+  compactTitle: { fontSize: 21, letterSpacing: -0.7 },
   compactSubtitle: { fontSize: 12, lineHeight: 18, marginTop: 2 },
-  empty: { alignItems: 'center', paddingVertical: 36 },
-  emptyIcon: { fontSize: 32, color: colors.accentLight },
+  empty: { alignItems: 'center', paddingVertical: 16 },
+  emptyIcon: { fontSize: 24, color: colors.accentLight },
   center: { textAlign: 'center' },
 });

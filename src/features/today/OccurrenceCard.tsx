@@ -121,7 +121,10 @@ export function OccurrenceCard({
           <View
             style={[
               styles.circle,
-              checked && { backgroundColor: colors.success },
+              checked && {
+                backgroundColor: colors.success,
+                borderColor: colors.success,
+              },
               explicitStatus === 'skipped' && {
                 borderColor: colors.warning,
                 borderWidth: 1,
@@ -240,8 +243,8 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   name: {
-    fontSize: 13,
-    lineHeight: 18,
+    fontSize: 14,
+    lineHeight: 20,
     color: colors.text,
     fontWeight: '500',
   },
@@ -263,7 +266,9 @@ const styles = StyleSheet.create({
     width: 27,
     height: 27,
     borderRadius: 8,
-    backgroundColor: '#252525',
+    backgroundColor: colors.panelSecondary,
+    borderWidth: 1,
+    borderColor: '#686e78',
     alignItems: 'center',
     justifyContent: 'center',
   },
