@@ -68,20 +68,12 @@ def wait_text(text, name):
 
 
 def widget_item(label, name):
-    selected_tab = False
     # Section actions are inside the collection, so search both directions.
     for attempt in range(10):
         root = screen(name)
         node = find_label(root, label)
         if node is not None:
             return root, node
-        tab = ('Show Tasks' if label.startswith(('Task:', 'Open task:', 'Add task')) else 'Show Daily note' if 'daily note' in label.lower() else 'Show Routines' if label.startswith(('Open routine:', 'Add routine')) else None)
-        tab_node = find_label(root, tab) if tab else None
-        if tab_node is not None and not selected_tab:
-            selected_tab = True
-            tap(tab_node)
-            time.sleep(1)
-            continue
         widget = find_label(root, 'RoutineLog today')
         if widget is None:
             # During a redraw only the launcher's host label may be accessible.
@@ -304,34 +296,27 @@ def widget_setup():
     return wait_label('Add home-screen widget', 'widget-pin-action')[1]
 
 
-def verify_widget_sections(date):
-    # Force-stop deliberately cancels Android widget PendingIntents. Persistence
-    # was checked above; use normal Home navigation for live tab interactions.
-    root = screen('before-widget-tabs')
+def verify_stacked_widget_sections(date):
+    # Keep widget PendingIntents alive: normal Home navigation after the
+    # separate persistence check, rather than force-stopping the package.
+    root = screen('before-widget-sections')
     if find_label(root, 'RoutineLog today') is None and find_label(root, 'RoutineLog Today') is None:
         adb('shell', 'input', 'keyevent', 'KEYCODE_HOME')
-        wait_label('RoutineLog today', 'widget-tabs-ready')
-    root = screen('widget-tabs')
-    note_tab = find_label(root, 'Show Daily note')
-    if note_tab is not None:
-        tap(note_tab)
-        root, add = widget_item('Add daily note', 'compact-note-add')
-        tap(add)
-        root, editor = wait_label('Daily note for ' + date, 'compact-note-composer')
-        adb('shell', 'input', 'text', 'Native%scompact%snote')
-        verify_note_above_keyboard('compact-note-keyboard', date, 'Native compact note')
-        root, save = wait_label('Save note', 'compact-note-save')
-        tap(save)
-        root, note = widget_item('Open daily note: Native compact note', 'compact-note-saved')
-        root, tab = wait_label('Show Routines', 'compact-routines-tab')
-        tap(tab)
-        widget_item('Open routine:', 'compact-routines')
-        root, tab = wait_label('Show Tasks', 'compact-tasks-tab')
-        tap(tab)
-        widget_item('Open task: Native widget task edited', 'compact-tasks-retained')
-        print('Compact section tabs opened the note composer, saved its note and retained tasks while switching sections.')
-    else:
-        print('Launcher selected the stacked layout; compact sections are covered by the native serializer tests.')
+        wait_label('RoutineLog today', 'widget-sections-ready')
+    root = screen('widget-sections')
+    if any(find_label(root, label) is not None for label in ['Show Routines', 'Show Tasks', 'Show Daily note']):
+        raise RuntimeError('Old tabbed widget is still loaded; the single-view OTA was not tested.')
+    root, add = widget_item('Add daily note', 'single-view-note-add')
+    tap(add)
+    root, editor = wait_label('Daily note for ' + date, 'single-view-note-composer')
+    adb('shell', 'input', 'text', 'Native%ssingle%sview%snote')
+    verify_note_above_keyboard('single-view-note-keyboard', date, 'Native single view note')
+    root, save = wait_label('Save note', 'single-view-note-save')
+    tap(save)
+    widget_item('Open daily note: Native single view note', 'single-view-note-saved')
+    widget_item('Open routine:', 'single-view-routines')
+    widget_item('Open task: Native widget task edited', 'single-view-tasks-retained')
+    print('Single widget list exposed routines, tasks and the daily note without tabs; note creation and retained task verified by scrolling.')
 
 
 def pin_widget(button):
@@ -396,7 +381,7 @@ try:
         verify_compact_editor(date)
         pin_widget(widget_setup())
         verify_daily_tasks(date, from_launcher=True)
-        verify_widget_sections(date)
+        verify_stacked_widget_sections(date)
         print('Targeted native daily-task flow passed.')
         raise SystemExit(0)
     details = find_label(root, 'Routine details: Wyjście na spacer z psem')

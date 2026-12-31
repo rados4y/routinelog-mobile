@@ -3,33 +3,37 @@ import { MemoryStorage, routine } from '../test/fixtures';
 import { createWidgetViewRepository } from './viewState';
 import { todayWidgetModel } from './model';
 import { cycleFromWidget } from './actions';
+import { createTask } from '../domain/task';
 
 const now = () => new Date('2026-11-05T12:00:00');
 describe('widget date selection', () => {
-  it('keeps section tabs local, retains them across navigation and rejects stale or invalid tab clicks', async () => {
+  it('ignores legacy tab preferences while preserving date, expansion and Undo across reload', async () => {
     const storage = new MemoryStorage();
+    const legacy = {
+      date: '2026-11-04',
+      viewedOn: '2026-11-05',
+      section: 'note',
+      expanded: { kind: 'note', id: 'note' },
+      undo: {
+        task: createTask('moved', '2026-11-05', 'Keep task', now()),
+        from: '2026-11-04',
+      },
+    };
+    await storage.setItem('@routinelog/widget-view/1', JSON.stringify(legacy));
+    await storage.setItem('routine', 'preserved');
+    const { section: _section, ...expected } = legacy;
     const views = createWidgetViewRepository(storage);
-    const today = await views.get(1, now());
-    const tasks = await views.selectSection(
-      1,
-      { ...today, section: 'tasks' },
-      now(),
+    expect(await views.get(1, now())).toEqual(expected);
+    expect(await createWidgetViewRepository(storage).get(1, now())).toEqual(
+      expected,
     );
-    expect(tasks.section).toBe('tasks');
-    expect((await views.get(2, now())).section).toBeUndefined();
-    const tomorrow = await views.navigate(1, 'next_day', tasks, now());
-    expect(tomorrow.section).toBe('tasks');
+    const next = await views.navigate(1, 'next_day', legacy, now());
+    expect(next).toEqual({ date: '2026-11-05', viewedOn: '2026-11-05' });
     expect(
-      await views.selectSection(1, { ...today, section: 'note' }, now()),
-    ).toEqual(tomorrow);
-    expect(
-      await views.selectSection(1, { ...tomorrow, section: 'unknown' }, now()),
-    ).toEqual(tomorrow);
-    const reload = createWidgetViewRepository(storage);
-    expect((await reload.get(1, now())).section).toBe('tasks');
-    expect(
-      (await reload.get(1, new Date('2026-11-06T08:00:00'))).section,
-    ).toBeUndefined();
+      JSON.parse((await storage.getItem('@routinelog/widget-view/1'))!),
+    ).toEqual(next);
+    expect(await views.get(2, now())).toEqual(next);
+    expect(await storage.getItem('routine')).toBe('preserved');
   });
   it('keeps expansion per instance, toggles it and clears it on date changes or midnight', async () => {
     const storage = new MemoryStorage();

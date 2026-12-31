@@ -47,14 +47,6 @@ export async function widgetTaskHandler(
         props.clickAction,
         props.clickActionData,
       );
-    if (
-      props.widgetAction === 'WIDGET_CLICK' &&
-      props.clickAction === 'section'
-    )
-      await widgetViews.selectSection(
-        props.widgetInfo.widgetId,
-        props.clickActionData,
-      );
     if (props.widgetAction === 'WIDGET_CLICK' && props.clickAction === 'expand')
       await widgetViews.expand(
         props.widgetInfo.widgetId,

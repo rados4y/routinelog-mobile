@@ -33,9 +33,8 @@ export function SettingsScreen() {
         <Disclosure title="Home-screen widget">
           <Text style={common.small}>
             Long-press your Android home screen to add or resize RoutineLog.
-            Small widgets have Routines, Tasks and Daily note tabs; larger
-            widgets stack all sections. Status icons work directly; + opens the
-            quick composer.
+            Routines, Tasks and Daily note share one scrollable view at every
+            widget size. Status icons work directly; + opens the quick composer.
           </Text>
           <WidgetButton full />
         </Disclosure>

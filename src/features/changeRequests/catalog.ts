@@ -276,8 +276,8 @@ export const screens: GuideScreen[] = [
     sections: [
       section(
         'W5',
-        'Compact section tabs',
-        'At 176–399dp height, Routines / Tasks / Daily note tabs show one scrolling section. Larger and very short widgets retain the stacked list. Selection is local per widget, survives date navigation, and resets at midnight. Widget + uses the existing task/note overlay.',
+        'Single scrolling view',
+        'Routines, Tasks and Daily note are stacked together in one scrolling view at every widget size, without tabs. The date header stays fixed and the panel fills the launcher height. Widget + uses the existing task/note overlay.',
       ),
       section(
         'W1',
@@ -371,7 +371,7 @@ export const screens: GuideScreen[] = [
       section(
         'P3',
         'Home-screen widget',
-        'Add or resize the Android widget, understand compact tabs and open the system pin prompt.',
+        'Add or resize the Android widget, understand its single scrolling view and open the system pin prompt.',
       ),
       section(
         'P2',

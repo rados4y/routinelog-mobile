@@ -555,12 +555,12 @@ metrics and one chart; the formula is under a disclosure. Notion connection,
 errors and conflict choices precede explanatory disclosures. Request changes
 puts its writing form before optional reference/logic information.
 
-Widgets at 176–399dp height show Routines / Tasks / Daily note tabs, each with a
-scrolling section. Larger widgets keep the full stacked layout; very short
-widgets retain the scrolling stacked fallback so navigation still fits. Selected
-sections are per-widget UI preferences, retained during date navigation and reset
-at local midnight. Switching sections renders only that instance once and never
-writes a routine result. The existing task/note quick composer is preserved.
+All widget sizes show Routines, Tasks and Daily note together in one scrolling
+list without tabs. The date header stays fixed, and the panel fills its allocated
+launcher height even on empty days. Section headings retain their + shortcuts,
+and each item retains its status and expansion actions. Old saved tab selections
+are ignored without changing dates, expansions or domain data. The existing
+task/note quick composer is preserved.
 Schedules, results, task dates/postpone, note drafts and Notion synchronization
 are unchanged. This redesign is JS/TS/assets only and uses the existing 1.5.0
 build 7 fingerprint runtime through EAS Update; a new APK is not required.
