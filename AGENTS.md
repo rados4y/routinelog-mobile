@@ -3,6 +3,18 @@
 Użytkownik pracuje wyłącznie z telefonu, poleceniami tekstowymi.
 Wykonuj techniczne kroki samodzielnie; nie dawaj kodu do kopiowania ani komend użytkownikowi.
 
+## Obowiązkowy przegląd UI/UX przed implementacją
+
+Ta zasada obowiązuje wszystkie przyszłe zadania, ekrany aplikacji, widgety, formularze i stany interakcji. Przed każdą zmianą UI/UX przeczytaj [docs/ui-review/README.md](docs/ui-review/README.md).
+
+1. Najpierw zaktualizuj przeglądalne makiety i macierz przypadków dla dotkniętych ekranów. Pokaż wszystkie istotne stany, warianty danych i interakcje, nie tylko happy path. Na makietach podawaj stałe nazwy/ID ekranów, sekcji i elementów, aby użytkownik mógł napisać np. „increase padding of W4.taskRow”.
+2. Udostępnij konkretną rewizję makiet (obrazy/PDF i galeria) oraz krótki opis zmian. **Poczekaj na wyraźną akceptację użytkownika tej rewizji, zanim zmienisz produkcyjny UI/UX lub opublikujesz taką zmianę.** Sama prośba o funkcję, cisza, wcześniejsza akceptacja innego projektu ani zielone CI nie są akceptacją makiety.
+3. Wyjątek tylko wtedy, gdy użytkownik wyraźnie zwolni z makiet/akceptacji w danym promptcie. Zapisz zakres i dosłowną instrukcję zwolnienia; nie traktuj jej jako stałej zgody na kolejne zadania.
+4. Zapisz rzeczywistą akceptację/zwolnienie i zakres w rejestrze przeglądu. Nie wpisuj zgody w imieniu użytkownika. Istotna zmiana zaakceptowanej koncepcji wymaga aktualizacji i ponownej akceptacji.
+5. Po akceptacji wykonaj implementację, testy, commit/push/PR/CI i zgodny deployment. Porównaj rezultat z zaakceptowanymi makietami; zaktualizuj referencje, przypadki, katalog zmian i wersję makiet, aby dokumentacja nie została w tyle.
+
+Makiety i ich źródła utrzymuj w `docs/ui-review/`; nie tylko w rozmowie lub `/workspace/work`. Zachowuj ID sekcji z katalogu `src/features/changeRequests/catalog.ts`; rozróżniaj ID stanu (np. `W06`) od ID sekcji (np. `W4`). Dokumentacja/prototypy mogą powstawać przed akceptacją, ale nie wdrażaj niezatwierdzonego projektu do aplikacji. Zmiany bez wpływu na UI/UX nie wymagają tej bramki. Bieżący status każdej rewizji odczytuj z `docs/ui-review/registry.json`; zapisanie tej polityki nie stanowi akceptacji projektu.
+
 - Zaczynaj od sprawdzenia repo, main i bieżącego diffu. Zachowuj cudze zmiany.
 - Używaj branchy feat/, fix/, chore/ i logicznych commitów. Push oraz PR są częścią zadania.
 - Przed commitem/deployem: npm ci (po zmianach lockfile), npm run check,
@@ -24,7 +36,7 @@ Wykonuj techniczne kroki samodzielnie; nie dawaj kodu do kopiowania ani komend u
 - Widget wypełnia całą wysokość launchera. Nawigacja zmienia tylko jedną instancję jednym renderem; status odświeża pozostałe bez powtarzania tego samego. Nie zmieniaj natywnej biblioteki bez omówienia złożoności z użytkownikiem.
 - Dzienne notatki są osobnymi rekordami po dacie. Zachowuj puste rekordy jako tombstone, kolejkę zapisów i niezapisane drafty. Kolumna Notion z markerem RoutineLog daily notes (v1) nie jest rutyną; scalaj notatki trójstronnie i nigdy nie nadpisuj edytowanego draftu z synchronizacji.
 - Zachowuj historię, lokalne daty i rozróżnienie pending/overdue/missed.
-- Tasks: opis bez tytułu/checklisty/harmonogramu; data z wybranego dnia Today/widgetu. Today ma osobne sekcje Routines, Tasks i Daily note z własnym +, bez globalnego FAB. Taski nie przechodzą automatycznie na następny dzień; jawne Postpone przenosi ten sam rekord o jeden dzień i ma chronione Undo i nie zmieniają statystyk rutyn. Usunięcia zachowują tombstone; Notion Tasks jest osobną bazą ze stabilnym Task ID.
+- Tasks: opis bez tytułu/checklisty/harmonogramu; data z wybranego dnia Today/widgetu. Today ma osobne sekcje Routines, Tasks i Daily note z własnym +, bez globalnego FAB. Niewykonane taski pojawiają się w każdym późniejszym dniu bez kopiowania ani zmiany daty; oznaczaj zaległe bursztynowo. Done kończy przenoszenie widoku, a zapis wykonania zostaje przy pierwotnej dacie. Jawne Postpone przenosi ten sam rekord na dzień po późniejszej z dat: dzisiaj/termin; chronione Undo przywraca pierwotną datę. Taski nie zmieniają statystyk rutyn. Payload widgetu rozdziela wyświetlony dzień date i pierwotny taskDate, zachowując osłony przed starymi kliknięciami. Usunięcia zachowują tombstone; Notion Tasks jest osobną bazą ze stabilnym Task ID.
 - Cele elastyczne rozliczaj po zamknięciu okna tygodniowego.
 - Testuj logikę i istotne przepływy; bez testów kopiujących JSX i zbędnych snapshotów.
 - Do testów web używaj Chromium instalowanego przez Playwright (`npx playwright install chromium`), zgodnie z CI; starszy systemowy Chromium może powodować timeouty.

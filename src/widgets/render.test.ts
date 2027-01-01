@@ -278,6 +278,49 @@ describe('native widget rendering', () => {
       ).toBe(date > '2026-11-04' ? 'OPEN_URI' : undefined);
     }
   });
+  it('shows an amber overdue label for carried tasks at every height with independent, date-guarded actions', () => {
+    const now = new Date(2026, 10, 4, 12);
+    const task = createTask('late', '2026-11-02', 'Late task', now);
+    const model = todayWidgetModel([], [], now, '2026-11-04', [], [task]);
+    for (const height of [110, 145, 260, 420]) {
+      const props = widgetProps(
+        buildWidgetTree(createElement(TodayWidget, { model, height })),
+      );
+      expect(props.find((p) => p.text === 'Overdue · 2 Nov')).toMatchObject({
+        color: '#a46608',
+      });
+      expect(props.find((p) => p.clickAction === 'task_toggle')).toMatchObject({
+        clickActionData: {
+          taskId: task.id,
+          date: '2026-11-04',
+          taskDate: task.date,
+          expectedDone: false,
+        },
+      });
+      expect(
+        props.find((p) => p.accessibilityLabel === 'Open task: Late task'),
+      ).toMatchObject({ clickAction: 'expand' });
+    }
+    const done = todayWidgetModel(
+      [],
+      [],
+      now,
+      '2026-11-04',
+      [],
+      [{ ...task, done: true }],
+    );
+    expect(done.tasks).toEqual([]);
+    const historical = todayWidgetModel(
+      [],
+      [],
+      now,
+      task.date,
+      [],
+      [{ ...task, done: true }],
+    );
+    expect(historical.tasks).toHaveLength(1);
+    expect(historical.tasks[0]?.delayDays).toBe(0);
+  });
   it('fills the same launcher height with zero, one and many routines on every date', () => {
     const now = new Date(2026, 10, 4, 12);
     for (const height of [110, 145, 260, 420]) {

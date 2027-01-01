@@ -98,15 +98,22 @@ test('widget task links use the selected day, preserve one-off dates and never c
       name: 'Edit task: Tomorrow task edited',
       exact: true,
     }),
-  ).toHaveCount(0);
+  ).toHaveCount(1);
+  await expect(row.getByText('1d late', { exact: true })).toBeVisible();
   await page.goto(
-    `/widget-open?focus=task&date=2026-11-03&taskId=${encodeURIComponent(id)}`,
+    `/widget-open?focus=task&date=2026-11-04&taskId=${encodeURIComponent(id)}`,
   );
   await expect(input).toHaveValue('Tomorrow task edited');
   await page.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(row.getByRole('checkbox')).not.toBeChecked();
-  await row.getByRole('checkbox').check();
+  // Completion removes a carried row from this later-day view.
+  await row.getByRole('checkbox').click();
+  await expect(row).toHaveCount(0);
+  await expect(
+    page.getByText('That task is no longer available.', { exact: true }),
+  ).toHaveCount(0);
   await page.reload();
+  await expect(row).toHaveCount(0);
   // Restart returns to today; the completed task stays on its original date.
   await page.goto('/widget-open?focus=note&date=2026-11-03');
   await expect(row.getByRole('checkbox')).toBeChecked();

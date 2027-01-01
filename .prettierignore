@@ -7,3 +7,6 @@ playwright-report
 
 src/features/changeRequests/generated
 docs/change-requests
+
+# Generated from scripts/ui-review/build-widget.mjs and proposal sources
+docs/ui-review/proposals/*/index.html

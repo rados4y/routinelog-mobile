@@ -1,5 +1,6 @@
 import { readFileSync, appendFileSync } from 'node:fs';
 import { getDeploymentChannel } from './deployment-channel.mjs';
+import { deploymentScope } from './deployment-scope.mjs';
 
 const { projectId } = JSON.parse(readFileSync('eas-project.json', 'utf8'));
 const channel = getDeploymentChannel(
@@ -7,8 +8,14 @@ const channel = getDeploymentChannel(
   process.env.REF_NAME,
   process.env.REQUESTED_CHANNEL,
 );
-const reason =
-  process.env.IS_FORK === 'true'
+const changes = deploymentScope({
+  name: process.env.EVENT_NAME,
+  base: process.env.CHANGE_BASE_SHA,
+  head: process.env.CHANGE_HEAD_SHA,
+});
+const reason = changes.skip
+  ? changes.reason
+  : process.env.IS_FORK === 'true'
     ? 'Fork PR: deployment skipped.'
     : !process.env.EXPO_TOKEN
       ? 'Deployment skipped: EXPO_TOKEN is not configured. All quality checks passed.'

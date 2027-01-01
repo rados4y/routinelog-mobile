@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { dateSchema } from './models';
+import { addDays, daysBetween } from './dates';
 
 export const maxTaskLength = 2000;
 export const taskSchema = z.object({
@@ -12,6 +13,16 @@ export const taskSchema = z.object({
   updatedAt: z.iso.datetime(),
 });
 export type DailyTask = z.infer<typeof taskSchema>;
+
+export function taskDelayDays(task: DailyTask, today: string): number {
+  return task.done || task.deletedAt || task.date >= today
+    ? 0
+    : daysBetween(task.date, today);
+}
+
+export function postponedTaskDate(date: string, today: string): string {
+  return addDays(date > today ? date : today, 1);
+}
 
 export function taskHighlights(tasks: readonly DailyTask[], today: string) {
   const missedTaskDates = new Set<string>();
@@ -26,10 +37,16 @@ export function taskHighlights(tasks: readonly DailyTask[], today: string) {
 
 export function tasksForDate(tasks: readonly DailyTask[], date: string) {
   return tasks
-    .filter((task) => task.date === date && !task.deletedAt)
+    .filter(
+      (task) =>
+        !task.deletedAt &&
+        (task.date === date || (!task.done && task.date < date)),
+    )
     .sort(
       (a, b) =>
-        a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id),
+        a.date.localeCompare(b.date) ||
+        a.createdAt.localeCompare(b.createdAt) ||
+        a.id.localeCompare(b.id),
     );
 }
 

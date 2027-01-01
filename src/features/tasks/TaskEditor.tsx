@@ -3,8 +3,12 @@ import { useFocusEffect } from 'expo-router';
 import { Text, TextInput, View } from 'react-native';
 import { Sheet } from '../../components/Sheet';
 import { Button } from '../../components/Button';
-import { addDays, dateLabel } from '../../domain/dates';
-import { maxTaskLength, type DailyTask } from '../../domain/task';
+import { localDate, dateLabel } from '../../domain/dates';
+import {
+  maxTaskLength,
+  postponedTaskDate,
+  type DailyTask,
+} from '../../domain/task';
 import { useRoutines } from '../../store/useRoutines';
 import { colors, common } from '../../theme';
 import {
@@ -182,7 +186,7 @@ export function TaskEditor({
     ...(task && !task.done
       ? ([
           {
-            label: `Postpone → ${dateLabel(addDays(task.date, 1), { weekday: 'short', day: 'numeric' })}`,
+            label: `Postpone → ${dateLabel(postponedTaskDate(task.date, localDate()), { weekday: 'short', day: 'numeric' })}`,
             caption: 'Postpone',
             disabled: saving,
             onPress: () =>

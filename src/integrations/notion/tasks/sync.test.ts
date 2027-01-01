@@ -1,9 +1,43 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createTask } from '../../../domain/task';
+import { createTask, tasksForDate } from '../../../domain/task';
 import { monday } from '../../../test/fixtures';
 import { setup } from '../testFixtures';
 
 describe('Notion daily task synchronization', () => {
+  it('carries pending Notion tasks without moving or copying rows and syncs completion from either side', async () => {
+    const { store, remote, sync, setClock } = await setup();
+    await store.getState().saveTask(monday, 'Carry this task');
+    await sync().run();
+    const row = remote.tasks.rows[0]!;
+    const pageId = row.pageId;
+    setClock('2026-10-15T12:00:00');
+    expect(tasksForDate(store.getState().tasks, '2026-10-15')).toHaveLength(1);
+    await sync().run();
+    expect(remote.tasks.rows).toHaveLength(1);
+    expect(remote.tasks.rows[0]).toMatchObject({
+      pageId,
+      value: { date: monday, done: false },
+    });
+    await store.getState().setTaskDone(row.id, true);
+    await sync().run();
+    expect(remote.tasks.rows[0]).toMatchObject({
+      pageId,
+      value: { date: monday, done: true },
+    });
+    expect(tasksForDate(store.getState().tasks, '2026-10-15')).toHaveLength(0);
+    remote.tasks.rows[0]!.value.done = false;
+    await sync().run();
+    expect(tasksForDate(store.getState().tasks, '2026-10-16')).toHaveLength(1);
+    remote.tasks.rows[0]!.value.done = true;
+    await sync().run();
+    expect(tasksForDate(store.getState().tasks, '2026-10-16')).toHaveLength(0);
+    expect(store.getState().tasks[0]).toMatchObject({
+      id: row.id,
+      date: monday,
+      done: true,
+    });
+    expect(remote.tasks.rows).toHaveLength(1);
+  });
   it('postpone and Undo update Date on the same Notion row and import a Notion date move', async () => {
     const { store, remote, sync } = await setup();
     await store.getState().saveTask(monday, 'Keep one task');
