@@ -581,3 +581,23 @@ Tasks row, Date and Done fields; marking Done in either app or Notion ends
 carry-forward after sync. Explicit Postpone defers an overdue task to tomorrow;
 guarded Undo restores its original due date even across midnight. This is a
 JS-only change compatible with the existing Android runtime.
+
+## UI/UX review and approval — all future changes
+
+Every UI/UX task starts with updated mockups covering the affected screen's
+material states and interactions. Screens, sections and components have stable
+names so changes can be requested precisely, for example:
+**“Increase the vertical padding of W4.taskRow in state W06.”**
+
+[UI review policy and workflow](docs/ui-review/README.md) ·
+[screen/section names](docs/ui-review/screens.md) ·
+[current widget proposal](docs/ui-review/proposals/widget-compact-r1/index.html) ·
+[20-state PDF](docs/ui-review/proposals/widget-compact-r1/RoutineLog-widget-use-cases.pdf).
+
+The agent must show the revised visuals and wait for explicit user approval
+before implementing or deploying the UI/UX change. The user can explicitly waive
+mockups/approval in the task prompt. Approval is revision- and scope-specific;
+it is never inferred from silence or manufactured by CI. After implementation,
+refresh references and state coverage to match the tested result. Mockup-only
+and documentation-only commits run quality checks but do not publish an app OTA.
+The archived compact widget proposal is **pending approval**, not released.

@@ -3,6 +3,18 @@
 Użytkownik pracuje wyłącznie z telefonu, poleceniami tekstowymi.
 Wykonuj techniczne kroki samodzielnie; nie dawaj kodu do kopiowania ani komend użytkownikowi.
 
+## Obowiązkowy przegląd UI/UX przed implementacją
+
+Ta zasada obowiązuje wszystkie przyszłe zadania, ekrany aplikacji, widgety, formularze i stany interakcji. Przed każdą zmianą UI/UX przeczytaj [docs/ui-review/README.md](docs/ui-review/README.md).
+
+1. Najpierw zaktualizuj przeglądalne makiety i macierz przypadków dla dotkniętych ekranów. Pokaż wszystkie istotne stany, warianty danych i interakcje, nie tylko happy path. Na makietach podawaj stałe nazwy/ID ekranów, sekcji i elementów, aby użytkownik mógł napisać np. „increase padding of W4.taskRow”.
+2. Udostępnij konkretną rewizję makiet (obrazy/PDF i galeria) oraz krótki opis zmian. **Poczekaj na wyraźną akceptację użytkownika tej rewizji, zanim zmienisz produkcyjny UI/UX lub opublikujesz taką zmianę.** Sama prośba o funkcję, cisza, wcześniejsza akceptacja innego projektu ani zielone CI nie są akceptacją makiety.
+3. Wyjątek tylko wtedy, gdy użytkownik wyraźnie zwolni z makiet/akceptacji w danym promptcie. Zapisz zakres i dosłowną instrukcję zwolnienia; nie traktuj jej jako stałej zgody na kolejne zadania.
+4. Zapisz rzeczywistą akceptację/zwolnienie i zakres w rejestrze przeglądu. Nie wpisuj zgody w imieniu użytkownika. Istotna zmiana zaakceptowanej koncepcji wymaga aktualizacji i ponownej akceptacji.
+5. Po akceptacji wykonaj implementację, testy, commit/push/PR/CI i zgodny deployment. Porównaj rezultat z zaakceptowanymi makietami; zaktualizuj referencje, przypadki, katalog zmian i wersję makiet, aby dokumentacja nie została w tyle.
+
+Makiety i ich źródła utrzymuj w `docs/ui-review/`; nie tylko w rozmowie lub `/workspace/work`. Zachowuj ID sekcji z katalogu `src/features/changeRequests/catalog.ts`; rozróżniaj ID stanu (np. `W06`) od ID sekcji (np. `W4`). Dokumentacja/prototypy mogą powstawać przed akceptacją, ale nie wdrażaj niezatwierdzonego projektu do aplikacji. Zmiany bez wpływu na UI/UX nie wymagają tej bramki. Bieżący status każdej rewizji odczytuj z `docs/ui-review/registry.json`; zapisanie tej polityki nie stanowi akceptacji projektu.
+
 - Zaczynaj od sprawdzenia repo, main i bieżącego diffu. Zachowuj cudze zmiany.
 - Używaj branchy feat/, fix/, chore/ i logicznych commitów. Push oraz PR są częścią zadania.
 - Przed commitem/deployem: npm ci (po zmianach lockfile), npm run check,

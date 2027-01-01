@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "policy": "docs/ui-review/README.md",
+  "screenDirectory": "docs/ui-review/screens.json",
+  "referenceImplementation": {
+    "commit": "e79e3972236f99b8adbc4161fbf7b1fdf87542af",
+    "channel": "preview",
+    "note": "Latest implemented preview is ahead of main. The compact widget visuals below remain unapproved."
+  },
+  "proposals": [
+    {
+      "id": "widget-compact-r1",
+      "revision": 1,
+      "status": "pending-approval",
+      "approval": null,
+      "implementedCommit": null,
+      "sourceFiles": [
+        "docs/ui-review/proposals/widget-compact-r1/source/build.mjs",
+        "docs/ui-review/proposals/widget-compact-r1/source/base.css",
+        "docs/ui-review/proposals/widget-compact-r1/source/cases.json",
+        "docs/ui-review/proposals/widget-compact-r1/source/render.mjs",
+        "docs/ui-review/proposals/widget-compact-r1/source/files.mjs"
+      ],
+      "sourceDigest": "aaec61c9e0d7295fec0388b437daee4da8fca477eee4495bfbc3e444322639e5",
+      "artifacts": [
+        {
+          "path": "docs/ui-review/proposals/widget-compact-r1/index.html",
+          "sha256": "e2844f6a747b64fc6651be2eb2fa82bf34e39a0636893c307c8a3afcf6b65810"
+        },
+        {
+          "path": "docs/ui-review/proposals/widget-compact-r1/RoutineLog-widget-use-cases.pdf",
+          "sha256": "3d551c221f96aad21752a305cda6abde4c4af3859dafeb2b2ad75355a00c52c3"
+        },
+        {
+          "path": "docs/ui-review/proposals/widget-compact-r1/01-habits-and-dates.png",
+          "sha256": "f7733475c1999d0536d1e8d6fd2ea59e15da369c5067b336f42a24b6ce30c39a"
+        },
+        {
+          "path": "docs/ui-review/proposals/widget-compact-r1/02-tasks-and-expanded-actions.png",
+          "sha256": "e9a91303ccc5161d136942ddd823f3b5a6399a1cfc785aa90d7c80f0ec497f75"
+        },
+        {
+          "path": "docs/ui-review/proposals/widget-compact-r1/03-carry-forward-and-postpone.png",
+          "sha256": "efdc96b6aecdb449e4eea1434f38f2fd2971ec7c498c3cc73eb3d24de697c8e6"
+        },
+        {
+          "path": "docs/ui-review/proposals/widget-compact-r1/04-notes-and-entry.png",
+          "sha256": "6ef570aee382f74f9e0834bae1b61821a065cf34fe85d367b48ee05a6c5c2c6f"
+        },
+        {
+          "path": "docs/ui-review/proposals/widget-compact-r1/05-content-and-errors.png",
+          "sha256": "d22293065a67daaa0dc6d8976e83476bb7188837b2391575b7de4ddcae3d4786"
+        },
+        {
+          "path": "docs/ui-review/proposals/widget-compact-r1/requested-examples.png",
+          "sha256": "c1c049583bebc3343b3a94a49f5354383cbb9c8ed14cc28c3b532879fe842339"
+        }
+      ],
+      "states": [
+        {
+          "id": "W01",
+          "name": "Required, optional, done and skipped",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W01"
+        },
+        {
+          "id": "W02",
+          "name": "Routine tapped by the user",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W02"
+        },
+        {
+          "id": "W03",
+          "name": "Past day: missed vs flexible goal",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W03"
+        },
+        {
+          "id": "W04",
+          "name": "Future day: planning only",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W04"
+        },
+        {
+          "id": "W05",
+          "name": "Task pending, overdue and completed",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W05"
+        },
+        {
+          "id": "W06",
+          "name": "Unfinished task tapped",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W06"
+        },
+        {
+          "id": "W07",
+          "name": "Completed task tapped",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W07"
+        },
+        {
+          "id": "W08",
+          "name": "No tasks at all",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W08"
+        },
+        {
+          "id": "W09",
+          "name": "Overdue task postponed",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W09"
+        },
+        {
+          "id": "W10",
+          "name": "Carried task completed: today",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W10"
+        },
+        {
+          "id": "W11",
+          "name": "Completed task on its original date",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W11"
+        },
+        {
+          "id": "W12",
+          "name": "No routines, but tasks are present",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W12"
+        },
+        {
+          "id": "W13",
+          "name": "Entire day is empty",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W13"
+        },
+        {
+          "id": "W14",
+          "name": "Daily note preview tapped",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W14"
+        },
+        {
+          "id": "W15",
+          "name": "Add task: launcher overlay",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5", "Q1", "Q2"],
+          "sourceCase": "W15"
+        },
+        {
+          "id": "W16",
+          "name": "Add or edit note: launcher overlay",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5", "QN1", "Q2"],
+          "sourceCase": "W16"
+        },
+        {
+          "id": "W17",
+          "name": "Many items: one scrolling list",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W17"
+        },
+        {
+          "id": "W18",
+          "name": "Long names and expanded actions",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W18"
+        },
+        {
+          "id": "W19",
+          "name": "Initial loading",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W19"
+        },
+        {
+          "id": "W20",
+          "name": "Refresh failed",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W20"
+        }
+      ],
+      "coverageNote": "20 proposal scenarios. Other app screens currently have named references, not a complete state gallery; affected cases must be added before approving their next UI/UX change.",
+      "generator": "docs/ui-review/proposals/widget-compact-r1/source/build.mjs"
+    }
+  ]
+}
