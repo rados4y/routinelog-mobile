@@ -143,10 +143,16 @@ function render() {
   for (const part of section.parts) {
     const control = button(part.id, () => {
       mode = 'request';
-      state = {
-        ...state,
-        entry: `In ${part.id}, ${state.entry}`.slice(0, 2000),
-      };
+      const entry = `In ${part.id}, ${state.entry}`;
+      if (entry.length > 2000) {
+        render();
+        showError(
+          'Your draft is full. Shorten it before adding a component name; your text has been kept.',
+        );
+        change.focus();
+        return;
+      }
+      state = { ...state, entry };
       render();
       save();
       change.focus();

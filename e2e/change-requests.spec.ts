@@ -181,4 +181,23 @@ test('single reference browses named cases, interactive widget actions and techn
     guide.getByText(/DailyTask: id, date, description/),
   ).toBeVisible();
   await page.screenshot({ path: 'test-results/reference-technical.png' });
+  await guide
+    .getByRole('button', { name: 'Request changes', exact: true })
+    .click();
+  await guide.getByLabel('Screen', { exact: true }).selectOption('T');
+  await guide
+    .getByRole('button', { name: 'T3 Routine rows', exact: true })
+    .click();
+  const draft = guide.getByLabel('Requested change', { exact: true });
+  await draft.fill('x'.repeat(2000));
+  await guide
+    .getByRole('button', {
+      name: 'T3.statusIcon: Routine status icon',
+      exact: true,
+    })
+    .click();
+  await expect(draft).toHaveValue('x'.repeat(2000));
+  await expect(guide.getByRole('alert')).toContainText(
+    'your text has been kept',
+  );
 });
