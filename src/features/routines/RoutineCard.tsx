@@ -58,12 +58,17 @@ export function RoutineCard({
           accessibilityState={{ expanded }}
           aria-expanded={expanded}
           onPress={() => setExpanded(!expanded)}
-          style={[common.row, common.grow, { minHeight: 48, gap: 8 }]}
+          style={[common.row, common.grow, { minHeight: 44, gap: 8 }]}
         >
           <HabitIcon routine={routine} small />
           <View style={common.grow}>
-            <Text style={styles.name}>{routine.name}</Text>
-            <Text style={common.small}>
+            <Text numberOfLines={1} style={styles.name}>
+              {routine.name}
+            </Text>
+            <Text
+              numberOfLines={1}
+              style={[common.small, { fontSize: 11, lineHeight: 16 }]}
+            >
               {routine.schedule.kind === 'weeklyTarget'
                 ? `${routine.schedule.count}× per week`
                 : routine.schedule.kind === 'interval'
@@ -73,7 +78,6 @@ export function RoutineCard({
               {!routine.active ? ' · Paused' : ''}
             </Text>
           </View>
-          <Icon name="chevronDown" size={15} />
         </Pressable>
         <ToolButton
           icon="edit"
@@ -214,15 +218,19 @@ export function RoutineCard({
   );
 }
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.panel, borderRadius: 14, overflow: 'hidden' },
+  card: {
+    backgroundColor: colors.panel,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
   top: {
-    paddingHorizontal: 14,
-    paddingVertical: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 2,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
   },
-  name: { fontSize: 14, lineHeight: 20, fontWeight: '700', color: colors.text },
+  name: { fontSize: 14, lineHeight: 20, fontWeight: '500', color: colors.text },
   badgeRow: { flexDirection: 'row', marginTop: 4 },
   badge: {
     fontSize: 10,

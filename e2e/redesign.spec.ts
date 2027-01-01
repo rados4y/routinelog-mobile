@@ -106,3 +106,60 @@ test('note editing replaces its preview and Done restores it without losing auto
   await page.reload();
   await expect(card).toContainText('Redesign note');
 });
+
+test('agreed compact routine, notes and editor layouts retain reachable controls at both phone widths', async ({
+  page,
+}) => {
+  await openApp(page, '/routines');
+  for (const width of [360, 393]) {
+    await page.setViewportSize({ width, height: 740 });
+    await page.goto('/routines');
+    const rows = page.locator('[data-testid^="routine-"]');
+    await expect(rows).toHaveCount(5);
+    for (const row of await rows.all()) {
+      const bounds = await row.boundingBox();
+      expect(bounds!.height).toBeLessThanOrEqual(64);
+      await expect(
+        row.getByRole('button', { name: /^Edit routine:/ }),
+      ).toBeInViewport();
+    }
+    await expect(
+      page.getByRole('button', { name: 'Add routine', exact: true }),
+    ).toBeInViewport();
+    await page
+      .getByRole('button', { name: 'Add routine', exact: true })
+      .click();
+    const save = page.getByRole('button', {
+      name: 'Save routine',
+      exact: true,
+    });
+    const cancel = page.getByRole('button', { name: 'Cancel', exact: true });
+    await expect(save).toBeInViewport();
+    await expect(cancel).toBeInViewport();
+    const saveBounds = await save.boundingBox(),
+      cancelBounds = await cancel.boundingBox();
+    expect(Math.abs(saveBounds!.y - cancelBounds!.y)).toBeLessThan(2);
+    await page.goto('/notes');
+    await page
+      .getByRole('button', { name: "Write today's note", exact: true })
+      .click();
+    await page
+      .getByRole('textbox', { name: 'Daily note for 2026-11-02', exact: true })
+      .fill('Compact note\nStill fully editable');
+    await expect(page.getByTestId('daily-note-2026-11-02')).toContainText(
+      'Saved on device',
+    );
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
+    const note = page.getByTestId('note-entry-2026-11-02');
+    await expect(note).toBeInViewport();
+    expect((await note.boundingBox())!.height).toBeLessThanOrEqual(84);
+    await note.click();
+    await expect(
+      page.getByRole('textbox', {
+        name: 'Daily note for 2026-11-02',
+        exact: true,
+      }),
+    ).toHaveValue('Compact note\nStill fully editable');
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
+  }
+});

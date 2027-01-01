@@ -122,7 +122,7 @@ export function RoutineEditor() {
         subtitle="Name, timing and description"
         action={<Button label="Close" icon="close" onPress={close} compact />}
       >
-        <View style={common.card}>
+        <View style={common.section}>
           <View>
             <Text style={common.label}>Routine name</Text>
             <FormInput
@@ -169,7 +169,7 @@ export function RoutineEditor() {
             </View>
           </Disclosure>
         </View>
-        <View style={common.card}>
+        <View style={common.section}>
           <ScheduleEditor schedule={schedule} onChange={setSchedule} />
           <View>
             <Text style={common.label}>Time (HH:MM)</Text>
@@ -190,7 +190,7 @@ export function RoutineEditor() {
             </Text>
           </View>
         </View>
-        <View style={common.card}>
+        <View style={common.section}>
           <View>
             <Text style={common.label}>Note (optional)</Text>
             <FormInput
@@ -203,12 +203,12 @@ export function RoutineEditor() {
               placeholderTextColor={colors.muted}
               style={[
                 common.field,
-                { minHeight: 90, textAlignVertical: 'top' },
+                { minHeight: 60, textAlignVertical: 'top' },
               ]}
             />
           </View>
         </View>
-        <View style={common.card}>
+        <View style={common.section}>
           <Disclosure title="Date range and active state">
             <View style={common.spread}>
               <View style={common.grow}>
@@ -258,16 +258,22 @@ export function RoutineEditor() {
             {error}
           </Text>
         )}
-        <Button
-          label={saving ? 'Saving…' : 'Save routine'}
-          tone="primary"
-          icon="check"
-          disabled={saving}
-          onPress={() => void submit()}
-        />
-        <Button label="Cancel" disabled={saving} onPress={close} />
+        <View style={common.row}>
+          <View style={common.grow}>
+            <Button
+              label={saving ? 'Saving…' : 'Save routine'}
+              tone="primary"
+              icon="check"
+              disabled={saving}
+              onPress={() => void submit()}
+            />
+          </View>
+          <View style={common.grow}>
+            <Button label="Cancel" disabled={saving} onPress={close} />
+          </View>
+        </View>
         {existing && (
-          <View style={common.card}>
+          <View style={common.section}>
             <Text style={common.heading}>Delete routine</Text>
             <Text style={common.small}>
               Remove this routine from your plan. Previous history is kept.
