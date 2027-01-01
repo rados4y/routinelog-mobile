@@ -14,6 +14,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - name: Validate named UI review artifacts
+        run: node scripts/ui-review/check.mjs
       - run: npm run guide:check
       - run: npm run typecheck
       - run: npm run lint

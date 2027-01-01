@@ -1,0 +1,867 @@
+{
+  "version": 1,
+  "referenceCommit": "e79e3972236f99b8adbc4161fbf7b1fdf87542af",
+  "referenceKind": "deployed-preview-code-catalog",
+  "catalogPath": "src/features/changeRequests/catalog.ts",
+  "screens": [
+    {
+      "id": "T",
+      "name": "Today",
+      "image": "today",
+      "purpose": "The selected day's routines, one-off tasks and editable daily note.",
+      "coverage": "reference only; affected-state matrix required before next UI change",
+      "sections": [
+        {
+          "id": "T1",
+          "name": "Toolbar",
+          "parts": [
+            {
+              "id": "T1.container",
+              "name": "Toolbar container"
+            },
+            {
+              "id": "T1.title",
+              "name": "Screen title"
+            },
+            {
+              "id": "T1.dateNavigation",
+              "name": "Date picker and Settings actions"
+            }
+          ]
+        },
+        {
+          "id": "T2",
+          "name": "Date strip",
+          "parts": [
+            {
+              "id": "T2.container",
+              "name": "Date strip container"
+            },
+            {
+              "id": "T2.dayCell",
+              "name": "Day cell"
+            },
+            {
+              "id": "T2.markers",
+              "name": "Date markers"
+            }
+          ]
+        },
+        {
+          "id": "T3",
+          "name": "Routine rows",
+          "parts": [
+            {
+              "id": "T3.container",
+              "name": "Routine rows container"
+            },
+            {
+              "id": "T3.routineRow",
+              "name": "Routine row"
+            },
+            {
+              "id": "T3.statusIcon",
+              "name": "Routine status icon"
+            },
+            {
+              "id": "T3.optionalIndicator",
+              "name": "Optional routine diamond"
+            }
+          ]
+        },
+        {
+          "id": "T4",
+          "name": "Expanded details",
+          "parts": [
+            {
+              "id": "T4.container",
+              "name": "Expanded details container"
+            }
+          ]
+        },
+        {
+          "id": "T5",
+          "name": "Daily note",
+          "parts": [
+            {
+              "id": "T5.container",
+              "name": "Daily note container"
+            },
+            {
+              "id": "T5.preview",
+              "name": "Note preview"
+            },
+            {
+              "id": "T5.textInput",
+              "name": "Note editor"
+            },
+            {
+              "id": "T5.saveState",
+              "name": "Autosave feedback"
+            }
+          ]
+        },
+        {
+          "id": "T6",
+          "name": "Add task (+)",
+          "parts": [
+            {
+              "id": "T6.container",
+              "name": "Add task (+) container"
+            }
+          ]
+        },
+        {
+          "id": "T7",
+          "name": "Daily tasks",
+          "parts": [
+            {
+              "id": "T7.container",
+              "name": "Daily tasks container"
+            },
+            {
+              "id": "T7.taskRow",
+              "name": "Task row"
+            },
+            {
+              "id": "T7.statusIcon",
+              "name": "Task checkbox"
+            },
+            {
+              "id": "T7.overdueBadge",
+              "name": "Overdue badge"
+            },
+            {
+              "id": "T7.expandedActions",
+              "name": "Task actions"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R",
+      "name": "Routines",
+      "image": "routines",
+      "purpose": "All routines, recent results and management.",
+      "coverage": "reference only; affected-state matrix required before next UI change",
+      "sections": [
+        {
+          "id": "R1",
+          "name": "Toolbar",
+          "parts": [
+            {
+              "id": "R1.container",
+              "name": "Toolbar container"
+            }
+          ]
+        },
+        {
+          "id": "R2",
+          "name": "Routine cards",
+          "parts": [
+            {
+              "id": "R2.container",
+              "name": "Routine cards container"
+            },
+            {
+              "id": "R2.routineRow",
+              "name": "Routine definition row"
+            },
+            {
+              "id": "R2.editAction",
+              "name": "Direct edit pencil"
+            }
+          ]
+        },
+        {
+          "id": "R3",
+          "name": "Week strip",
+          "parts": [
+            {
+              "id": "R3.container",
+              "name": "Week strip container"
+            }
+          ]
+        },
+        {
+          "id": "R4",
+          "name": "Card footer",
+          "parts": [
+            {
+              "id": "R4.container",
+              "name": "Card footer container"
+            }
+          ]
+        },
+        {
+          "id": "R5",
+          "name": "Routine insights sheet",
+          "parts": [
+            {
+              "id": "R5.container",
+              "name": "Routine insights sheet container"
+            }
+          ]
+        },
+        {
+          "id": "R6",
+          "name": "Add routine (+)",
+          "parts": [
+            {
+              "id": "R6.container",
+              "name": "Add routine (+) container"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "name": "Routine editor",
+      "image": "editor",
+      "purpose": "Create or edit a routine definition.",
+      "coverage": "reference only; affected-state matrix required before next UI change",
+      "sections": [
+        {
+          "id": "E1",
+          "name": "Identity",
+          "parts": [
+            {
+              "id": "E1.container",
+              "name": "Identity container"
+            },
+            {
+              "id": "E1.nameInput",
+              "name": "Routine name input"
+            }
+          ]
+        },
+        {
+          "id": "E2",
+          "name": "Frequency and time",
+          "parts": [
+            {
+              "id": "E2.container",
+              "name": "Frequency and time container"
+            }
+          ]
+        },
+        {
+          "id": "E3",
+          "name": "Description and active state",
+          "parts": [
+            {
+              "id": "E3.container",
+              "name": "Description and active state container"
+            }
+          ]
+        },
+        {
+          "id": "E6",
+          "name": "Date range",
+          "parts": [
+            {
+              "id": "E6.container",
+              "name": "Date range container"
+            }
+          ]
+        },
+        {
+          "id": "E5",
+          "name": "Save, cancel and delete",
+          "parts": [
+            {
+              "id": "E5.container",
+              "name": "Save, cancel and delete container"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "F",
+      "name": "Frequency",
+      "image": "frequency",
+      "purpose": "Choose when a routine is due.",
+      "coverage": "reference only; affected-state matrix required before next UI change",
+      "sections": [
+        {
+          "id": "F1",
+          "name": "Frequency mode",
+          "parts": [
+            {
+              "id": "F1.container",
+              "name": "Frequency mode container"
+            }
+          ]
+        },
+        {
+          "id": "F2",
+          "name": "Frequency options",
+          "parts": [
+            {
+              "id": "F2.container",
+              "name": "Frequency options container"
+            }
+          ]
+        },
+        {
+          "id": "F3",
+          "name": "Confirm and cancel",
+          "parts": [
+            {
+              "id": "F3.container",
+              "name": "Confirm and cancel container"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "name": "Routine calendar",
+      "image": "calendar",
+      "purpose": "View and edit dated routine results.",
+      "coverage": "reference only; affected-state matrix required before next UI change",
+      "sections": [
+        {
+          "id": "C1",
+          "name": "Month navigation",
+          "parts": [
+            {
+              "id": "C1.container",
+              "name": "Month navigation container"
+            }
+          ]
+        },
+        {
+          "id": "C2",
+          "name": "Day grid",
+          "parts": [
+            {
+              "id": "C2.container",
+              "name": "Day grid container"
+            }
+          ]
+        },
+        {
+          "id": "C3",
+          "name": "Date context",
+          "parts": [
+            {
+              "id": "C3.container",
+              "name": "Date context container"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "N",
+      "name": "Notes",
+      "image": "notes",
+      "purpose": "Browse and edit daily notes.",
+      "coverage": "reference only; affected-state matrix required before next UI change",
+      "sections": [
+        {
+          "id": "N1",
+          "name": "Toolbar",
+          "parts": [
+            {
+              "id": "N1.container",
+              "name": "Toolbar container"
+            }
+          ]
+        },
+        {
+          "id": "N2",
+          "name": "Search",
+          "parts": [
+            {
+              "id": "N2.container",
+              "name": "Search container"
+            }
+          ]
+        },
+        {
+          "id": "N3",
+          "name": "Note list",
+          "parts": [
+            {
+              "id": "N3.container",
+              "name": "Note list container"
+            }
+          ]
+        },
+        {
+          "id": "N4",
+          "name": "Note editor sheet",
+          "parts": [
+            {
+              "id": "N4.container",
+              "name": "Note editor sheet container"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "I",
+      "name": "Insights",
+      "image": "insights",
+      "purpose": "Overall activity and consistency.",
+      "coverage": "reference only; affected-state matrix required before next UI change",
+      "sections": [
+        {
+          "id": "I1",
+          "name": "Your last week",
+          "parts": [
+            {
+              "id": "I1.container",
+              "name": "Your last week container"
+            }
+          ]
+        },
+        {
+          "id": "I2",
+          "name": "Activity",
+          "parts": [
+            {
+              "id": "I2.container",
+              "name": "Activity container"
+            }
+          ]
+        },
+        {
+          "id": "I3",
+          "name": "Consistency",
+          "parts": [
+            {
+              "id": "I3.container",
+              "name": "Consistency container"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S",
+      "name": "Notion",
+      "image": null,
+      "purpose": "Connect and synchronize routine definitions, results, daily tasks and notes.",
+      "coverage": "reference only; affected-state matrix required before next UI change",
+      "sections": [
+        {
+          "id": "S1",
+          "name": "Master Routines database",
+          "parts": [
+            {
+              "id": "S1.container",
+              "name": "Master Routines database container"
+            }
+          ]
+        },
+        {
+          "id": "S2",
+          "name": "Connection and sync",
+          "parts": [
+            {
+              "id": "S2.container",
+              "name": "Connection and sync container"
+            }
+          ]
+        },
+        {
+          "id": "S3",
+          "name": "Monthly tables",
+          "parts": [
+            {
+              "id": "S3.container",
+              "name": "Monthly tables container"
+            }
+          ]
+        },
+        {
+          "id": "S4",
+          "name": "Tasks database",
+          "parts": [
+            {
+              "id": "S4.container",
+              "name": "Tasks database container"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "W",
+      "name": "Android widget",
+      "image": null,
+      "purpose": "Current-day actions and date browsing from the home screen.",
+      "coverage": "20 proposal states, pending approval",
+      "sections": [
+        {
+          "id": "W5",
+          "name": "Single scrolling view",
+          "parts": [
+            {
+              "id": "W5.container",
+              "name": "Single scrolling view container"
+            },
+            {
+              "id": "W5.list",
+              "name": "Shared scrolling list"
+            },
+            {
+              "id": "W5.emptyState",
+              "name": "Compact empty-state text"
+            },
+            {
+              "id": "W5.feedback",
+              "name": "Loading or error feedback"
+            }
+          ]
+        },
+        {
+          "id": "W1",
+          "name": "Header",
+          "parts": [
+            {
+              "id": "W1.container",
+              "name": "Header container"
+            },
+            {
+              "id": "W1.dateTitle",
+              "name": "Date title"
+            },
+            {
+              "id": "W1.dateNavigation",
+              "name": "Previous/next date actions"
+            }
+          ]
+        },
+        {
+          "id": "W2",
+          "name": "Routine rows",
+          "parts": [
+            {
+              "id": "W2.container",
+              "name": "Routine rows container"
+            },
+            {
+              "id": "W2.sectionHeader",
+              "name": "Routines heading"
+            },
+            {
+              "id": "W2.routineRow",
+              "name": "Habit row"
+            },
+            {
+              "id": "W2.categoryRail",
+              "name": "Habit category rail"
+            },
+            {
+              "id": "W2.name",
+              "name": "Habit name"
+            },
+            {
+              "id": "W2.statusIcon",
+              "name": "Round habit status control"
+            },
+            {
+              "id": "W2.optionalIndicator",
+              "name": "Optional habit diamond"
+            },
+            {
+              "id": "W2.expandedActions",
+              "name": "Expanded habit actions"
+            }
+          ]
+        },
+        {
+          "id": "W3",
+          "name": "Daily note",
+          "parts": [
+            {
+              "id": "W3.container",
+              "name": "Daily note container"
+            },
+            {
+              "id": "W3.noteRow",
+              "name": "Daily note row"
+            },
+            {
+              "id": "W3.preview",
+              "name": "Note text preview"
+            },
+            {
+              "id": "W3.editAction",
+              "name": "Note plus/pencil action"
+            },
+            {
+              "id": "W3.expandedActions",
+              "name": "Expanded note actions"
+            }
+          ]
+        },
+        {
+          "id": "W4",
+          "name": "Task rows",
+          "parts": [
+            {
+              "id": "W4.container",
+              "name": "Task rows container"
+            },
+            {
+              "id": "W4.sectionHeader",
+              "name": "Tasks heading"
+            },
+            {
+              "id": "W4.taskRow",
+              "name": "Task row"
+            },
+            {
+              "id": "W4.name",
+              "name": "Task description"
+            },
+            {
+              "id": "W4.statusIcon",
+              "name": "Square task checkbox"
+            },
+            {
+              "id": "W4.overdueBadge",
+              "name": "Overdue badge"
+            },
+            {
+              "id": "W4.expandedActions",
+              "name": "Expanded task actions"
+            },
+            {
+              "id": "W4.addTask",
+              "name": "Tasks plus action"
+            },
+            {
+              "id": "W4.undo",
+              "name": "Undo postponement strip"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "name": "Task editor",
+      "image": null,
+      "purpose": "Add or edit one ad-hoc task.",
+      "coverage": "reference only; affected-state matrix required before next UI change",
+      "sections": [
+        {
+          "id": "D1",
+          "name": "Description",
+          "parts": [
+            {
+              "id": "D1.container",
+              "name": "Description container"
+            },
+            {
+              "id": "D1.textInput",
+              "name": "Task description input"
+            }
+          ]
+        },
+        {
+          "id": "D2",
+          "name": "Save and delete",
+          "parts": [
+            {
+              "id": "D2.container",
+              "name": "Save and delete container"
+            },
+            {
+              "id": "D2.actionRow",
+              "name": "Save, close, postpone and delete actions"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q",
+      "name": "Widget quick composer",
+      "image": "quick-task",
+      "purpose": "Quickly add a task or edit the selected day’s note above the launcher.",
+      "coverage": "reference only; affected-state matrix required before next UI change",
+      "sections": [
+        {
+          "id": "Q1",
+          "name": "Task or note text",
+          "parts": [
+            {
+              "id": "Q1.container",
+              "name": "Task or note text container"
+            },
+            {
+              "id": "Q1.textInput",
+              "name": "Quick task input"
+            },
+            {
+              "id": "Q1.keyboard",
+              "name": "Software keyboard"
+            }
+          ]
+        },
+        {
+          "id": "Q2",
+          "name": "Save and close",
+          "parts": [
+            {
+              "id": "Q2.container",
+              "name": "Save and close container"
+            },
+            {
+              "id": "Q2.card",
+              "name": "Quick composer card"
+            },
+            {
+              "id": "Q2.saveAction",
+              "name": "Task save action"
+            },
+            {
+              "id": "Q2.closeAction",
+              "name": "Composer close action"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "QN",
+      "name": "Widget note composer",
+      "image": "quick-note",
+      "purpose": "Edit the selected day’s note in a compact overlay.",
+      "coverage": "reference only; affected-state matrix required before next UI change",
+      "sections": [
+        {
+          "id": "QN1",
+          "name": "Note text and Save",
+          "parts": [
+            {
+              "id": "QN1.container",
+              "name": "Note text and Save container"
+            },
+            {
+              "id": "QN1.textInput",
+              "name": "Quick note input"
+            },
+            {
+              "id": "QN1.saveAction",
+              "name": "Note save action"
+            },
+            {
+              "id": "QN1.keyboard",
+              "name": "Software keyboard"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P",
+      "name": "Settings",
+      "image": null,
+      "purpose": "Configuration and application tools.",
+      "coverage": "reference only; affected-state matrix required before next UI change",
+      "sections": [
+        {
+          "id": "P1",
+          "name": "Request changes",
+          "parts": [
+            {
+              "id": "P1.container",
+              "name": "Request changes container"
+            }
+          ]
+        },
+        {
+          "id": "P3",
+          "name": "Home-screen widget",
+          "parts": [
+            {
+              "id": "P3.container",
+              "name": "Home-screen widget container"
+            }
+          ]
+        },
+        {
+          "id": "P2",
+          "name": "Notion integration",
+          "parts": [
+            {
+              "id": "P2.container",
+              "name": "Notion integration container"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "G",
+      "name": "Request changes",
+      "image": null,
+      "purpose": "Collect screen-specific changes and prepare one prompt.",
+      "coverage": "reference only; affected-state matrix required before next UI change",
+      "sections": [
+        {
+          "id": "G1",
+          "name": "Screen and section guide",
+          "parts": [
+            {
+              "id": "G1.container",
+              "name": "Screen and section guide container"
+            }
+          ]
+        },
+        {
+          "id": "G2",
+          "name": "Change editor and list",
+          "parts": [
+            {
+              "id": "G2.container",
+              "name": "Change editor and list container"
+            }
+          ]
+        },
+        {
+          "id": "G3",
+          "name": "Generated prompt",
+          "parts": [
+            {
+              "id": "G3.container",
+              "name": "Generated prompt container"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "X",
+      "name": "Other / new feature",
+      "image": null,
+      "purpose": "Request something that has no existing screen or section.",
+      "coverage": "reference only; affected-state matrix required before next UI change",
+      "sections": [
+        {
+          "id": "X1",
+          "name": "New screen or behavior",
+          "parts": [
+            {
+              "id": "X1.container",
+              "name": "New screen or behavior container"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
