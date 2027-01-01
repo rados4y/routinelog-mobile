@@ -1,0 +1,326 @@
+[
+  {
+    "id": "W01",
+    "group": 0,
+    "title": "Required, optional, done and skipped",
+    "caption": "Required is the plain round control. Only optional pending habits get a purple diamond and rail. ✓ means done; − means skipped. These words below the widget are review notes, not extra UI labels.",
+    "routines": [
+      ["Daily rehub", "pending"],
+      ["Mobility 15 min", "pending", "optional"],
+      ["Take medicine", "done"],
+      ["Read 10 pages", "skipped"]
+    ],
+    "tasks": []
+  },
+  {
+    "id": "W02",
+    "group": 0,
+    "title": "Habit name opens statistics",
+    "caption": "Tap the habit name to open its own statistics view in the app. Status changes remain on the separate circle.",
+    "routines": [["Daily rehub", "pending", null, false]],
+    "tasks": [],
+    "note": "Keep the movements slow.",
+    "appScreen": "stats"
+  },
+  {
+    "id": "W03",
+    "group": 0,
+    "title": "Past day: missed vs flexible goal",
+    "caption": "Past statuses stay view-only; a missed fixed-day habit has ×. An open flexible target is not a daily failure. Names open habit statistics or the existing task/note overlay.",
+    "date": "Wed 30 Dec",
+    "period": "past",
+    "routines": [
+      ["Daily rehub", "missed"],
+      ["Mobility 15 min", "pending", "optional"],
+      ["Take medicine", "done"]
+    ],
+    "tasks": []
+  },
+  {
+    "id": "W04",
+    "group": 0,
+    "title": "Future day: planning only",
+    "caption": "Future widget statuses are view-only. Existing tasks and notes remain editable; + creates a future task. Open day navigates to this same future date in the app.",
+    "date": "Fri 1 Jan",
+    "period": "future",
+    "routines": [
+      ["Daily rehub", "pending"],
+      ["Mobility 15 min", "pending", "optional"]
+    ],
+    "tasks": [
+      {
+        "name": "Collect the prescription"
+      }
+    ]
+  },
+  {
+    "id": "W05",
+    "group": 1,
+    "title": "Task pending, overdue and completed",
+    "caption": "Tasks have square checkboxes and no habit category rail. Overdue tasks keep an amber days-late badge. A task completed on its own due date stays visible with a green check.",
+    "routines": [["Daily rehub", "pending"]],
+    "tasks": [
+      {
+        "name": "Call the garage",
+        "late": 2
+      },
+      {
+        "name": "Collect the prescription"
+      },
+      {
+        "name": "Test",
+        "done": true
+      }
+    ]
+  },
+  {
+    "id": "W06",
+    "group": 1,
+    "title": "Tap unfinished task: edit overlay",
+    "caption": "The task text opens its prefilled edit overlay immediately. Save edits the same task and preserves its due date; no Postpone action is shown.",
+    "routines": [["Daily rehub", "done"]],
+    "tasks": [
+      {
+        "name": "Call the garage",
+        "late": 2
+      },
+      {
+        "name": "Collect the prescription"
+      }
+    ],
+    "composer": "edit-task"
+  },
+  {
+    "id": "W07",
+    "group": 1,
+    "title": "Tap completed task: edit overlay",
+    "caption": "A completed task is editable in the same overlay. Editing text keeps the task completed and preserves its original date.",
+    "routines": [["Daily rehub", "done"]],
+    "tasks": [
+      {
+        "name": "Test",
+        "done": true
+      }
+    ],
+    "composer": "edit-task"
+  },
+  {
+    "id": "W08",
+    "group": 1,
+    "title": "No tasks at all",
+    "caption": "The Tasks heading and + remain. “No tasks” uses a small single line rather than a tall empty card, so adding a task is obvious without wasting vertical space.",
+    "routines": [
+      ["Daily rehub", "pending"],
+      ["Take medicine", "done"]
+    ],
+    "tasks": []
+  },
+  {
+    "id": "W10",
+    "group": 2,
+    "title": "Carried task completed: today",
+    "caption": "After completing an overdue task, it disappears from later-day lists. It is not replaced by a duplicate completed task on today. Its original-date record is shown in W11.",
+    "routines": [["Daily rehub", "done"]],
+    "tasks": [],
+    "note": "Garage appointment confirmed."
+  },
+  {
+    "id": "W11",
+    "group": 2,
+    "title": "Past-day task: edit its existing record",
+    "caption": "Tap a task on its original past date to edit its description in an overlay. Widget status controls remain view-only for past dates.",
+    "date": "Tue 29 Dec",
+    "period": "past",
+    "routines": [],
+    "tasks": [
+      {
+        "name": "Call the garage",
+        "done": true
+      }
+    ],
+    "composer": "edit-task"
+  },
+  {
+    "id": "W12",
+    "group": 2,
+    "title": "No routines, but tasks are present",
+    "caption": "An empty Routines section does not hide Tasks or the note. All three sections remain independent; their + actions are still easy to find.",
+    "routines": [],
+    "tasks": [
+      {
+        "name": "Call the garage",
+        "late": 2
+      },
+      {
+        "name": "Collect the prescription"
+      }
+    ]
+  },
+  {
+    "id": "W13",
+    "group": 3,
+    "title": "Entire day is empty",
+    "caption": "Compact empty lines and a single note row. No giant blank cards. The widget keeps the launcher height chosen by the user; content is packed at the top.",
+    "routines": [],
+    "tasks": []
+  },
+  {
+    "id": "W14",
+    "group": 3,
+    "title": "Tap note: edit overlay",
+    "caption": "Tap the note preview or pencil to open the existing note immediately. Save updates that date’s note; Enter inserts a line.",
+    "routines": [["Daily rehub", "done"]],
+    "tasks": [],
+    "note": "Ask physio about knee exercises.",
+    "composer": "note"
+  },
+  {
+    "id": "W15",
+    "group": 3,
+    "title": "Add task: launcher overlay",
+    "caption": "Tasks + opens a description-only overlay for the displayed day. Enter/Done or Save creates one task and returns to the widget.",
+    "routines": [["Daily rehub", "done"]],
+    "tasks": [],
+    "composer": "task"
+  },
+  {
+    "id": "W16",
+    "group": 3,
+    "title": "Add or edit note: launcher overlay",
+    "caption": "Tap the note or +/pencil to edit the same date-bound note. Newlines are supported; Save persists and closes. Discarding typed text requires confirmation.",
+    "routines": [["Daily rehub", "done"]],
+    "tasks": [],
+    "note": "Ask physio about knee exercises.",
+    "composer": "note"
+  },
+  {
+    "id": "W17",
+    "group": 4,
+    "title": "Many items: one scrolling list",
+    "caption": "The date header stays fixed. All sections share one vertical scroll; there are no tabs. Scroll this preview to reach Tasks and the daily note without resizing the widget.",
+    "routines": [
+      ["Daily rehub", "done"],
+      ["Drink water", "pending"],
+      ["Mobility 15 min", "pending", "optional"],
+      ["Read 10 pages", "pending"],
+      ["Take medicine", "done"],
+      ["Water the plants", "pending"],
+      ["Call parents", "pending", "optional"]
+    ],
+    "tasks": [
+      {
+        "name": "Call the garage",
+        "late": 2
+      },
+      {
+        "name": "Collect the prescription"
+      },
+      {
+        "name": "Send the documents"
+      }
+    ],
+    "note": "Ask physio about knee exercises."
+  },
+  {
+    "id": "W18",
+    "group": 4,
+    "title": "Long text: direct overlay editing",
+    "caption": "Long labels stay within the row. Tap the description to read and edit the full task in its overlay; no expanded widget action bar is used.",
+    "routines": [
+      [
+        "Daily rehabilitation exercises recommended by the physiotherapist",
+        "pending",
+        null,
+        false,
+        true
+      ]
+    ],
+    "tasks": [
+      {
+        "name": "Send the scan results and appointment details to the physiotherapist before the next visit",
+        "late": 2,
+        "long": true
+      }
+    ]
+  },
+  {
+    "id": "W19",
+    "group": 4,
+    "title": "Initial loading",
+    "caption": "An initial load is explicitly labelled. Placeholder lines are not presented as saved habits, tasks or results. The header footprint remains stable.",
+    "loading": true
+  },
+  {
+    "id": "W20",
+    "group": 4,
+    "title": "Refresh failed",
+    "caption": "A failed refresh must not look like “no tasks.” Show a compact warning and an Open RoutineLog action; do not overwrite local data or show fake empty counts.",
+    "error": true
+  },
+  {
+    "id": "W21",
+    "group": 5,
+    "title": "Open the displayed day in the app",
+    "caption": "The new W1.openDay button opens Today on the widget’s selected date, including past and future dates. It does not mark any item completed.",
+    "date": "Wed 30 Dec",
+    "period": "past",
+    "routines": [["Daily rehub", "missed"]],
+    "tasks": [
+      {
+        "name": "Collect the prescription"
+      }
+    ],
+    "note": "Ask physio about knee exercises.",
+    "appScreen": "today"
+  },
+  {
+    "id": "W22",
+    "group": 5,
+    "title": "Task save fails: draft stays",
+    "caption": "A failed edit retains the full text in the overlay. Retry writes the same task once. Close confirms discarding edits. No Postpone button.",
+    "routines": [["Daily rehub", "done"]],
+    "tasks": [
+      {
+        "name": "Call the garage",
+        "late": 2
+      }
+    ],
+    "composer": "edit-task",
+    "saveError": true
+  },
+  {
+    "id": "W23",
+    "group": 5,
+    "title": "Task unavailable or changed elsewhere",
+    "caption": "A stale/deleted task must not be recreated or silently overwritten. Keep the draft and show a clear message; opening the app allows review.",
+    "routines": [],
+    "tasks": [
+      {
+        "name": "Call the garage",
+        "late": 2
+      }
+    ],
+    "composer": "edit-task",
+    "staleTask": true
+  },
+  {
+    "id": "W24",
+    "group": 5,
+    "title": "Note conflict: keep the draft",
+    "caption": "If the saved note changes while the overlay is open, keep the draft and require an explicit choice. Never silently replace the newer text.",
+    "routines": [],
+    "tasks": [],
+    "note": "Ask physio about knee exercises.",
+    "composer": "note",
+    "noteConflict": true
+  },
+  {
+    "id": "W25",
+    "group": 5,
+    "title": "Habit statistics unavailable",
+    "caption": "An old habit link opens a friendly unavailable state if the routine no longer exists. Back returns to the selected day; no status is written.",
+    "routines": [],
+    "tasks": [],
+    "appScreen": "unavailable"
+  }
+]

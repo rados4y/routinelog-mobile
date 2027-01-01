@@ -538,6 +538,10 @@
             {
               "id": "W1.dateNavigation",
               "name": "Previous/next date actions"
+            },
+            {
+              "id": "W1.openDay",
+              "name": "Open displayed day in app"
             }
           ]
         },

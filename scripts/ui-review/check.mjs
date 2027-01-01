@@ -71,9 +71,10 @@ for (const proposal of registry.proposals) {
     cwd: root,
     stdio: 'inherit',
   });
-  if (proposal.id === 'widget-compact-r1') {
+  if (proposal.fixtures || proposal.id === 'widget-compact-r1') {
     const fixtures = read(
-      'docs/ui-review/proposals/widget-compact-r1/source/cases.json',
+      proposal.fixtures ??
+        'docs/ui-review/proposals/widget-compact-r1/source/cases.json',
     );
     assert.deepEqual(
       [...stateIds].sort(),

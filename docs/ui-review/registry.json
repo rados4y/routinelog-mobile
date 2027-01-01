@@ -11,7 +11,7 @@
     {
       "id": "widget-compact-r1",
       "revision": 1,
-      "status": "pending-approval",
+      "status": "superseded",
       "approval": null,
       "implementedCommit": null,
       "sourceFiles": [
@@ -199,7 +199,230 @@
         }
       ],
       "coverageNote": "20 proposal scenarios. Other app screens currently have named references, not a complete state gallery; affected cases must be added before approving their next UI/UX change.",
-      "generator": "docs/ui-review/proposals/widget-compact-r1/source/build.mjs"
+      "generator": "docs/ui-review/proposals/widget-compact-r1/source/build.mjs",
+      "supersededBy": "widget-compact-r2"
+    },
+    {
+      "id": "widget-compact-r2",
+      "revision": 2,
+      "status": "pending-approval",
+      "approval": null,
+      "implementedCommit": null,
+      "revises": "widget-compact-r1",
+      "scope": [
+        "W1.openDay",
+        "W2.routineRow",
+        "W4.taskRow",
+        "W3.noteRow",
+        "Q1.textInput",
+        "Q2.card"
+      ],
+      "sourceFiles": [
+        "docs/ui-review/proposals/widget-compact-r2/source/base.css",
+        "docs/ui-review/proposals/widget-compact-r2/source/styles.css",
+        "docs/ui-review/proposals/widget-compact-r2/source/cases.json",
+        "docs/ui-review/proposals/widget-compact-r2/source/browser.js",
+        "docs/ui-review/proposals/widget-compact-r2/source/build.mjs",
+        "docs/ui-review/proposals/widget-compact-r2/source/verify.mjs"
+      ],
+      "sourceDigest": "753593ff114f27f1d07ad21c58a68a84b65dc1a1231549aad744386bb1e9d967",
+      "generator": "docs/ui-review/proposals/widget-compact-r2/source/build.mjs",
+      "fixtures": "docs/ui-review/proposals/widget-compact-r2/source/cases.json",
+      "artifacts": [
+        {
+          "path": "docs/ui-review/proposals/widget-compact-r2/index.html",
+          "sha256": "f5a58662b1f551b2dd0755123191d0b6c0c6bad7c89ef52e18070bac33e5ccf1"
+        }
+      ],
+      "retiredStates": [
+        {
+          "id": "W09",
+          "reason": "Widget Postpone/Undo removed by the current request; R1 is retained as history."
+        }
+      ],
+      "states": [
+        {
+          "id": "W01",
+          "name": "Required, optional, done and skipped",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W01"
+        },
+        {
+          "id": "W02",
+          "name": "Habit name opens statistics",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5", "R5"],
+          "sourceCase": "W02"
+        },
+        {
+          "id": "W03",
+          "name": "Past day: missed vs flexible goal",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W03"
+        },
+        {
+          "id": "W04",
+          "name": "Future day: planning only",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W04"
+        },
+        {
+          "id": "W05",
+          "name": "Task pending, overdue and completed",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W05"
+        },
+        {
+          "id": "W06",
+          "name": "Tap unfinished task: edit overlay",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5", "Q1", "Q2"],
+          "sourceCase": "W06"
+        },
+        {
+          "id": "W07",
+          "name": "Tap completed task: edit overlay",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5", "Q1", "Q2"],
+          "sourceCase": "W07"
+        },
+        {
+          "id": "W08",
+          "name": "No tasks at all",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W08"
+        },
+        {
+          "id": "W10",
+          "name": "Carried task completed: today",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W10"
+        },
+        {
+          "id": "W11",
+          "name": "Past-day task: edit its existing record",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5", "Q1", "Q2"],
+          "sourceCase": "W11"
+        },
+        {
+          "id": "W12",
+          "name": "No routines, but tasks are present",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W12"
+        },
+        {
+          "id": "W13",
+          "name": "Entire day is empty",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W13"
+        },
+        {
+          "id": "W14",
+          "name": "Tap note: edit overlay",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5", "QN1", "Q2"],
+          "sourceCase": "W14"
+        },
+        {
+          "id": "W15",
+          "name": "Add task: launcher overlay",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5", "Q1", "Q2"],
+          "sourceCase": "W15"
+        },
+        {
+          "id": "W16",
+          "name": "Add or edit note: launcher overlay",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5", "QN1", "Q2"],
+          "sourceCase": "W16"
+        },
+        {
+          "id": "W17",
+          "name": "Many items: one scrolling list",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W17"
+        },
+        {
+          "id": "W18",
+          "name": "Long text: direct overlay editing",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W18"
+        },
+        {
+          "id": "W19",
+          "name": "Initial loading",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W19"
+        },
+        {
+          "id": "W20",
+          "name": "Refresh failed",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5"],
+          "sourceCase": "W20"
+        },
+        {
+          "id": "W21",
+          "name": "Open the displayed day in the app",
+          "screenId": "W",
+          "sectionIds": [
+            "W1",
+            "W2",
+            "W3",
+            "W4",
+            "W5",
+            "T1",
+            "T2",
+            "T3",
+            "T5",
+            "T7"
+          ],
+          "sourceCase": "W21"
+        },
+        {
+          "id": "W22",
+          "name": "Task save fails: draft stays",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5", "Q1", "Q2"],
+          "sourceCase": "W22"
+        },
+        {
+          "id": "W23",
+          "name": "Task unavailable or changed elsewhere",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5", "Q1", "Q2"],
+          "sourceCase": "W23"
+        },
+        {
+          "id": "W24",
+          "name": "Note conflict: keep the draft",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5", "QN1", "Q2"],
+          "sourceCase": "W24"
+        },
+        {
+          "id": "W25",
+          "name": "Habit statistics unavailable",
+          "screenId": "W",
+          "sectionIds": ["W1", "W2", "W3", "W4", "W5", "R5"],
+          "sourceCase": "W25"
+        }
+      ],
+      "coverageNote": "24 interaction review states, including existing/past/completed task editing, note conflicts, selected-day app navigation and stale habit links. Single HTML review artifact; no new PDF/deck exports."
     }
-  ]
+  ],
+  "currentProposal": "widget-compact-r2"
 }
