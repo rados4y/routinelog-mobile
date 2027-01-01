@@ -117,5 +117,25 @@
       "reference": "src/features/changeRequests/reference/alignment.ts",
       "applicationCommit": "5e3fcc12bf84f15ff789fc8cb0a63d14fb031ebc"
     }
-  }
+  },
+  "pendingProposals": [
+    {
+      "revision": "row-separators-r1",
+      "status": "pending-approval",
+      "userRequest": "There is horizontal line that separates each routine and each task, even if there is single one. So please fix it",
+      "scope": ["T3", "T7", "R2", "W2", "W4"],
+      "source": "src/features/changeRequests/reference/proposals/row-separators-r1.html",
+      "artifact": "src/features/changeRequests/reference/proposals/row-separators-r1.png",
+      "sha256": "aaed5fca9ea285f75e30c18d5b66eb6a4c19cbe701d5b24ec601ec7d2771b40f",
+      "states": [
+        "one routine and one task",
+        "multiple routines and tasks",
+        "last visible item after filtering/removal",
+        "empty list: no dividers"
+      ],
+      "behavior": "Only visible non-final rows draw a divider; single-item and last-item rows do not. Rounded section outlines and status actions are unchanged.",
+      "approval": null,
+      "implementedCommit": null
+    }
+  ]
 }
