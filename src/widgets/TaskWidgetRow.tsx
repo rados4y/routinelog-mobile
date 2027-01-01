@@ -1,19 +1,17 @@
 'use no memo';
-
-import { FlexWidget, TextWidget } from 'react-native-android-widget';
+import { FlexWidget, SvgWidget, TextWidget } from 'react-native-android-widget';
 import type { TodayWidgetModel } from './model';
-import { dateLabel } from '../domain/dates';
-
+import { statusSvg } from '../theme/habitStatus';
+const clock =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#975f0a" stroke-width="1.8"/><path d="M12 6v6l4 2" fill="none" stroke="#975f0a" stroke-width="1.8"/></svg>';
 export function TaskWidgetRow({
   task,
   height,
   isToday,
-  navigation,
 }: {
   task: TodayWidgetModel['tasks'][number];
   height: number;
   isToday: boolean;
-  navigation: TodayWidgetModel['navigation'];
 }) {
   const size = Math.min(24, Math.max(18, height - 14));
   return (
@@ -24,33 +22,56 @@ export function TaskWidgetRow({
         flexDirection: 'row',
         alignItems: 'center',
         borderBottomWidth: 1,
-        borderBottomColor: '#e4e4e4',
+        borderBottomColor: '#e1e3e7',
       }}
     >
       <FlexWidget
-        clickAction="expand"
-        clickActionData={{ ...navigation, kind: 'task', id: task.id }}
+        clickAction="OPEN_URI"
+        clickActionData={{ uri: task.openUrl }}
         accessibilityLabel={`Open task: ${task.description}`}
         style={{
           flex: 1,
           width: 0,
           height: 'match_parent',
-          paddingHorizontal: 12,
-          justifyContent: 'center',
+          flexDirection: 'row',
+          alignItems: 'center',
+          paddingLeft: 12,
+          paddingRight: 6,
         }}
       >
-        <TextWidget
-          text={task.description}
-          maxLines={height < 44 || task.delayDays ? 1 : 2}
-          truncate="END"
-          style={{ fontSize: 13, color: task.done ? '#777777' : '#171717' }}
-        />
-        {task.delayDays > 0 && (
+        <FlexWidget style={{ flex: 1, width: 0 }}>
           <TextWidget
-            text={`Overdue · ${dateLabel(task.date, { day: 'numeric', month: 'short' })}`}
+            text={task.description}
             maxLines={1}
-            style={{ fontSize: 10, color: '#a46608' }}
+            truncate="END"
+            style={{
+              fontSize: 13,
+              color: task.done ? '#858a92' : '#242831',
+            }}
           />
+        </FlexWidget>
+        {task.delayDays > 0 && (
+          <FlexWidget
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              backgroundColor: '#f6ead1',
+              borderRadius: 5,
+              paddingHorizontal: 5,
+              paddingVertical: 2,
+              marginLeft: 5,
+            }}
+            accessibilityLabel={`Overdue by ${task.delayDays} days`}
+          >
+            <SvgWidget
+              svg={clock}
+              style={{ width: 11, height: 11, marginRight: 3 }}
+            />
+            <TextWidget
+              text={`${task.delayDays}d late`}
+              style={{ fontSize: 10, fontWeight: '600', color: '#975f0a' }}
+            />
+          </FlexWidget>
         )}
       </FlexWidget>
       <FlexWidget
@@ -64,17 +85,12 @@ export function TaskWidgetRow({
           justifyContent: 'center',
         }}
       >
-        <TextWidget
-          text={task.done ? '✓' : ''}
-          style={{
-            width: size,
-            height: size,
-            borderRadius: 6,
-            textAlign: 'center',
-            fontSize: 16,
-            color: '#ffffff',
-            backgroundColor: task.done ? '#35b67d' : '#dddddd',
-          }}
+        <SvgWidget
+          svg={statusSvg(task.done ? 'done' : 'pending', {
+            task: true,
+            overdue: task.delayDays > 0,
+          })}
+          style={{ width: size, height: size }}
         />
       </FlexWidget>
     </FlexWidget>

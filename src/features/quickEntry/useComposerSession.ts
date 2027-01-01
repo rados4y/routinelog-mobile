@@ -11,7 +11,11 @@ export function useComposerSession(entry: QuickEntry, onClose: () => void) {
   const key = composerKey(entry);
   const [initial] = useState(() => {
     const baseline =
-      entry.kind === 'note' ? quickEntryWriter.currentNote(entry.date) : '';
+      entry.kind === 'note'
+        ? quickEntryWriter.currentNote(entry.date)
+        : entry.taskId
+          ? (quickEntryWriter.currentTask(entry.taskId)?.description ?? '')
+          : '';
     return composerDrafts.get(key) ?? { text: baseline, baseline };
   });
   const [text, setText] = useState(initial.text);
@@ -23,6 +27,17 @@ export function useComposerSession(entry: QuickEntry, onClose: () => void) {
   );
   const [attempted, setAttempted] = useState(false);
   const busy = useRoutines((state) => state.saving);
+  const task = useRoutines((state) =>
+    entry.kind === 'task' && entry.taskId
+      ? state.tasks.find(
+          (item) =>
+            item.id === entry.taskId &&
+            !item.deletedAt &&
+            item.date === entry.date,
+        )
+      : undefined,
+  );
+  const unavailable = entry.kind === 'task' && Boolean(entry.taskId) && !task;
   const lock = useRef(false);
   const change = (value: string) => {
     setText(value);
@@ -74,20 +89,25 @@ export function useComposerSession(entry: QuickEntry, onClose: () => void) {
         setError(
           result === 'past'
             ? 'This day has ended. Select today or a future day for a new task.'
-            : result === 'empty'
-              ? entry.kind === 'task'
-                ? 'Enter a task description.'
-                : 'Write a note before saving.'
-              : 'Could not save. Your text is still here. Try again.',
+            : result === 'unavailable'
+              ? 'This task is no longer available on this date. Your text is still here.'
+              : result === 'empty'
+                ? entry.kind === 'task'
+                  ? 'Enter a task description.'
+                  : 'Write a note before saving.'
+                : 'Could not save. Your text is still here. Try again.',
         );
     }
   };
   return {
     text,
     canSubmit:
-      Boolean(text.trim()) || (entry.kind === 'note' && Boolean(baseline)),
+      !unavailable &&
+      (Boolean(text.trim()) || (entry.kind === 'note' && Boolean(baseline))),
     change,
-    error,
+    error: unavailable
+      ? 'This task is no longer available on this date. Your text is still here.'
+      : error,
     saving: saving || busy,
     confirm,
     attempted,
@@ -100,7 +120,12 @@ export function useComposerSession(entry: QuickEntry, onClose: () => void) {
     },
     keepDraftAndClose: onClose,
     useLatest: () => {
-      const current = quickEntryWriter.currentNote(entry.date);
+      const current =
+        entry.kind === 'note'
+          ? quickEntryWriter.currentNote(entry.date)
+          : entry.taskId
+            ? (quickEntryWriter.currentTask(entry.taskId)?.description ?? '')
+            : '';
       setBaseline(current);
       setText(current);
       composerDrafts.delete(key);

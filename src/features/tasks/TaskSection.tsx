@@ -7,6 +7,7 @@ import { TaskEditor } from './TaskEditor';
 import { DailySection, dailyStyles } from '../today/DailySection';
 import { Icon } from '../../components/Icon';
 import { useTaskPostpone } from './useTaskPostpone';
+import { ResultIcon } from '../../components/ResultIcon';
 import { Button } from '../../components/Button';
 import { dateLabel } from '../../domain/dates';
 
@@ -143,28 +144,11 @@ export function TaskSection({
                   opacity: date > today ? 0.4 : 1,
                 }}
               >
-                <View
-                  style={{
-                    width: 27,
-                    height: 27,
-                    borderRadius: 8,
-                    borderWidth: 1,
-                    borderColor: task.done
-                      ? colors.success
-                      : delay
-                        ? colors.warning
-                        : '#686e78',
-                    backgroundColor: task.done
-                      ? colors.success
-                      : colors.panelSecondary,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Text style={{ color: colors.text, fontWeight: '700' }}>
-                    {task.done ? '✓' : ''}
-                  </Text>
-                </View>
+                <ResultIcon
+                  status={task.done ? 'done' : 'pending'}
+                  task
+                  overdue={delay > 0}
+                />
               </Pressable>
             </View>
             {editor?.task?.id === task.id && (

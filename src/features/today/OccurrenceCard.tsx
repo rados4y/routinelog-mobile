@@ -18,7 +18,7 @@ import {
 } from '../../components/KeyboardAwareScrollView';
 import { dailyStyles } from './DailySection';
 import { Button } from '../../components/Button';
-import { suggestionColor } from '../../theme/suggestion';
+import { ResultIcon } from '../../components/ResultIcon';
 
 export function OccurrenceCard({
   occurrence,
@@ -72,26 +72,11 @@ export function OccurrenceCard({
           }
           style={dailyStyles.body}
         >
-          <HabitIcon
-            routine={routine}
-            small
-            tint={suggested ? suggestionColor : undefined}
-          />
+          <HabitIcon routine={routine} small />
           <View style={common.grow}>
             <View
               style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 6 }}
             >
-              {suggested && (
-                <View
-                  accessible
-                  testID="suggested-priority"
-                  accessibilityRole="image"
-                  accessibilityLabel="Suggested today"
-                  style={{ paddingTop: 1 }}
-                >
-                  <Icon name="suggestion" size={16} color={suggestionColor} />
-                </View>
-              )}
               <Text
                 testID="habit-name"
                 numberOfLines={2}
@@ -111,34 +96,15 @@ export function OccurrenceCard({
         </Pressable>
         <Pressable
           accessibilityRole="checkbox"
-          accessibilityLabel={`Status: ${routine.name}. ${statusLabels[explicitStatus]}. ${nextActionLabel(explicitStatus)}${status === 'pending' ? `. Priority: ${occurrence.priority === 'suggested' ? 'Should' : 'Must'}` : ''}`}
+          accessibilityLabel={`Status: ${routine.name}. ${statusLabels[status]}. ${nextActionLabel(explicitStatus)}${status === 'pending' ? `. Priority: ${occurrence.priority === 'suggested' ? 'Should' : 'Must'}` : ''}`}
           accessibilityState={{ checked, disabled: future || saving }}
           aria-checked={checked}
           disabled={future || saving}
           onPress={() => cycleStatus(routine.id, date)}
           style={styles.touch}
         >
-          <View
-            style={[
-              styles.circle,
-              checked && {
-                backgroundColor: colors.success,
-                borderColor: colors.success,
-              },
-              explicitStatus === 'skipped' && {
-                borderColor: colors.warning,
-                borderWidth: 1,
-              },
-              future && { opacity: 0.4 },
-            ]}
-          >
-            {checked && <Icon name="check" color={colors.text} size={22} />}
-            {explicitStatus === 'skipped' && (
-              <Icon name="skip" color={colors.warning} size={17} />
-            )}
-            {explicitStatus === 'missed' && (
-              <Icon name="close" color={colors.danger} size={17} />
-            )}
+          <View style={future ? { opacity: 0.4 } : undefined}>
+            <ResultIcon status={status} optional={suggested} />
           </View>
         </Pressable>
       </View>
@@ -259,16 +225,6 @@ const styles = StyleSheet.create({
   touch: {
     width: 44,
     minHeight: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  circle: {
-    width: 27,
-    height: 27,
-    borderRadius: 8,
-    backgroundColor: colors.panelSecondary,
-    borderWidth: 1,
-    borderColor: '#686e78',
     alignItems: 'center',
     justifyContent: 'center',
   },

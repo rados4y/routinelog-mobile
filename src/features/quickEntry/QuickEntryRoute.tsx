@@ -1,18 +1,15 @@
 import { useEffect, useRef } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Text, View } from 'react-native';
-import { quickEntrySchema } from './model';
+import { canOpenQuickEntry, quickEntrySchema } from './model';
 import { useQuickEntry } from './store';
 import { colors, common } from '../../theme';
-import { localDate } from '../../domain/dates';
 import { Button } from '../../components/Button';
 
 export function QuickEntryRoute() {
   const params = useLocalSearchParams();
   const parsed = quickEntrySchema.safeParse(params);
-  const valid =
-    parsed.success &&
-    (parsed.data.kind === 'note' || parsed.data.date >= localDate());
+  const valid = parsed.success && canOpenQuickEntry(parsed.data);
   const handled = useRef(false);
   useEffect(() => {
     if (handled.current || !valid || !parsed.success) return;

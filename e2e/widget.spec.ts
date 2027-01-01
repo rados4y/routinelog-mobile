@@ -1,55 +1,43 @@
 import { expect, test } from '@playwright/test';
 import { openApp } from './helpers';
 
-test('widget view links select dates, expand routines, focus notes and never change results', async ({
+test('widget day, statistics and legacy view links preserve dates without changing results', async ({
   page,
 }) => {
   await openApp(
     page,
+    '/widget-open?focus=routine-stats&date=2026-11-02&routineId=preset-dog',
+  );
+  await expect(page.getByText('Last 30 days', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.goto(
+    '/widget-open?focus=routine-stats&date=2026-11-02&routineId=removed',
+  );
+  await expect(page.getByRole('alert')).toContainText('no longer available');
+  await page
+    .getByRole('button', { name: 'Open Routines', exact: true })
+    .click();
+  for (const [date, text] of [
+    ['2026-11-01', 'Sunday 1 November'],
+    ['2026-11-03', 'Tuesday 3 November'],
+  ]) {
+    await page.goto(`/widget-open?focus=day&date=${date}`);
+    await expect(page.getByText(text!, { exact: true })).toBeVisible();
+    await expect(page).toHaveURL('http://127.0.0.1:5173/');
+  }
+  // Old installed RemoteViews may retain view-only links until the next refresh.
+  await page.goto(
     '/widget-open?focus=routine&date=2026-11-02&routineId=preset-dog',
   );
   const row = page.getByTestId('occurrence-preset-dog');
   await expect(
     row.getByRole('button', { name: /^Routine details:/ }),
   ).toHaveAttribute('aria-expanded', 'true');
-  await expect(row).toBeInViewport();
   await expect(row.getByRole('checkbox')).not.toBeChecked();
-  await expect(page).toHaveURL('http://127.0.0.1:5173/');
-  await page.getByRole('button', { name: /^Routine details: Wyjście/ }).click();
-  await page.goto(
-    '/widget-open?focus=routine&date=2026-11-02&routineId=preset-dog',
-  );
-  await expect(
-    row.getByRole('button', { name: /^Routine details:/ }),
-  ).toHaveAttribute('aria-expanded', 'true');
-  await page.goto('/widget-open?focus=note&date=2026-11-01');
-  const note = page.getByRole('textbox', {
-    name: 'Daily note for 2026-11-01',
-    exact: true,
-  });
-  await expect(note).toBeFocused();
-  await expect(note).toBeInViewport();
-  await note.fill('Opened from the widget');
-  await expect(page.getByTestId('daily-note-2026-11-01')).toContainText(
-    'Saved on device',
-  );
-  await page.goto('/widget-open?focus=note&date=2026-11-02');
-  const today = page.getByRole('textbox', {
-    name: 'Daily note for 2026-11-02',
-    exact: true,
-  });
-  await expect(today).toBeFocused();
-  await expect(today).toHaveValue('');
-  await expect(row.getByRole('checkbox')).not.toBeChecked();
-  await page.goto(
-    '/widget-open?focus=routine&date=2026-11-02&routineId=removed',
-  );
-  await expect(page.getByRole('alert')).toContainText('no longer scheduled');
   await page.goto('/widget-open?focus=note&date=invalid');
   await expect(
     page.getByRole('button', { name: 'Daily note details', exact: true }),
   ).toBeVisible();
-  await expect(today).toHaveCount(0);
 });
 
 test('widget setup explains Android availability without breaking the browser preview', async ({
