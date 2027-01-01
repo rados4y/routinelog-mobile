@@ -1,0 +1,28 @@
+{
+  "method": "Playwright browser, 393x851, synthetic local data",
+  "nativeDevice": false,
+  "scenarioClock": "2026-11-02T12:00:00Z",
+  "images": [
+    "calendar.png",
+    "date-picker.png",
+    "editor.png",
+    "frequency.png",
+    "insights.png",
+    "note-edit.png",
+    "notes.png",
+    "notion.png",
+    "overdue-task.png",
+    "quick-note.png",
+    "quick-task-edit.png",
+    "quick-task.png",
+    "reference.png",
+    "routine-expanded.png",
+    "routine-stats.png",
+    "routines.png",
+    "settings.png",
+    "task-edit.png",
+    "today-results.png",
+    "today.png"
+  ],
+  "applicationCommit": "62705d2f3eaf58eefc899b75eaf8c29b5fad499a"
+}

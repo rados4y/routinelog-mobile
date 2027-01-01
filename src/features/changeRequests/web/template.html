@@ -9,17 +9,28 @@
     <meta name="color-scheme" content="dark" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; frame-src about:; base-uri 'none'; form-action 'none'"
     />
-    <title>RoutineLog · Request changes</title>
+    <title>RoutineLog Reference</title>
     <style>
       /* GUIDE_STYLE */
     </style>
   </head>
   <body>
     <main>
+      <header class="intro">
+        <span class="eyebrow">ONE REFERENCE · SCREENS & LOGIC</span>
+        <h1>RoutineLog Reference</h1>
+        <p>Named screens, sections, use cases and change requests.</p>
+        <nav class="reference-nav" aria-label="Reference navigation">
+          <button type="button" id="browse-mode">Screens &amp; cases</button>
+          <button type="button" id="request-mode">Request changes</button>
+          <button type="button" id="technical-mode">Technical</button>
+        </nav>
+      </header>
+      <section id="technical" hidden></section>
       <section id="composer">
-        <div class="intro">
+        <div class="intro" data-request-only>
           <span class="eyebrow">SCREEN & BEHAVIOR GUIDE</span>
           <h1>What would you change?</h1>
           <p>
@@ -35,7 +46,48 @@
           class="section-grid"
           aria-label="Screen sections"
         ></div>
-        <form id="change-form">
+        <div id="reference-content">
+          <div class="screen-info">
+            <h2 id="screen-name"></h2>
+            <p id="purpose"></p>
+          </div>
+          <div class="logic">
+            <span class="eyebrow" id="section-name"></span>
+            <p id="section-logic"></p>
+            <details>
+              <summary>Screen logic</summary>
+              <p id="screen-logic"></p>
+            </details>
+          </div>
+          <div
+            id="components"
+            class="component-list"
+            aria-label="Named components"
+          ></div>
+          <label id="use-case-label" for="use-case">Use case</label
+          ><select id="use-case" aria-label="Use case"></select>
+          <article class="logic">
+            <h3 id="case-title"></h3>
+            <div id="case-symbol"></div>
+            <p id="case-logic"></p>
+            <p id="case-coverage" class="hint"></p>
+          </article>
+          <details id="reference" hidden>
+            <summary>View reference layout</summary>
+            <img id="screen-image" alt="" />
+            <p class="hint">
+              App capture. Case descriptions distinguish actual captures from
+              illustrative state examples.
+            </p>
+          </details>
+          <iframe
+            id="widget-cases"
+            title="Interactive widget cases"
+            sandbox="allow-scripts allow-same-origin allow-modals"
+            hidden
+          ></iframe>
+        </div>
+        <form id="change-form" data-request-only>
           <label for="change">What should change?</label
           ><textarea
             id="change"
@@ -49,31 +101,8 @@
             ><button id="cancel-edit" type="button" hidden>Cancel edit</button>
           </div>
         </form>
-        <details>
-          <summary>Reference and current logic</summary>
-          <div class="screen-info">
-            <h2 id="screen-name"></h2>
-            <p id="purpose"></p>
-          </div>
-          <details id="reference" hidden>
-            <summary>View reference layout</summary>
-            <img id="screen-image" alt="" />
-            <p class="hint">
-              Reference layout; the section descriptions below explain current
-              behavior.
-            </p>
-          </details>
-          <div class="logic">
-            <span class="eyebrow" id="section-name"></span>
-            <p id="section-logic"></p>
-            <details>
-              <summary>Screen logic</summary>
-              <p id="screen-logic"></p>
-            </details>
-          </div>
-        </details>
         <p id="error" class="error" role="alert" hidden></p>
-        <section class="queue">
+        <section class="queue" data-request-only>
           <div class="section-heading">
             <h2>Your changes <span id="count">0</span></h2>
             <span id="saved" class="hint" role="status"
@@ -85,19 +114,22 @@
             No changes yet. Add the first one above.
           </p>
         </section>
-        <label for="constraints"
-          >Anything to keep unchanged? <span class="hint">Optional</span></label
-        ><textarea
-          id="constraints"
-          aria-label="Constraints"
-          rows="2"
-          maxlength="1000"
-          placeholder="e.g. Keep the compact layout and current colors"
-        ></textarea>
-        <div class="bottom">
-          <button id="generate" class="primary" type="button" disabled>
-            Generate prompt</button
-          ><button id="clear" class="quiet" type="button">Clear draft</button>
+        <div data-request-only>
+          <label for="constraints"
+            >Anything to keep unchanged?
+            <span class="hint">Optional</span></label
+          ><textarea
+            id="constraints"
+            aria-label="Constraints"
+            rows="2"
+            maxlength="1000"
+            placeholder="e.g. Keep the compact layout and current colors"
+          ></textarea>
+          <div class="bottom">
+            <button id="generate" class="primary" type="button" disabled>
+              Generate prompt</button
+            ><button id="clear" class="quiet" type="button">Clear draft</button>
+          </div>
         </div>
       </section>
       <section id="review" hidden>
@@ -136,7 +168,7 @@
       </aside>
     </main>
     <script type="application/json" id="bootstrap">
-      { "host": "standalone", "appVersion": "1.4.0" }
+      { "host": "standalone", "appVersion": "1.5.0" }
     </script>
     <script>
       /* GUIDE_SCRIPT */

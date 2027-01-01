@@ -1,9 +1,11 @@
-export const guideVersion = '2026-12-28';
+import { sectionParts } from './reference/parts';
+export const guideVersion = '2027-01-01';
 export const repositoryUrl = 'https://github.com/rados4y/routinelog-mobile';
 export interface GuideSection {
   id: string;
   name: string;
   logic: string;
+  parts: { id: string; name: string }[];
 }
 export interface GuideScreen {
   id: string;
@@ -17,6 +19,7 @@ const section = (id: string, name: string, logic: string): GuideSection => ({
   id,
   name,
   logic,
+  parts: sectionParts[id] ?? [],
 });
 export const screens: GuideScreen[] = [
   {
@@ -26,7 +29,7 @@ export const screens: GuideScreen[] = [
     purpose:
       "The selected day's routines, one-off tasks and editable daily note.",
     logic:
-      'The schedule and date range determine the plan. Status cycles unchecked → done → not done → skipped → unchecked. Future results are blocked; future notes are allowed. Required habits keep their category colours. Pending suggestions have a purple icon tile and a small diamond immediately before their name, with spoken priority for accessibility. Completing an interval habit hides it until its next due date.',
+      'The schedule and date range determine the plan. Status cycles unchecked → done → not done → skipped → unchecked. Future results are blocked; future notes are allowed. Category icon colours are permanent. Required pending habits use a solid grey circle, optional pending habits a dashed purple circle; results are filled green check / amber minus / red cross. Tasks use squares; amber clocks mark overdue tasks. Priority is also spoken for accessibility. Completing an interval habit hides it until its next due date.',
     sections: [
       section(
         'T1',
@@ -240,6 +243,7 @@ export const screens: GuideScreen[] = [
   {
     id: 'S',
     name: 'Notion',
+    image: 'notion',
     purpose:
       'Connect and synchronize routine definitions, results, daily tasks and notes.',
     logic:
@@ -282,22 +286,22 @@ export const screens: GuideScreen[] = [
       section(
         'W1',
         'Header',
-        'Compact current-date header with previous/next arrows only; no date strip or legend. Tap the title to return to today. Each instance resets after midnight. Each section has its own + action. Tasks + and Daily note + open a keyboard-ready composer above the launcher on Android APK 1.5.0 or newer; Routines + opens the app editor.',
+        'Compact current-date header with previous/next arrows and Open day; no date strip or legend. Open day preserves the displayed past, current or future date in Today. Tap the title to return to today. Each instance resets after midnight. Each section has its own + action. Tasks + and Daily note + open a keyboard-ready composer above the launcher on Android APK 1.5.0 or newer; Routines + opens the app editor.',
       ),
       section(
         'W2',
         'Routine rows',
-        'Routines heading with +. Tap a row to expand Edit in app; the separate status control cycles today only. Pending suggestions have a purple solid left line and diamond immediately before their name. Required habits and saved results keep category colours. The rows are compact, and completion works directly in the widget.',
+        'Routines heading with +. Tap a habit name to open its own statistics in the app, even outside its schedule. The separate circular status control cycles today only. Left rails always retain category colours. Required pending circles have a solid grey outline; optional pending circles have a dashed purple outline. Done, skipped and not-done have filled green check, amber minus and red cross circles. The rows are compact, and completion works directly in the widget.',
       ),
       section(
         'W3',
         'Daily note',
-        'Daily note + opens the translucent composer for the selected date, prefilled from its existing note or unsaved app draft. Tap the preview to expand Edit in app. Save updates the same dated note and refreshes the widget; Enter inserts a new line.',
+        'Daily note + opens the translucent composer for the selected date, prefilled from its existing note or unsaved app draft. Tap the preview to open the same prefilled note edit overlay directly. Save updates the same dated note and refreshes the widget; Enter inserts a new line.',
       ),
       section(
         'W4',
         'Task rows',
-        'Tasks heading + opens a compact translucent composer above the Android launcher. Enter/Done or the send button saves for the displayed day and returns to the widget. No task title, recurrence or checklist is added. Rows expand Edit in app and, today only, Postpone for unfinished tasks. Unfinished tasks from earlier days appear in the same list with an amber Overdue label and original due date. Status icons complete them directly today, removing later appearances. Postpone moves overdue tasks to tomorrow and offers guarded Undo to their original date.',
+        'Tasks heading + opens a compact translucent composer above the Android launcher. Enter/Done or the send button saves for the displayed day and returns to the widget. No task title, recurrence or checklist is added. Tap task text to open a prefilled edit overlay directly, preserving ID, assigned date and completion state, including completed or historical tasks. There are no expanded widget action bars or Postpone buttons. Unfinished tasks from earlier days appear in the same list with an amber clock and days-late badge. Status icons complete them directly today, removing later appearances. Stale or deleted task links cannot recreate a task; concurrent description edits require a conflict choice.',
       ),
     ],
   },
@@ -325,9 +329,9 @@ export const screens: GuideScreen[] = [
     name: 'Widget quick composer',
     image: 'quick-task',
     purpose:
-      'Quickly add a task or edit the selected day’s note above the launcher.',
+      'Add or edit a task or the selected day’s note above the launcher.',
     logic:
-      'On Android APK 1.5.0+, Tasks + and Daily note + open an isolated translucent activity: dimmed launcher behind, small rounded card above the keyboard. Tasks use Enter/Done to save; notes allow newlines and use Save. The selected widget day is fixed. Existing notes/drafts are prefilled, conflicting edits require a choice, and clearing a note is confirmed. Successful local saves close the composer and refresh the widget. Failed saves retain the text. Expo Go/web use the same composer over the app; cached old links retain their prior app editor behavior.',
+      'On Android APK 1.5.0+, Task/note + and existing task/note text open an isolated translucent activity: dimmed launcher behind, small rounded card above the keyboard. Tasks use Enter/Done to save; notes allow newlines and use Save. The selected widget day is fixed. Existing task descriptions and notes/drafts are prefilled. Saving task text preserves its original date and latest Done state. Deleted or moved tasks are unavailable, concurrent edits require a choice, and clearing a note is confirmed. Successful local saves close the composer and refresh the widget. Failed saves retain the text. Expo Go/web use the same composer over the app; cached old links retain their prior app editor behavior.',
     sections: [
       section(
         'Q1',
@@ -347,7 +351,7 @@ export const screens: GuideScreen[] = [
     image: 'quick-note',
     purpose: 'Edit the selected day’s note in a compact overlay.',
     logic:
-      'Daily note + opens the same date-bound note, including an unsaved app draft. Multiline input, explicit Save, confirmed clearing and conflict choice preserve text. Successful local saving closes the overlay; existing app note editing remains available.',
+      'Daily note + or preview opens the same date-bound note, including an unsaved app draft. Multiline input, explicit Save, confirmed clearing and conflict choice preserve text. Successful local saving closes the overlay; existing app note editing remains available.',
     sections: [
       section(
         'QN1',
@@ -359,14 +363,15 @@ export const screens: GuideScreen[] = [
   {
     id: 'P',
     name: 'Settings',
+    image: 'settings',
     purpose: 'Configuration and application tools.',
     logic:
-      'Settings contains Notion sync, widget setup/help and Request changes. It is opened using the gear in the main screen toolbar. The four bottom tabs remain Today, Routines, Notes and Insights.',
+      'Settings contains Notion sync, widget setup/help and RoutineLog Reference. It is opened using the gear in the main screen toolbar. The four bottom tabs remain Today, Routines, Notes and Insights.',
     sections: [
       section(
         'P1',
         'Request changes',
-        'Opens the form-first interactive guide and persistent change-request draft.',
+        'Opens RoutineLog Reference: named screens, sections, cases, technical notes and the persistent change-request draft.',
       ),
       section(
         'P3',
@@ -382,15 +387,17 @@ export const screens: GuideScreen[] = [
   },
   {
     id: 'G',
-    name: 'Request changes',
-    purpose: 'Collect screen-specific changes and prepare one prompt.',
+    name: 'RoutineLog Reference',
+    image: 'reference',
+    purpose:
+      'One interactive reference for screens, sections, use cases, technical notes and change requests.',
     logic:
       'Choose a screen and section, read the current behavior, add/edit/remove requested changes, then generate and copy the prompt into ChatGPT. The draft stays on this device. Nothing is submitted automatically.',
     sections: [
       section(
         'G1',
         'Screen and section guide',
-        'Named sections, concise logic and optional reference layouts.',
+        'Named screens/sections/components, concise logic, reference captures and material state scenarios. Widget cases are interactive mockups with sample data, separate from real device captures.',
       ),
       section(
         'G2',

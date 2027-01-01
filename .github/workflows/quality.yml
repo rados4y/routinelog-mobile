@@ -17,6 +17,11 @@ jobs:
       - name: Validate named UI review artifacts
         run: node scripts/ui-review/check.mjs
       - run: npm run guide:check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: routinelog-reference
+          path: docs/index.html
+          retention-days: 7
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test

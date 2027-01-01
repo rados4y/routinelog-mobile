@@ -10,3 +10,6 @@ docs/change-requests
 
 # Generated from scripts/ui-review/build-widget.mjs and proposal sources
 docs/ui-review/proposals/*/index.html
+
+docs/index.html
+src/features/changeRequests/reference/approved

@@ -102,6 +102,6 @@ export function generateChangePrompt(
     ...(draft.constraints.trim()
       ? ['Constraints / keep unchanged:', draft.constraints.trim(), '']
       : []),
-    'Inspect the latest main branch and implement these changes. Preserve existing routines, results, notes and Notion sync. Run typecheck, lint, tests and relevant interaction checks; fix failures. Commit, push, create/update a PR and wait for green GitHub Actions. Deploy through EAS Update when runtime-compatible; build Android only when the native runtime changes. Report the result and any necessary Android action. Handle technical steps yourself.',
+    'Inspect the active preview branch and latest main. Update the named mockups/use cases in RoutineLog Reference and obtain my explicit approval before implementing UI/UX changes, unless this prompt explicitly waives that gate. Then implement the approved changes. Preserve existing routines, results, notes and Notion sync. Run typecheck, lint, tests and relevant interaction checks; fix failures. Commit, push, create/update a PR and wait for green GitHub Actions. Deploy through EAS Update when runtime-compatible; build Android only when the native runtime changes. Report the result and any necessary Android action. Handle technical steps yourself.',
   ].join('\n');
 }

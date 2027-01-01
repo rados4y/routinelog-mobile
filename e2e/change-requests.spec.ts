@@ -9,9 +9,12 @@ test('settings opens the interactive guide, which persists a multi-screen draft 
   await openApp(page);
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page
-    .getByRole('button', { name: 'Request changes', exact: true })
+    .getByRole('button', { name: 'RoutineLog Reference', exact: true })
     .click();
   const guide = page.frameLocator('iframe[title="Interactive change guide"]');
+  await guide
+    .getByRole('button', { name: 'Request changes', exact: true })
+    .click();
   await expect(
     guide.getByRole('heading', { name: 'What would you change?' }),
   ).toBeVisible();
@@ -68,6 +71,9 @@ test('guide validates edits, preserves unsaved text, removes changes and clears 
 }) => {
   await openApp(page, '/request-changes');
   const guide = page.frameLocator('iframe[title="Interactive change guide"]');
+  await guide
+    .getByRole('button', { name: 'Request changes', exact: true })
+    .click();
   await expect(
     guide.getByRole('button', { name: 'Generate prompt', exact: true }),
   ).toBeDisabled();
@@ -120,7 +126,59 @@ test('guide validates edits, preserves unsaved text, removes changes and clears 
     guide.getByText('No changes yet. Add the first one above.'),
   ).toBeVisible();
   await page.reload();
+  await guide
+    .getByRole('button', { name: 'Request changes', exact: true })
+    .click();
   await expect(
     guide.getByRole('button', { name: 'Generate prompt', exact: true }),
   ).toBeDisabled();
+});
+
+test('single reference browses named cases, interactive widget actions and technical notes without changing the app', async ({
+  page,
+}) => {
+  await openApp(page, '/request-changes');
+  const guide = page.frameLocator('iframe[title="Interactive change guide"]');
+  await expect(
+    guide.getByRole('heading', { name: 'RoutineLog Reference', exact: true }),
+  ).toBeVisible();
+  await guide.getByLabel('Use case', { exact: true }).selectOption('T02');
+  await expect(guide.locator('#case-symbol circle')).toHaveAttribute(
+    'stroke-dasharray',
+    '3 3',
+  );
+  await guide
+    .getByRole('button', {
+      name: 'T3.statusIcon: Routine status icon',
+      exact: true,
+    })
+    .click();
+  await expect(
+    guide.getByLabel('Requested change', { exact: true }),
+  ).toHaveValue(/^In T3.statusIcon,/);
+  await guide
+    .getByRole('button', { name: 'Screens & cases', exact: true })
+    .click();
+  await guide.getByLabel('Screen', { exact: true }).selectOption('W');
+  const widget = guide.frameLocator('#widget-cases');
+  await expect(widget.locator('article.case')).toHaveCount(24);
+  const case06 = widget.locator('#W06');
+  await expect(
+    case06.getByRole('textbox', { name: 'Task description', exact: true }),
+  ).toHaveValue(/.+/);
+  const case01 = widget.locator('#W01');
+  await case01
+    .getByRole('button', { name: 'Habit statistics: Daily rehub', exact: true })
+    .click();
+  await expect(
+    case01.getByText('Last 30 days · existing habit statistics', {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await guide.getByRole('button', { name: 'Technical', exact: true }).click();
+  await guide.getByText('Data model & persistence', { exact: true }).click();
+  await expect(
+    guide.getByText(/DailyTask: id, date, description/),
+  ).toBeVisible();
+  await page.screenshot({ path: 'test-results/reference-technical.png' });
 });

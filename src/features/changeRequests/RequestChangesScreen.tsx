@@ -24,7 +24,7 @@ export function RequestChangesScreen() {
         ]}
       >
         <Text accessibilityRole="header" style={common.title}>
-          Request changes
+          RoutineLog Reference
         </Text>
         <Button
           label="Back"

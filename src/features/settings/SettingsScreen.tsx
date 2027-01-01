@@ -41,8 +41,8 @@ export function SettingsScreen() {
       </View>
       <View style={common.card}>
         <SettingsLink
-          title="Request changes"
-          subtitle="Choose a screen and prepare changes to paste into ChatGPT."
+          title="RoutineLog Reference"
+          subtitle="Screens, use cases, technical notes and change requests."
           icon="edit"
           onPress={() => router.push('/request-changes')}
         />

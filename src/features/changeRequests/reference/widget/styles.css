@@ -585,3 +585,15 @@ main {
     font-size: 16px;
   }
 }
+
+.status.optional .shape {
+  border: 1.7px dashed #9276cf;
+  background: transparent;
+}
+.status[data-state='done'] .shape {
+  background: #2eae79;
+  border-color: #2eae79;
+}
+.widget {
+  background: #f7f8fa;
+}

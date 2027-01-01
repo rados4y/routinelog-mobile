@@ -77,9 +77,14 @@ export function GuideView({ initialDraft }: { initialDraft: ChangeDraft }) {
         source={source}
         onMessage={(event) => void onMessage(event)}
         style={{ flex: 1, backgroundColor: colors.background }}
-        originWhitelist={['https://routinelog.local', 'about:blank']}
+        originWhitelist={[
+          'https://routinelog.local',
+          'about:blank',
+          'about:srcdoc',
+        ]}
         onShouldStartLoadWithRequest={(request) =>
           request.url === 'about:blank' ||
+          request.url === 'about:srcdoc' ||
           request.url === 'https://routinelog.local/'
         }
         javaScriptCanOpenWindowsAutomatically={false}

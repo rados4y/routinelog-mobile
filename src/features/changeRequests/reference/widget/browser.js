@@ -1,3 +1,4 @@
+import { categoryColors } from '../../../../theme/colors';
 import cases from './cases.json';
 
 const svg = (content, className = '') =>
@@ -59,9 +60,9 @@ function head(kind, c) {
   return `<div class="section-head ${kind}">${icons[kind === 'routines' ? 'repeat' : 'task']}<h2>${kind === 'routines' ? 'Routines' : 'Tasks'}${tag(kind === 'routines' ? 'W2' : 'W4')}</h2><span class="count">${done}/${rows.length}</span><button class="iconbutton" data-action="add-${kind}" aria-label="Add ${kind === 'routines' ? 'routine' : 'task'}" ${c.period === 'past' ? 'disabled' : ''}>${icons.plus}</button></div>`;
 }
 function habit(row, i, c) {
-  const [name, status = 'pending', priority, , long] = row;
+  const [name, status = 'pending', priority, , long, category = 'Sport'] = row;
   const optional = priority === 'optional' && status === 'pending';
-  return `<div class="row habit ${status === 'done' ? 'done' : ''} ${long ? 'long' : ''}"><button class="row-body" data-action="stats" data-index="${i}" aria-label="Habit statistics: ${esc(name)}"><span class="rail" style="--category:${optional ? '#9575cf' : i % 2 ? '#549ac9' : '#d68b48'}"></span>${optional ? icons.diamond : ''}<span class="name">${esc(name)}</span></button><button class="status" data-state="${status}" data-action="habit-status" data-index="${i}" aria-label="${esc(name)}: ${status}" ${c.period ? 'disabled' : ''}><span class="shape">${status === 'done' ? icons.check : status === 'missed' ? '×' : status === 'skipped' ? '−' : ''}</span></button></div>`;
+  return `<div class="row habit ${status === 'done' ? 'done' : ''} ${long ? 'long' : ''}"><button class="row-body" data-action="stats" data-index="${i}" aria-label="Habit statistics: ${esc(name)}"><span class="rail" style="--category:${categoryColors[category]}"></span><span class="name">${esc(name)}</span></button><button class="status ${optional ? 'optional' : ''}" data-state="${status}" data-action="habit-status" data-index="${i}" aria-label="${esc(name)}: ${status}" ${c.period ? 'disabled' : ''}><span class="shape">${status === 'done' ? icons.check : status === 'missed' ? '×' : status === 'skipped' ? '−' : ''}</span></button></div>`;
 }
 function task(t, i, c) {
   return `<div class="row task ${t.done ? 'done' : ''} ${t.late && !t.done ? 'late-row' : ''} ${t.long ? 'long' : ''}" data-task-id="${esc(t.id)}" data-due-date="${t.date}"><button class="row-body" data-action="edit-task" data-index="${i}" aria-label="Edit task: ${esc(t.name)}"><span class="name">${esc(t.name)}</span></button>${t.late && !t.done ? `<span class="late">${icons.clock}${t.late}d late</span>` : ''}<button class="status" data-action="task-status" data-index="${i}" aria-label="${esc(t.name)}: ${t.done ? 'done' : 'pending'}" ${c.period ? 'disabled' : ''}><span class="shape">${t.done ? icons.check : ''}</span></button></div>`;
@@ -161,7 +162,7 @@ function render() {
           .filter((c) => c.group === i)
           .map(
             (c) =>
-              `<article class="case" id="${c.id}"><h3><span class="case-id">${c.id}</span>${c.title}</h3><div class="stage">${widget(c)}</div><p class="case-caption">${c.caption}</p><p class="small-note">widget-compact-r2 · mockup only · W1 header / W2 habits / W4 tasks / W3 note</p></article>`,
+              `<article class="case" id="${c.id}"><h3><span class="case-id">${c.id}</span>${c.title}</h3><div class="stage">${widget(c)}</div><p class="case-caption">${c.caption}</p><p class="small-note">Current reference · mockup only · W1 header / W2 habits / W4 tasks / W3 note</p></article>`,
           )
           .join('')}</div></section>`,
     )

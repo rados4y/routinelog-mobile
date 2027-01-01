@@ -3,12 +3,12 @@
     "id": "W01",
     "group": 0,
     "title": "Required, optional, done and skipped",
-    "caption": "Required is the plain round control. Only optional pending habits get a purple diamond and rail. ✓ means done; − means skipped. These words below the widget are review notes, not extra UI labels.",
+    "caption": "Left rails always show category. Solid grey circle = required pending; dashed purple circle = optional pending; green check = done; amber minus = skipped; red cross = not done. Tasks use square checkboxes.",
     "routines": [
-      ["Daily rehub", "pending"],
-      ["Mobility 15 min", "pending", "optional"],
-      ["Take medicine", "done"],
-      ["Read 10 pages", "skipped"]
+      ["Daily rehub", "pending", null, null, null, "Sport"],
+      ["Mobility 15 min", "pending", "optional", null, null, "Sport"],
+      ["Take medicine", "done", null, null, null, "Zdrowie"],
+      ["Read 10 pages", "skipped", null, null, null, "Rozwój"]
     ],
     "tasks": []
   },
@@ -17,7 +17,7 @@
     "group": 0,
     "title": "Habit name opens statistics",
     "caption": "Tap the habit name to open its own statistics view in the app. Status changes remain on the separate circle.",
-    "routines": [["Daily rehub", "pending", null, false]],
+    "routines": [["Daily rehub", "pending", null, false, null, "Sport"]],
     "tasks": [],
     "note": "Keep the movements slow.",
     "appScreen": "stats"
@@ -30,9 +30,9 @@
     "date": "Wed 30 Dec",
     "period": "past",
     "routines": [
-      ["Daily rehub", "missed"],
-      ["Mobility 15 min", "pending", "optional"],
-      ["Take medicine", "done"]
+      ["Daily rehub", "missed", null, null, null, "Sport"],
+      ["Mobility 15 min", "pending", "optional", null, null, "Sport"],
+      ["Take medicine", "done", null, null, null, "Zdrowie"]
     ],
     "tasks": []
   },
@@ -44,8 +44,8 @@
     "date": "Fri 1 Jan",
     "period": "future",
     "routines": [
-      ["Daily rehub", "pending"],
-      ["Mobility 15 min", "pending", "optional"]
+      ["Daily rehub", "pending", null, null, null, "Sport"],
+      ["Mobility 15 min", "pending", "optional", null, null, "Sport"]
     ],
     "tasks": [
       {
@@ -58,7 +58,7 @@
     "group": 1,
     "title": "Task pending, overdue and completed",
     "caption": "Tasks have square checkboxes and no habit category rail. Overdue tasks keep an amber days-late badge. A task completed on its own due date stays visible with a green check.",
-    "routines": [["Daily rehub", "pending"]],
+    "routines": [["Daily rehub", "pending", null, null, null, "Sport"]],
     "tasks": [
       {
         "name": "Call the garage",
@@ -78,7 +78,7 @@
     "group": 1,
     "title": "Tap unfinished task: edit overlay",
     "caption": "The task text opens its prefilled edit overlay immediately. Save edits the same task and preserves its due date; no Postpone action is shown.",
-    "routines": [["Daily rehub", "done"]],
+    "routines": [["Daily rehub", "done", null, null, null, "Sport"]],
     "tasks": [
       {
         "name": "Call the garage",
@@ -95,7 +95,7 @@
     "group": 1,
     "title": "Tap completed task: edit overlay",
     "caption": "A completed task is editable in the same overlay. Editing text keeps the task completed and preserves its original date.",
-    "routines": [["Daily rehub", "done"]],
+    "routines": [["Daily rehub", "done", null, null, null, "Sport"]],
     "tasks": [
       {
         "name": "Test",
@@ -110,8 +110,8 @@
     "title": "No tasks at all",
     "caption": "The Tasks heading and + remain. “No tasks” uses a small single line rather than a tall empty card, so adding a task is obvious without wasting vertical space.",
     "routines": [
-      ["Daily rehub", "pending"],
-      ["Take medicine", "done"]
+      ["Daily rehub", "pending", null, null, null, "Sport"],
+      ["Take medicine", "done", null, null, null, "Zdrowie"]
     ],
     "tasks": []
   },
@@ -120,7 +120,7 @@
     "group": 2,
     "title": "Carried task completed: today",
     "caption": "After completing an overdue task, it disappears from later-day lists. It is not replaced by a duplicate completed task on today. Its original-date record is shown in W11.",
-    "routines": [["Daily rehub", "done"]],
+    "routines": [["Daily rehub", "done", null, null, null, "Sport"]],
     "tasks": [],
     "note": "Garage appointment confirmed."
   },
@@ -169,7 +169,7 @@
     "group": 3,
     "title": "Tap note: edit overlay",
     "caption": "Tap the note preview or pencil to open the existing note immediately. Save updates that date’s note; Enter inserts a line.",
-    "routines": [["Daily rehub", "done"]],
+    "routines": [["Daily rehub", "done", null, null, null, "Sport"]],
     "tasks": [],
     "note": "Ask physio about knee exercises.",
     "composer": "note"
@@ -179,7 +179,7 @@
     "group": 3,
     "title": "Add task: launcher overlay",
     "caption": "Tasks + opens a description-only overlay for the displayed day. Enter/Done or Save creates one task and returns to the widget.",
-    "routines": [["Daily rehub", "done"]],
+    "routines": [["Daily rehub", "done", null, null, null, "Sport"]],
     "tasks": [],
     "composer": "task"
   },
@@ -188,7 +188,7 @@
     "group": 3,
     "title": "Add or edit note: launcher overlay",
     "caption": "Tap the note or +/pencil to edit the same date-bound note. Newlines are supported; Save persists and closes. Discarding typed text requires confirmation.",
-    "routines": [["Daily rehub", "done"]],
+    "routines": [["Daily rehub", "done", null, null, null, "Sport"]],
     "tasks": [],
     "note": "Ask physio about knee exercises.",
     "composer": "note"
@@ -199,13 +199,13 @@
     "title": "Many items: one scrolling list",
     "caption": "The date header stays fixed. All sections share one vertical scroll; there are no tabs. Scroll this preview to reach Tasks and the daily note without resizing the widget.",
     "routines": [
-      ["Daily rehub", "done"],
-      ["Drink water", "pending"],
-      ["Mobility 15 min", "pending", "optional"],
-      ["Read 10 pages", "pending"],
-      ["Take medicine", "done"],
-      ["Water the plants", "pending"],
-      ["Call parents", "pending", "optional"]
+      ["Daily rehub", "done", null, null, null, "Sport"],
+      ["Drink water", "pending", null, null, null, "Sport"],
+      ["Mobility 15 min", "pending", "optional", null, null, "Sport"],
+      ["Read 10 pages", "pending", null, null, null, "Rozwój"],
+      ["Take medicine", "done", null, null, null, "Zdrowie"],
+      ["Water the plants", "pending", null, null, null, "Sport"],
+      ["Call parents", "pending", "optional", null, null, "Sport"]
     ],
     "tasks": [
       {
@@ -232,7 +232,8 @@
         "pending",
         null,
         false,
-        true
+        true,
+        "Sport"
       ]
     ],
     "tasks": [
@@ -264,7 +265,7 @@
     "caption": "The new W1.openDay button opens Today on the widget’s selected date, including past and future dates. It does not mark any item completed.",
     "date": "Wed 30 Dec",
     "period": "past",
-    "routines": [["Daily rehub", "missed"]],
+    "routines": [["Daily rehub", "missed", null, null, null, "Sport"]],
     "tasks": [
       {
         "name": "Collect the prescription"
@@ -278,7 +279,7 @@
     "group": 5,
     "title": "Task save fails: draft stays",
     "caption": "A failed edit retains the full text in the overlay. Retry writes the same task once. Close confirms discarding edits. No Postpone button.",
-    "routines": [["Daily rehub", "done"]],
+    "routines": [["Daily rehub", "done", null, null, null, "Sport"]],
     "tasks": [
       {
         "name": "Call the garage",
