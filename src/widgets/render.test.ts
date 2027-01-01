@@ -8,7 +8,7 @@ import { TodayWidget } from './TodayWidget';
 import { todayWidgetModel } from './model';
 import { routine } from '../test/fixtures';
 import { createTask } from '../domain/task';
-import { suggestionColor, suggestionPath } from '../theme/suggestion';
+import { statusPalette } from '../theme/habitStatus';
 import { categoryColors } from '../theme/colors';
 import { createLog } from '../domain/log';
 
@@ -55,7 +55,7 @@ describe('native widget rendering', () => {
       );
       const props = widgetProps(tree);
       expect(props.filter((p) => p.clickAction === 'section')).toHaveLength(0);
-      expect(props.find((p) => p.backgroundColor === '#f1f1f1')).toMatchObject({
+      expect(props.find((p) => p.backgroundColor === '#f7f8fa')).toMatchObject({
         height,
       });
       const lists = widgetNodes(tree).filter(
@@ -86,80 +86,35 @@ describe('native widget rendering', () => {
       expect(props.some((p) => p.clickAction === 'previous_day')).toBe(true);
     }
   });
-  it('uses a purple solid line and diamond before suggested names, without written priority labels', () => {
-    const now = new Date('2026-10-17T12:00:00');
-    const must = { ...routine(), id: 'required', name: 'Required routine' };
-    const should = {
-      ...routine({ kind: 'weeklyTarget', days: [6, 7], count: 1 }),
-      id: 'suggested',
-      name: 'Suggested routine',
-    };
-    const model = todayWidgetModel([must, should], [], now);
-    const tree = buildWidgetTree(
-      createElement(TodayWidget, { model, height: 500 }),
-    );
-    const props = widgetProps(tree);
-    expect(model.items.find((item) => item.id === must.id)?.color).toBe(
-      categoryColors[must.category],
-    );
-    expect(model.items.find((item) => item.id === should.id)?.color).toBe(
-      suggestionColor,
-    );
-    const optionalRow = widgetNodes(tree).find(
-      (node) =>
-        typeof node.props === 'object' &&
-        node.props !== null &&
-        'accessibilityLabel' in node.props &&
-        node.props.accessibilityLabel === `Open routine: ${should.name}`,
-    );
-    const content = widgetProps(optionalRow!);
-    expect(
-      content.some(
-        (item) => item.width === 3 && item.backgroundColor === suggestionColor,
-      ),
-    ).toBe(true);
-    const diamondIndex = content.findIndex(
-      (item) =>
-        typeof item.svgString === 'string' &&
-        item.svgString.includes(suggestionPath),
-    );
-    expect(diamondIndex).toBeGreaterThan(-1);
-    expect(diamondIndex).toBeLessThan(
-      content.findIndex((item) => item.text === should.name),
-    );
-    expect(
-      props.filter(
-        (item) =>
-          typeof item.svgString === 'string' &&
-          item.svgString.includes(suggestionPath),
-      ),
-    ).toHaveLength(1);
-    const text = props
-      .map((item) => item.text)
-      .filter((value): value is string => typeof value === 'string');
-    expect(text).toContain(must.name);
-    expect(text).toContain(should.name);
-    expect(text.some((value) => /^(Must|Should)\b/.test(value))).toBe(false);
-    expect(model.addTaskUrl).toBe(
-      'routinelog-composer://compose?kind=task&date=2026-10-17',
-    );
-  });
-  it('restores category colours and removes the suggestion mark after a result or when a weekly goal becomes required', () => {
+  it('keeps category rails invariant and uses dashed purple circles only for pending optional habits', () => {
     const now = new Date('2026-10-17T12:00:00');
     const habit = routine({ kind: 'weeklyTarget', days: [6, 7], count: 1 });
-    for (const status of ['done', 'skipped', 'missed'] as const) {
-      const log = createLog(habit, '2026-10-17', status, now);
-      const model = todayWidgetModel([habit], [log], now);
+    for (const status of ['pending', 'done', 'skipped', 'missed'] as const) {
+      const model = todayWidgetModel(
+        [habit],
+        status === 'pending'
+          ? []
+          : [createLog(habit, '2026-10-17', status, now)],
+        now,
+      );
       expect(model.items[0]?.color).toBe(categoryColors[habit.category]);
       const props = widgetProps(
         buildWidgetTree(createElement(TodayWidget, { model, height: 500 })),
       );
+      const svg = props
+        .map((p) => p.svgString)
+        .filter((value): value is string => typeof value === 'string')
+        .join('');
+      expect(svg.includes('stroke-dasharray="3 3"')).toBe(status === 'pending');
+      expect(svg).toContain('<circle');
+      expect(svg).toContain(
+        status === 'pending' ? statusPalette.optional : statusPalette[status],
+      );
+      const texts = props
+        .map((p) => p.text)
+        .filter((value): value is string => typeof value === 'string');
       expect(
-        props.some(
-          (item) =>
-            typeof item.svgString === 'string' &&
-            item.svgString.includes(suggestionPath),
-        ),
+        texts.some((value) => /^(Must|Should|Required|Optional)\b/.test(value)),
       ).toBe(false);
     }
     const required = todayWidgetModel(
@@ -167,24 +122,33 @@ describe('native widget rendering', () => {
       [],
       new Date('2026-10-18T12:00:00'),
     );
-    expect(required.items[0]).toMatchObject({
-      priority: 'must',
-      color: categoryColors[habit.category],
-    });
+    const props = widgetProps(
+      buildWidgetTree(
+        createElement(TodayWidget, { model: required, height: 500 }),
+      ),
+    );
+    expect(required.items[0]?.priority).toBe('must');
+    expect(
+      props.some(
+        (p) =>
+          typeof p.svgString === 'string' &&
+          p.svgString.includes('stroke-dasharray'),
+      ),
+    ).toBe(false);
   });
-  it('expands items to Edit in app and offers postpone only for unfinished tasks today', () => {
+  it('opens the displayed day, statistics and editing overlays directly, without expanded actions or Postpone', () => {
     const now = new Date(2026, 10, 4, 12);
     const task = createTask('one-off', '2026-11-04', 'Buy bread', now);
     for (const date of ['2026-11-03', '2026-11-04', '2026-11-05']) {
+      const model = todayWidgetModel(
+        [routine()],
+        [],
+        now,
+        date,
+        [{ date, content: 'A note' }],
+        [{ ...task, date }],
+      );
       for (const height of [110, 145, 260, 420]) {
-        const model = todayWidgetModel(
-          [],
-          [],
-          now,
-          date,
-          [],
-          [{ ...task, date }],
-        );
         const props = widgetProps(
           buildWidgetTree(
             createElement(TodayWidget, {
@@ -199,20 +163,31 @@ describe('native widget rendering', () => {
           ),
         );
         expect(
-          props.find((p) => p.accessibilityLabel === 'Edit in app'),
+          props.find((p) => p.accessibilityLabel === `Open ${date} in app`),
+        ).toMatchObject({
+          clickAction: 'OPEN_URI',
+          clickActionData: { uri: model.openDayUrl },
+        });
+        expect(
+          props.some(
+            (p) =>
+              p.clickAction === 'expand' ||
+              p.clickAction === 'task_postpone' ||
+              p.clickAction === 'task_undo_postpone',
+          ),
+        ).toBe(false);
+        expect(
+          props.find((p) => p.accessibilityLabel === 'Open task: Buy bread'),
         ).toMatchObject({
           clickAction: 'OPEN_URI',
           clickActionData: { uri: model.tasks[0]!.openUrl },
         });
-        expect(props.some((p) => p.clickAction === 'task_postpone')).toBe(
-          date === '2026-11-04',
-        );
         expect(
-          props.filter((p) => p.accessibilityLabel === 'Previous day'),
-        ).toHaveLength(1);
-        expect(
-          props.filter((p) => p.accessibilityLabel === 'Next day'),
-        ).toHaveLength(1);
+          props.find((p) => p.accessibilityLabel === 'Open daily note: A note'),
+        ).toMatchObject({
+          clickAction: 'OPEN_URI',
+          clickActionData: { uri: model.note.openUrl },
+        });
       }
     }
   });
@@ -244,8 +219,8 @@ describe('native widget rendering', () => {
           (item) => item.accessibilityLabel === 'Open task: Buy bread',
         ),
       ).toMatchObject({
-        clickAction: 'expand',
-        clickActionData: { ...model.navigation, kind: 'task', id: task.id },
+        clickAction: 'OPEN_URI',
+        clickActionData: { uri: model.tasks[0]!.openUrl },
       });
       expect(
         props.find((item) => item.clickAction === 'task_toggle'),
@@ -286,8 +261,8 @@ describe('native widget rendering', () => {
       const props = widgetProps(
         buildWidgetTree(createElement(TodayWidget, { model, height })),
       );
-      expect(props.find((p) => p.text === 'Overdue · 2 Nov')).toMatchObject({
-        color: '#a46608',
+      expect(props.find((p) => p.text === '2d late')).toMatchObject({
+        color: '#975f0a',
       });
       expect(props.find((p) => p.clickAction === 'task_toggle')).toMatchObject({
         clickActionData: {
@@ -299,7 +274,7 @@ describe('native widget rendering', () => {
       });
       expect(
         props.find((p) => p.accessibilityLabel === 'Open task: Late task'),
-      ).toMatchObject({ clickAction: 'expand' });
+      ).toMatchObject({ clickAction: 'OPEN_URI' });
     }
     const done = todayWidgetModel(
       [],
@@ -342,7 +317,7 @@ describe('native widget rendering', () => {
             }),
           );
           const props = widgetProps(tree);
-          const panel = props.find((p) => p.backgroundColor === '#f1f1f1');
+          const panel = props.find((p) => p.backgroundColor === '#f7f8fa');
           expect(panel).toMatchObject({ height });
         }
       }
@@ -390,8 +365,8 @@ describe('native widget rendering', () => {
     expect(
       props.find((p) => p.accessibilityLabel === `Open routine: ${r.name}`),
     ).toMatchObject({
-      clickAction: 'expand',
-      clickActionData: { ...model.navigation, kind: 'routine', id: r.id },
+      clickAction: 'OPEN_URI',
+      clickActionData: { uri: model.items[0]!.openUrl },
     });
     expect(props.find((p) => p.clickAction === 'cycle')).toMatchObject({
       clickActionData: model.items[0]!.click,
@@ -401,8 +376,8 @@ describe('native widget rendering', () => {
         (p) => p.accessibilityLabel === 'Open daily note: Remember this day',
       ),
     ).toMatchObject({
-      clickAction: 'expand',
-      clickActionData: { ...model.navigation, kind: 'note', id: 'note' },
+      clickAction: 'OPEN_URI',
+      clickActionData: { uri: model.note.openUrl },
     });
     for (const height of [110, 145, 260]) {
       expect(() =>

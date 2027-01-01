@@ -1,3 +1,7 @@
+import { alignmentReview } from '../reference/alignment';
+import { referenceCases } from '../reference/scenarios';
+import { technicalNotes } from '../reference/technical';
+import { statusSvg } from '../../../theme/habitStatus';
 import { screens, findScreen } from '../catalog';
 import {
   addRequestedChange,
@@ -8,6 +12,7 @@ import {
 } from '../model';
 // The build injects only bundled reference images; the page makes no network requests.
 declare const GUIDE_IMAGES: Record<string, string>;
+declare const WIDGET_REFERENCE: string;
 declare const window: Window & {
   ReactNativeWebView?: { postMessage(message: string): void };
 };
@@ -40,6 +45,10 @@ const change = byId<HTMLTextAreaElement>('change');
 const constraints = byId<HTMLTextAreaElement>('constraints');
 const prompt = byId<HTMLTextAreaElement>('prompt');
 const error = byId('error');
+let mode: 'browse' | 'request' | 'technical' =
+  state.items.length || state.entry ? 'request' : 'browse';
+let selectedCase = '';
+let widgetLoaded = false;
 function send(type: 'draft' | 'copy') {
   const message = { channel, type, draft: state };
   if (boot.host === 'native')
@@ -82,12 +91,91 @@ function render() {
   byId('screen-logic').textContent = screen.logic;
   byId('section-name').textContent = `${section.id} · ${section.name}`;
   byId('section-logic').textContent = section.logic;
-  const image = screen.image ? GUIDE_IMAGES[screen.image] : undefined;
+  const cases = referenceCases[screen.id] ?? [];
+  const activeCase = cases.find((item) => item.id === selectedCase) ?? cases[0];
+  const caseSelect = byId<HTMLSelectElement>('use-case');
+  caseSelect.replaceChildren(
+    ...cases.map((item) => {
+      const option = document.createElement('option');
+      option.value = item.id;
+      option.textContent = `${item.id} · ${item.name}`;
+      return option;
+    }),
+  );
+  caseSelect.hidden = !cases.length;
+  byId('use-case-label').hidden = !cases.length;
+  if (activeCase) caseSelect.value = activeCase.id;
+  byId('case-title').textContent = activeCase
+    ? `${activeCase.id} · ${activeCase.name}`
+    : 'Widget interactive use cases';
+  byId('case-logic').textContent =
+    activeCase?.logic ??
+    '24 named cases below cover statuses, direct actions, dates, task editing, notes, errors and stale links. Click the sample controls; no real records are changed.';
+  const symbol = byId('case-symbol');
+  symbol.replaceChildren();
+  symbol.hidden = !activeCase?.status;
+  if (activeCase?.status) {
+    // Only the shared, constant SVG renderer supplies markup; user text uses textContent.
+    symbol.innerHTML = statusSvg(activeCase.status, {
+      task: activeCase.task,
+      optional: activeCase.optional,
+      overdue: activeCase.overdue,
+    });
+    const label = document.createElement('span');
+    label.textContent = activeCase.task
+      ? 'Task status'
+      : activeCase.optional
+        ? 'Optional habit'
+        : 'Habit status';
+    symbol.append(label);
+  }
+  const imageName = activeCase?.image ?? screen.image;
+  const image = imageName ? GUIDE_IMAGES[imageName] : undefined;
+  byId('case-coverage').textContent =
+    screen.id === 'W'
+      ? '24 interactive sample-data mockups below. These are not Android launcher captures.'
+      : activeCase?.status
+        ? 'Shared app/widget status symbol. The reference capture shows the overall screen; it may include other states.'
+        : activeCase?.image
+          ? 'Reference capture for this workflow. Read the case logic for variations.'
+          : 'Behavior case; no separate state-specific capture yet. A future change affecting it must add a visual before approval.';
+  const parts = byId('components');
+  parts.replaceChildren();
+  for (const part of section.parts) {
+    const control = button(part.id, () => {
+      mode = 'request';
+      const entry = `In ${part.id}, ${state.entry}`;
+      if (entry.length > 2000) {
+        render();
+        showError(
+          'Your draft is full. Shorten it before adding a component name; your text has been kept.',
+        );
+        change.focus();
+        return;
+      }
+      state = { ...state, entry };
+      render();
+      save();
+      change.focus();
+    });
+    control.title = part.name;
+    control.setAttribute('aria-label', `${part.id}: ${part.name}`);
+    parts.append(control);
+  }
+  const widgetFrame = byId<HTMLIFrameElement>('widget-cases');
+  widgetFrame.hidden = screen.id !== 'W';
+  if (screen.id === 'W' && !widgetLoaded) {
+    widgetFrame.srcdoc = WIDGET_REFERENCE;
+    widgetLoaded = true;
+  }
+
   byId('reference').hidden = !image;
   if (image) {
     byId<HTMLImageElement>('screen-image').src = image;
     byId<HTMLImageElement>('screen-image').alt =
-      `${screen.name} reference layout`;
+      screen.id === 'W'
+        ? 'Widget source rendering: browser approximation of native primitives'
+        : `${screen.name} reference layout`;
   }
   const sections = byId('sections');
   sections.replaceChildren();
@@ -156,8 +244,20 @@ function render() {
     article.append(heading, text, actions);
     items.append(article);
   });
-  byId('composer').hidden = state.view === 'review';
-  byId('review').hidden = state.view !== 'review';
+  byId('composer').hidden =
+    mode === 'technical' || (mode === 'request' && state.view === 'review');
+  byId('review').hidden = mode !== 'request' || state.view !== 'review';
+  byId('technical').hidden = mode !== 'technical';
+  for (const element of document.querySelectorAll<HTMLElement>(
+    '[data-request-only]',
+  ))
+    element.hidden = mode !== 'request';
+  byId('browse-mode').setAttribute('aria-pressed', String(mode === 'browse'));
+  byId('request-mode').setAttribute('aria-pressed', String(mode === 'request'));
+  byId('technical-mode').setAttribute(
+    'aria-pressed',
+    String(mode === 'technical'),
+  );
   if (state.view === 'review')
     prompt.value = generateChangePrompt(state, boot.appVersion ?? 'unknown');
 }
@@ -168,6 +268,7 @@ for (const screen of screens) {
   screenSelect.append(option);
 }
 screenSelect.onchange = () => {
+  selectedCase = '';
   const screen = findScreen(screenSelect.value)!;
   state = {
     ...state,
@@ -281,6 +382,39 @@ byId('copy').onclick = async () => {
 window.addEventListener('guide-copy-result', (event) =>
   copied(Boolean((event as CustomEvent<{ success: boolean }>).detail.success)),
 );
+byId<HTMLSelectElement>('use-case').onchange = (event) => {
+  selectedCase = (event.target as HTMLSelectElement).value;
+  render();
+};
+for (const [id, value] of [
+  ['browse-mode', 'browse'],
+  ['request-mode', 'request'],
+  ['technical-mode', 'technical'],
+] as const)
+  byId(id).onclick = () => {
+    mode = value;
+    render();
+  };
+for (const note of [
+  {
+    title: alignmentReview.title,
+    body: [
+      alignmentReview.method,
+      alignmentReview.corrections,
+      ...alignmentReview.views.map(([name, result]) => `${name}: ${result}`),
+      alignmentReview.limits,
+    ].join('\n\n'),
+  },
+  ...technicalNotes,
+]) {
+  const details = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = note.title;
+  const body = document.createElement('p');
+  body.textContent = note.body;
+  details.append(summary, body);
+  byId('technical').append(details);
+}
 render();
 if (storageFailed)
   byId('saved').textContent =

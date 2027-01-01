@@ -195,3 +195,46 @@ describe('today widget projection and actions', () => {
     expect(await repos.logs.list()).toEqual([]);
   });
 });
+
+describe('direct widget destinations', () => {
+  it('separates the displayed day from an overdue task assignment and links text to its editor, never a status action', async () => {
+    const { createTask } = await import('../domain/task');
+    const { parseQuickEntryUri } = await import('../features/quickEntry/model');
+    const task = createTask(
+      'task/with & symbols',
+      '2026-11-02',
+      'Private text',
+      clock(),
+    );
+    const r = routine();
+    const model = todayWidgetModel(
+      [r],
+      [],
+      clock(),
+      today,
+      [{ date: today, content: 'Private note' }],
+      [task],
+    );
+    expect(new URL(model.openDayUrl).searchParams.get('focus')).toBe('day');
+    expect(new URL(model.openDayUrl).searchParams.get('date')).toBe(today);
+    expect(new URL(model.items[0]!.openUrl).searchParams.get('focus')).toBe(
+      'routine-stats',
+    );
+    expect(parseQuickEntryUri(model.tasks[0]!.openUrl)).toEqual({
+      kind: 'task',
+      date: task.date,
+      taskId: task.id,
+    });
+    expect(parseQuickEntryUri(model.note.openUrl)).toEqual({
+      kind: 'note',
+      date: today,
+    });
+    expect(model.tasks[0]!.click).toMatchObject({
+      date: today,
+      taskDate: task.date,
+      expectedDone: false,
+    });
+    for (const uri of [model.tasks[0]!.openUrl, model.note.openUrl])
+      expect(uri).not.toContain('Private');
+  });
+});

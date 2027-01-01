@@ -98,7 +98,7 @@ test('closing a typed composer confirms discard, and failed saves retain text fo
   );
   await input.press('Enter');
   await expect(composer).toHaveCount(0);
-  await page.goto('/widget-open?focus=note&date=2026-11-03');
+  await page.goto('/widget-open?focus=day&date=2026-11-03');
   await expect(
     page.getByRole('button', {
       name: 'Edit task: Keep this text',
@@ -139,4 +139,82 @@ test('invalid links cannot write, and a deliberate note clear is confirmed', asy
   await expect(composer).toHaveCount(0);
   await page.goto('/notes');
   await expect(page.getByTestId('note-entry-2026-11-02')).toHaveCount(0);
+});
+
+test('existing task overlay edits a completed historical record, preserving date and Done without a duplicate', async ({
+  page,
+}) => {
+  await openApp(page, '/compose?kind=task&date=2026-11-02');
+  const composer = page.getByTestId('quick-composer');
+  const input = composer.getByRole('textbox', {
+    name: 'Task description',
+    exact: true,
+  });
+  await input.fill('Original task');
+  await input.press('Enter');
+  await page
+    .getByRole('checkbox', { name: 'Task status: Original task', exact: true })
+    .click();
+  const record = await page.evaluate(() => {
+    const key = Object.keys(localStorage).find((key) =>
+      key.startsWith('@routinelog/v1/task/'),
+    )!;
+    return JSON.parse(localStorage.getItem(key)!).data as {
+      id: string;
+      date: string;
+      done: boolean;
+    };
+  });
+  await page.clock.setSystemTime(new Date('2026-11-03T12:00:00Z'));
+  await page.goto(
+    `/compose?kind=task&date=${record.date}&taskId=${encodeURIComponent(record.id)}`,
+  );
+  await expect(input).toHaveValue('Original task');
+  await expect(composer.getByRole('button', { name: /Postpone/ })).toHaveCount(
+    0,
+  );
+  await input.fill('Edited completed task');
+  await input.press('Enter');
+  await expect(composer).toHaveCount(0);
+  await page.goto('/widget-open?focus=day&date=2026-11-02');
+  await expect(
+    page.getByRole('checkbox', {
+      name: 'Task status: Edited completed task',
+      exact: true,
+    }),
+  ).toBeChecked();
+  await page.goto('/widget-open?focus=day&date=2026-11-03');
+  await expect(
+    page.getByRole('button', {
+      name: 'Edit task: Edited completed task',
+      exact: true,
+    }),
+  ).toHaveCount(0);
+  const saved = await page.evaluate(() =>
+    Object.keys(localStorage)
+      .filter((key) => key.startsWith('@routinelog/v1/task/'))
+      .map(
+        (key) =>
+          JSON.parse(localStorage.getItem(key)!).data as {
+            id: string;
+            date: string;
+            done: boolean;
+            description: string;
+          },
+      ),
+  );
+  expect(saved).toHaveLength(1);
+  expect(saved[0]).toMatchObject({
+    id: record.id,
+    date: record.date,
+    done: record.done,
+    description: 'Edited completed task',
+  });
+  await page.goto(`/compose?kind=task&date=${record.date}&taskId=deleted`);
+  await expect(composer.getByRole('alert')).toContainText(
+    'no longer available',
+  );
+  await expect(
+    composer.getByRole('button', { name: 'Save task', exact: true }),
+  ).toBeDisabled();
 });

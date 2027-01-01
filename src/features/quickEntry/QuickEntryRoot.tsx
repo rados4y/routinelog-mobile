@@ -2,12 +2,12 @@ import { Component, useEffect, type ReactNode } from 'react';
 import { BackHandler, Text, View, ActivityIndicator } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useRoutines } from '../../store/useRoutines';
-import { parseQuickEntryUri } from './model';
+import { canOpenQuickEntry, parseQuickEntryUri } from './model';
+import { composerKey } from './store';
 import { ComposerCard } from './ComposerCard';
 import { ComposerFrame } from './ComposerFrame';
 import { Button } from '../../components/Button';
 import { colors, common } from '../../theme';
-import { localDate } from '../../domain/dates';
 
 const close = () => BackHandler.exitApp();
 export function QuickEntryRoot({ initialUri = '' }: { initialUri?: string }) {
@@ -48,18 +48,13 @@ function NativeComposer({ initialUri }: { initialUri: string }) {
   const error = useRoutines((state) => state.error);
   const load = useRoutines((state) => state.load);
   const entry = parseQuickEntryUri(initialUri);
-  const valid =
-    entry !== null && (entry.kind === 'note' || entry.date >= localDate());
+  const valid = entry !== null && canOpenQuickEntry(entry);
   useEffect(() => {
     if (valid && !ready) void load();
   }, [load, ready, valid]);
   if (valid && ready)
     return (
-      <ComposerCard
-        key={`${entry.kind}:${entry.date}`}
-        entry={entry}
-        onClose={close}
-      />
+      <ComposerCard key={composerKey(entry)} entry={entry} onClose={close} />
     );
   return (
     <ComposerFrame onClose={close}>

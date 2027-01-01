@@ -38,6 +38,7 @@ export function ComposerCard({
   }, [closeRef, session.close]);
   const input = useRef<TextInput>(null);
   const note = entry.kind === 'note';
+  const editingTask = entry.kind === 'task' && Boolean(entry.taskId);
   useEffect(() => {
     let attempts = 0;
     const focus = () => {
@@ -74,7 +75,7 @@ export function ComposerCard({
               accessibilityHint={
                 note
                   ? 'Enter adds a new line. Tap Save note to save.'
-                  : 'Press Enter or Done to add this task.'
+                  : 'Press Enter or Done to save this task.'
               }
               placeholder={note ? 'Write about your day…' : 'Task description'}
               placeholderTextColor={colors.muted}
@@ -163,8 +164,8 @@ export function ComposerCard({
           {session.confirm === 'conflict' && (
             <View style={{ gap: 6 }}>
               <Text accessibilityRole="alert" style={common.text}>
-                This note changed while you were writing. Your text has been
-                kept.
+                This {note ? 'note' : 'task'} changed while you were writing.
+                Your text has been kept.
               </Text>
               <View style={common.wrap}>
                 <Button
@@ -174,7 +175,7 @@ export function ComposerCard({
                 />
                 <Button
                   compact
-                  label="Use latest note"
+                  label={note ? 'Use latest note' : 'Use latest task'}
                   onPress={session.useLatest}
                 />
                 <Button
@@ -197,7 +198,9 @@ export function ComposerCard({
             <View style={{ flex: 1 }} />
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={note ? 'Save note' : 'Add task'}
+              accessibilityLabel={
+                note ? 'Save note' : editingTask ? 'Save task' : 'Add task'
+              }
               accessibilityState={{
                 disabled: session.saving || !session.canSubmit,
               }}

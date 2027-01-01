@@ -22,4 +22,5 @@ export const composerDrafts = new Map<
   string,
   { text: string; baseline: string }
 >();
-export const composerKey = (entry: QuickEntry) => `${entry.kind}:${entry.date}`;
+export const composerKey = (entry: QuickEntry) =>
+  `${entry.kind}:${entry.date}${entry.kind === 'task' && entry.taskId ? `:${entry.taskId}` : ''}`;

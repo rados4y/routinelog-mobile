@@ -6,7 +6,6 @@ import { categoryColors } from '../theme/colors';
 import type { DailyNote } from '../domain/note';
 import { widgetFocusUrl } from './focus';
 import { taskDelayDays, tasksForDate, type DailyTask } from '../domain/task';
-import { suggestionColor } from '../theme/suggestion';
 import { quickEntryUrl } from '../features/quickEntry/model';
 
 export const widgetName = 'RoutineLogToday';
@@ -62,15 +61,12 @@ export function todayWidgetModel(
       time: routine.reminderTime,
       status,
       priority: occurrence.priority ?? 'must',
-      color:
-        status === 'pending' && occurrence.priority === 'suggested'
-          ? suggestionColor
-          : categoryColors[routine.category],
+      color: categoryColors[routine.category],
       requiresChecklist: false,
       click: { routineId: routine.id, date, expectedStatus: status },
       checklistUrl: `routinelog://widget-action?routineId=${encodeURIComponent(routine.id)}&date=${date}&expectedStatus=${status}`,
       openUrl: widgetFocusUrl({
-        focus: 'routine',
+        focus: 'routine-stats',
         date,
         routineId: routine.id,
       }),
@@ -87,6 +83,7 @@ export function todayWidgetModel(
           ? 'Tomorrow'
           : dateLabel(date, { day: 'numeric', month: 'short' }),
     navigation: { date, viewedOn: today },
+    openDayUrl: widgetFocusUrl({ focus: 'day', date }),
     label: dateLabel(date, {
       weekday: 'short',
       day: 'numeric',
@@ -99,7 +96,11 @@ export function todayWidgetModel(
     tasks: tasksForDate(tasks, date).map((task) => ({
       ...task,
       delayDays: taskDelayDays(task, today),
-      openUrl: widgetFocusUrl({ focus: 'task', date, taskId: task.id }),
+      openUrl: quickEntryUrl({
+        kind: 'task',
+        date: task.date,
+        taskId: task.id,
+      }),
       click: {
         taskId: task.id,
         date,
@@ -117,7 +118,7 @@ export function todayWidgetModel(
       )
         .slice(0, 240)
         .join(''),
-      openUrl: widgetFocusUrl({ focus: 'note', date }),
+      openUrl: quickEntryUrl({ kind: 'note', date }),
     },
     done: items.filter((item) => item.status === 'done').length,
   };

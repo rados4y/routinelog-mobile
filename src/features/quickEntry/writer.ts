@@ -7,7 +7,11 @@ export const quickEntryWriter: QuickEntryWriter = {
     noteDraftStore.getState().drafts[date]?.content ??
     routineStore.getState().notes.find((note) => note.date === date)?.content ??
     '',
-  task: (date, text) => routineStore.getState().saveTask(date, text),
+  currentTask: (id) =>
+    routineStore
+      .getState()
+      .tasks.find((task) => task.id === id && !task.deletedAt),
+  task: (date, text, id) => routineStore.getState().saveTask(date, text, id),
   note: (date, text) => {
     // Use the existing revision-aware note queue; incoming sync cannot overwrite
     // the submitted draft and failed writes retain it for retry in the app.

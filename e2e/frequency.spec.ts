@@ -137,15 +137,13 @@ test('Today marks only suggested habits with an icon and respects completion int
   );
   const optionalRow = page.getByTestId('occurrence-preset-dog');
   const marker = optionalRow.getByTestId('suggested-priority');
-  const name = optionalRow.getByTestId('habit-name');
-  const markerBounds = await marker.boundingBox();
-  const nameBounds = await name.boundingBox();
-  expect(markerBounds!.x + markerBounds!.width).toBeLessThanOrEqual(
-    nameBounds!.x,
+  await expect(marker.locator('svg circle')).toHaveAttribute(
+    'stroke-dasharray',
+    '3 3',
   );
   await expect(optionalRow.getByTestId('habit-icon')).toHaveCSS(
     'background-color',
-    'rgb(146, 118, 207)',
+    'rgb(217, 113, 52)',
   );
   await expect(
     page.getByTestId('occurrence-preset-parents').getByTestId('habit-icon'),
@@ -242,7 +240,7 @@ test('selected-day weekly target is Should on Saturday, Must on Sunday, and rest
   await expect(row.getByTestId('suggested-priority')).toBeVisible();
   await expect(row.getByTestId('habit-icon')).toHaveCSS(
     'background-color',
-    'rgb(146, 118, 207)',
+    requiredTint,
   );
   await row.getByRole('checkbox').click();
   await expect(row.getByRole('checkbox')).toBeChecked();

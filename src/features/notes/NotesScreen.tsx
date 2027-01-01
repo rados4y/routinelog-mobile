@@ -1,6 +1,9 @@
 import { useState } from 'react';
-import { Text, TextInput, View, StyleSheet } from 'react-native';
+import { Text, TextInput, View, StyleSheet, Pressable } from 'react-native';
 import { HabitScreen, ToolButton } from '../../components/HabitScreen';
+import { Button } from '../../components/Button';
+import { Icon } from '../../components/Icon';
+import { useNow } from '../../utils/useNow';
 import { Sheet } from '../../components/Sheet';
 import { CalendarSheet } from '../../components/CalendarSheet';
 import { EmptyState } from '../../components/Screen';
@@ -11,6 +14,7 @@ import { colors, common } from '../../theme';
 import { DailyNoteEditor } from './DailyNoteEditor';
 
 export function NotesScreen() {
+  const today = localDate(useNow());
   const saved = useRoutines((state) => state.notes);
   const drafts = useNoteDrafts((state) => state.drafts);
   const [search, setSearch] = useState('');
@@ -40,14 +44,10 @@ export function NotesScreen() {
     <>
       <HabitScreen
         title="Notes"
+        dense
         addRoutine={false}
         tools={
           <>
-            <ToolButton
-              icon="plus"
-              label="Add today's note"
-              onPress={() => setEditing(localDate())}
-            />
             <ToolButton
               icon="calendar"
               label="Choose note date"
@@ -77,38 +77,48 @@ export function NotesScreen() {
             }
           />
         ) : (
-          notes.map((note) => (
-            <View
-              key={note.date}
-              testID={`note-entry-${note.date}`}
-              style={styles.card}
-            >
-              <View style={common.spread}>
-                <Text
-                  accessibilityRole="header"
-                  style={[common.heading, { flex: 1, fontSize: 14 }]}
-                >
-                  {dateLabel(note.date, {
-                    day: 'numeric',
-                    month: 'long',
-                    year: 'numeric',
-                  })}
+          <View style={styles.list}>
+            {notes.map((note) => (
+              <Pressable
+                key={note.date}
+                testID={`note-entry-${note.date}`}
+                style={styles.card}
+                accessibilityRole="button"
+                accessibilityLabel={`Edit note for ${note.date}`}
+                onPress={() => setEditing(note.date)}
+              >
+                <View style={[common.spread, { gap: 8 }]}>
+                  <Text
+                    accessibilityRole="header"
+                    style={[common.heading, { flex: 1 }]}
+                  >
+                    {dateLabel(note.date, {
+                      weekday: 'long',
+                      day: 'numeric',
+                      month: 'long',
+                      ...(note.date.slice(0, 4) !== today.slice(0, 4)
+                        ? { year: 'numeric' as const }
+                        : {}),
+                    })}
+                  </Text>
+                  <Icon name="edit" size={16} />
+                </View>
+                <Text numberOfLines={2} style={styles.preview}>
+                  {note.content || 'Empty note · changes not yet saved'}
                 </Text>
-                <ToolButton
-                  icon="edit"
-                  label={`Edit note for ${note.date}`}
-                  onPress={() => setEditing(note.date)}
-                />
-              </View>
-              <Text style={common.small}>
-                {dateLabel(note.date, { weekday: 'long' })}
-              </Text>
-              <Text numberOfLines={2} style={styles.preview}>
-                {note.content || 'Empty note · changes not yet saved'}
-              </Text>
-            </View>
-          ))
+              </Pressable>
+            ))}
+          </View>
         )}
+        <View style={{ alignSelf: 'flex-start' }}>
+          <Button
+            compact
+            tone="primary"
+            icon="plus"
+            label="Write today's note"
+            onPress={() => setEditing(today)}
+          />
+        </View>
       </HabitScreen>
       {editing && (
         <Sheet
@@ -147,18 +157,23 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     fontSize: 14,
   },
+  list: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 14,
+    overflow: 'hidden',
+  },
   card: {
+    minHeight: 60,
     backgroundColor: colors.panel,
     borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 14,
+    borderBottomWidth: 1,
     padding: 10,
-    gap: 6,
+    gap: 4,
   },
   preview: {
-    color: colors.text,
-    fontSize: 14,
-    lineHeight: 20,
-    paddingVertical: 6,
+    color: colors.muted,
+    fontSize: 12,
+    lineHeight: 17,
   },
 });

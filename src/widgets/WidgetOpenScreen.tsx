@@ -12,6 +12,13 @@ export function WidgetOpenScreen() {
     if (handled.current) return;
     handled.current = true;
     const parsed = widgetFocusSchema.safeParse(params);
+    if (parsed.success && parsed.data.focus === 'routine-stats') {
+      router.replace({
+        pathname: '/routine-insights',
+        params: { id: parsed.data.routineId },
+      });
+      return;
+    }
     if (parsed.success) useTodayFocus.getState().open(parsed.data);
     else useTodayFocus.getState().clear();
     // This route is replaced, so an identical warm deep link can open it again.

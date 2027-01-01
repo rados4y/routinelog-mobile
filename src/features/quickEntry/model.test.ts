@@ -12,6 +12,7 @@ const note = { kind: 'note', date: '2026-11-02' } as const;
 function writer(current = ''): QuickEntryWriter {
   return {
     currentNote: () => current,
+    currentTask: () => undefined,
     task: vi.fn().mockResolvedValue(true),
     note: vi.fn().mockResolvedValue(true),
   };
@@ -109,5 +110,75 @@ describe('quick composer entry', () => {
     expect(await saveQuickEntry(w, task, 'Text', '', false, now)).toBe('error');
     vi.mocked(w.note).mockRejectedValue(new Error('Disk unavailable'));
     expect(await saveQuickEntry(w, note, 'Text', '', false, now)).toBe('error');
+  });
+});
+
+describe('existing widget task edits', () => {
+  it('round-trips an encoded ID, prefills independently, and updates the same completed historical task', async () => {
+    const { createTask } = await import('../../domain/task');
+    const original = {
+      ...createTask('task/with & symbols', '2026-10-31', 'Original', now),
+      done: true,
+    };
+    const w = writer();
+    w.currentTask = () => original;
+    const entry = {
+      kind: 'task',
+      date: original.date,
+      taskId: original.id,
+    } as const;
+    expect(parseQuickEntryUri(quickEntryUrl(entry))).toEqual(entry);
+    expect(
+      await saveQuickEntry(
+        w,
+        entry,
+        'Edited',
+        original.description,
+        false,
+        now,
+      ),
+    ).toBe('saved');
+    expect(w.task).toHaveBeenCalledExactlyOnceWith(
+      original.date,
+      'Edited',
+      original.id,
+    );
+    expect(original.done).toBe(true);
+    expect(w.note).not.toHaveBeenCalled();
+  });
+  it('never recreates a deleted or moved task and detects concurrent description changes', async () => {
+    const { createTask } = await import('../../domain/task');
+    const entry = { kind: 'task', date: '2026-10-31', taskId: 'old' } as const;
+    const original = createTask(entry.taskId, entry.date, 'Original', now);
+    const w = writer();
+    expect(
+      await saveQuickEntry(w, entry, 'Draft', 'Original', false, now),
+    ).toBe('unavailable');
+    w.currentTask = () => ({ ...original, deletedAt: now.toISOString() });
+    expect(await saveQuickEntry(w, entry, 'Draft', 'Original', true, now)).toBe(
+      'unavailable',
+    );
+    w.currentTask = () => ({ ...original, date: '2026-11-03' });
+    expect(await saveQuickEntry(w, entry, 'Draft', 'Original', true, now)).toBe(
+      'unavailable',
+    );
+    expect(w.task).not.toHaveBeenCalled();
+    w.currentTask = () => ({
+      ...original,
+      description: 'From Notion',
+      done: true,
+    });
+    expect(
+      await saveQuickEntry(w, entry, 'Draft', 'Original', false, now),
+    ).toBe('conflict');
+    expect(w.task).not.toHaveBeenCalled();
+    expect(await saveQuickEntry(w, entry, 'Draft', 'Original', true, now)).toBe(
+      'saved',
+    );
+    expect(w.task).toHaveBeenCalledExactlyOnceWith(
+      entry.date,
+      'Draft',
+      entry.taskId,
+    );
   });
 });

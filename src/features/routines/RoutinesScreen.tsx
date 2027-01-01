@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
+import { Button } from '../../components/Button';
 import { router } from 'expo-router';
 import { HabitScreen, ToolButton } from '../../components/HabitScreen';
 import { EmptyState } from '../../components/Screen';
@@ -7,7 +8,7 @@ import { CalendarSheet } from '../../components/CalendarSheet';
 import type { Routine } from '../../domain/models';
 import { localDate } from '../../domain/dates';
 import { useRoutines } from '../../store/useRoutines';
-import { common } from '../../theme';
+import { colors, common } from '../../theme';
 import { useNow } from '../../utils/useNow';
 import { useRoutineFilter } from './useRoutineFilter';
 import { RoutineCard } from './RoutineCard';
@@ -39,6 +40,8 @@ export function RoutinesScreen() {
     <>
       <HabitScreen
         title="Routines"
+        dense
+        addRoutine={false}
         tools={
           <>
             <ToolButton
@@ -59,28 +62,46 @@ export function RoutinesScreen() {
       >
         {inactiveOnly && <Text style={common.subtitle}>Paused routines</Text>}
         {routines.length ? (
-          routines.map((routine) => (
-            <RoutineCard
-              key={routine.id}
-              routine={routine}
-              logs={logs}
-              today={today}
-              onCalendar={(date) => setCalendar({ routine, date })}
-              onInsights={() => setInsights(routine)}
-              onEdit={() =>
-                router.push({
-                  pathname: '/routine-editor',
-                  params: { id: routine.id },
-                })
-              }
-            />
-          ))
+          <View
+            style={{
+              borderWidth: 1,
+              borderColor: colors.border,
+              borderRadius: 14,
+              overflow: 'hidden',
+            }}
+          >
+            {routines.map((routine) => (
+              <RoutineCard
+                key={routine.id}
+                routine={routine}
+                logs={logs}
+                today={today}
+                onCalendar={(date) => setCalendar({ routine, date })}
+                onInsights={() => setInsights(routine)}
+                onEdit={() =>
+                  router.push({
+                    pathname: '/routine-editor',
+                    params: { id: routine.id },
+                  })
+                }
+              />
+            ))}
+          </View>
         ) : (
           <EmptyState
             title="No routines"
             description="Change filters or tap + to add a routine."
           />
         )}
+        <View style={{ alignSelf: 'flex-start' }}>
+          <Button
+            compact
+            tone="primary"
+            icon="plus"
+            label="Add routine"
+            onPress={() => router.push('/routine-editor')}
+          />
+        </View>
       </HabitScreen>
       {calendar && (
         <CalendarSheet

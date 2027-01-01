@@ -1,0 +1,19 @@
+{
+  "method": "Actual widget component and native serializer, browser approximation of Android RemoteViews",
+  "nativeDevice": false,
+  "sizes": [
+    [180, 110],
+    [260, 145],
+    [360, 260],
+    [360, 480],
+    [400, 500]
+  ],
+  "scenarioDate": "2026-10-17",
+  "images": [
+    "widget-full-source.png",
+    "widget-compact-source.png",
+    "widget-compact-scrolled-source.png",
+    "widget-small-source.png"
+  ],
+  "applicationCommit": "5e3fcc12bf84f15ff789fc8cb0a63d14fb031ebc"
+}

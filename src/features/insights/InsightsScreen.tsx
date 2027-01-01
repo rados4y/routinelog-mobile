@@ -15,6 +15,7 @@ export function InsightsScreen() {
   return (
     <HabitScreen
       title="Insights"
+      dense
       subtitle="Your last 7 days"
       addRoutine={false}
     >
@@ -37,9 +38,8 @@ export function InsightsScreen() {
           </View>
         ))}
       </View>
-      <View style={common.card}>
-        <Text style={common.heading}>Activity</Text>
-        <Text style={common.small}>Routines completed each day</Text>
+      <View style={[common.card, { padding: 12, gap: 4 }]}>
+        <Text style={common.heading}>Routine completions</Text>
         <View style={styles.chart}>
           {stats.activity.map((day) => (
             <View
@@ -48,12 +48,12 @@ export function InsightsScreen() {
               accessible
               accessibilityLabel={`${dateLabel(day.date)}: ${day.done} completed`}
             >
-              <Text style={styles.count}>{day.done}</Text>
               <View style={styles.barTrack}>
+                <Text style={styles.count}>{day.done}</Text>
                 <View
                   style={[
                     styles.bar,
-                    { height: Math.max(3, (day.done / max) * 100) },
+                    { height: Math.max(3, (day.done / max) * 72) },
                   ]}
                 />
               </View>
@@ -92,17 +92,17 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 14,
-    paddingVertical: 12,
-    paddingHorizontal: 6,
-    alignItems: 'center',
-    gap: 9,
+    padding: 10,
+    alignItems: 'flex-start',
+    gap: 2,
   },
   number: { fontSize: 25, fontWeight: '800' },
-  metricLabel: { fontSize: 10, color: colors.muted },
-  chart: { flexDirection: 'row', gap: 10, paddingTop: 20 },
-  column: { flex: 1, alignItems: 'center', gap: 10 },
+  metricLabel: { fontSize: 12, color: colors.muted },
+  chart: { flexDirection: 'row', gap: 10, paddingTop: 12 },
+  column: { flex: 1, alignItems: 'center', gap: 6 },
   barTrack: {
-    height: 100,
+    height: 94,
+    gap: 6,
     width: '100%',
     justifyContent: 'flex-end',
     alignItems: 'center',
@@ -113,6 +113,6 @@ const styles = StyleSheet.create({
     width: '75%',
     maxWidth: 34,
   },
-  count: { color: colors.text, fontSize: 12, fontWeight: '600' },
+  count: { color: colors.text, fontSize: 11, fontWeight: '500' },
   day: { color: colors.muted, fontSize: 11 },
 });

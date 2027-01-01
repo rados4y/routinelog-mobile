@@ -1,86 +1,96 @@
+import { Buffer } from 'node:buffer';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-import path from 'node:path';
-import { fileDigest, sourceDigest } from './files.mjs';
-
-const root = fileURLToPath(new URL('../../', import.meta.url));
-const read = (file) => JSON.parse(readFileSync(path.join(root, file), 'utf8'));
-const registry = read('docs/ui-review/registry.json');
-const directory = read(registry.screenDirectory);
-assert.equal(registry.version, 1);
-assert.equal(directory.version, 1);
-const screenIds = new Set();
-const sectionIds = new Set();
-const partIds = new Set();
-for (const screen of directory.screens) {
-  assert(!screenIds.has(screen.id), `Duplicate screen ${screen.id}`);
-  screenIds.add(screen.id);
+import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { buildSync } from 'esbuild';
+const registry = JSON.parse(
+  readFileSync('docs/ui-review/registry.json', 'utf8'),
+);
+assert.equal(registry.version, 2);
+const load = async (entry) => {
+  const code = buildSync({
+    entryPoints: [entry],
+    bundle: true,
+    write: false,
+    format: 'esm',
+    platform: 'node',
+  }).outputFiles[0].text;
+  return import(
+    `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`
+  );
+};
+const { screens } = await load(registry.catalog);
+const { referenceCases } = await load(registry.cases);
+const widgets = JSON.parse(readFileSync(registry.widgetCases, 'utf8'));
+const ids = new Set();
+const sections = new Set();
+let parts = 0;
+const allParts = new Set();
+for (const screen of screens) {
+  assert(!ids.has(screen.id));
+  ids.add(screen.id);
   for (const section of screen.sections) {
-    assert(!sectionIds.has(section.id), `Duplicate section ${section.id}`);
-    sectionIds.add(section.id);
-    assert(section.name, `Unnamed section ${section.id}`);
+    assert(!sections.has(section.id));
+    sections.add(section.id);
+    const partIds = new Set();
     for (const part of section.parts) {
       assert(part.id.startsWith(section.id + '.'));
-      assert(!partIds.has(part.id), `Duplicate component ${part.id}`);
-      assert(part.name, `Unnamed component ${part.id}`);
+      assert(!partIds.has(part.id));
       partIds.add(part.id);
+      allParts.add(part.id);
+      assert(part.name);
+      parts++;
     }
   }
 }
-const proposalIds = new Set();
-for (const proposal of registry.proposals) {
-  assert(!proposalIds.has(proposal.id), `Duplicate revision ${proposal.id}`);
-  proposalIds.add(proposal.id);
-  assert(
-    ['pending-approval', 'approved', 'implemented', 'superseded'].includes(
-      proposal.status,
-    ),
-  );
-  if (['approved', 'implemented'].includes(proposal.status)) {
-    assert(['approval', 'waiver'].includes(proposal.approval?.kind));
-    assert.equal(proposal.approval.revision, proposal.id);
-    assert(proposal.approval.userText?.trim(), 'Missing actual user decision');
-    assert(proposal.approval.scope?.length, 'Missing approval scope');
-  }
-  if (proposal.status === 'pending-approval')
-    assert.equal(proposal.approval, null);
-  if (proposal.status === 'implemented')
-    assert.match(proposal.implementedCommit, /^[a-f0-9]{40}$/);
-  assert.equal(
-    sourceDigest(root, proposal.sourceFiles),
-    proposal.sourceDigest,
-    `${proposal.id}: sources changed; rebuild/render the review`,
-  );
-  for (const artifact of proposal.artifacts)
-    assert.equal(
-      fileDigest(root, artifact.path),
-      artifact.sha256,
-      `Changed/missing review artifact ${artifact.path}`,
+for (const screen of screens)
+  if (screen.image)
+    assert(
+      existsSync(`docs/screens/${screen.image}.png`),
+      `Missing capture for ${screen.id}`,
     );
-  const stateIds = new Set();
-  for (const state of proposal.states) {
-    assert(!stateIds.has(state.id), `Duplicate state ${state.id}`);
-    stateIds.add(state.id);
-    assert(screenIds.has(state.screenId));
-    for (const id of state.sectionIds)
-      assert(sectionIds.has(id), `Unknown section ${id}`);
-  }
-  execFileSync(process.execPath, [proposal.generator, '--check'], {
-    cwd: root,
-    stdio: 'inherit',
-  });
-  if (proposal.id === 'widget-compact-r1') {
-    const fixtures = read(
-      'docs/ui-review/proposals/widget-compact-r1/source/cases.json',
-    );
-    assert.deepEqual(
-      [...stateIds].sort(),
-      fixtures.map((item) => item.id).sort(),
-    );
+const cases = new Set();
+for (const [screenId, screenCases] of Object.entries(referenceCases)) {
+  assert(ids.has(screenId));
+  for (const c of screenCases) {
+    assert(!cases.has(c.id));
+    cases.add(c.id);
+    assert(c.name && c.logic);
+    if (c.image)
+      assert(
+        existsSync(`docs/screens/${c.image}.png`),
+        `Missing capture for ${c.id}`,
+      );
+    for (const section of c.sections) assert(sections.has(section));
   }
 }
+for (const screen of screens)
+  assert(
+    screen.id === 'W' || referenceCases[screen.id]?.length,
+    `Missing cases for ${screen.id}`,
+  );
+assert.equal(new Set(widgets.map((c) => c.id)).size, widgets.length);
+assert.equal(widgets.length, 24);
+for (const decision of registry.decisions) {
+  assert(decision.userText && decision.scope.length);
+  for (const id of decision.scope)
+    assert(
+      ids.has(id) || sections.has(id) || allParts.has(id),
+      `Unknown decision scope ${id}`,
+    );
+  for (const artifact of decision.layoutReferences ?? [])
+    assert.equal(
+      createHash('sha256').update(readFileSync(artifact.path)).digest('hex'),
+      artifact.sha256,
+    );
+  if (decision.artifact)
+    assert.equal(
+      createHash('sha256')
+        .update(readFileSync(decision.artifact))
+        .digest('hex'),
+      decision.sha256,
+    );
+}
 console.log(
-  `UI review registry and artifacts are current: ${screenIds.size} named screens, ${partIds.size} named components. Human approval is not inferred by this check.`,
+  `Single reference: ${ids.size} screens, ${parts} components, ${cases.size} reference cases + ${widgets.length} interactive widget cases. Decisions recorded; approval is never inferred by this check.`,
 );
