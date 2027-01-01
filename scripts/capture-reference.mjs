@@ -127,7 +127,9 @@ writeFileSync(
       method: 'Playwright browser, 393x851, synthetic local data',
       nativeDevice: false,
       scenarioClock: '2026-11-02T12:00:00Z',
-      images: readdirSync(output).filter((name) => name.endsWith('.png')),
+      images: readdirSync(output).filter(
+        (name) => name.endsWith('.png') && !name.startsWith('widget-'),
+      ),
     },
     null,
     2,

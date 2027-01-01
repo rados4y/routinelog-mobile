@@ -78,6 +78,11 @@ for (const decision of registry.decisions) {
       ids.has(id) || sections.has(id) || allParts.has(id),
       `Unknown decision scope ${id}`,
     );
+  for (const artifact of decision.layoutReferences ?? [])
+    assert.equal(
+      createHash('sha256').update(readFileSync(artifact.path)).digest('hex'),
+      artifact.sha256,
+    );
   if (decision.artifact)
     assert.equal(
       createHash('sha256')
@@ -87,5 +92,5 @@ for (const decision of registry.decisions) {
     );
 }
 console.log(
-  `Single reference: ${ids.size} screens, ${parts} components, ${cases.size} app cases + ${widgets.length} interactive widget cases. Decisions recorded; approval is never inferred by this check.`,
+  `Single reference: ${ids.size} screens, ${parts} components, ${cases.size} reference cases + ${widgets.length} interactive widget cases. Decisions recorded; approval is never inferred by this check.`,
 );

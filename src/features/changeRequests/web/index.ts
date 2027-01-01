@@ -1,3 +1,4 @@
+import { alignmentReview } from '../reference/alignment';
 import { referenceCases } from '../reference/scenarios';
 import { technicalNotes } from '../reference/technical';
 import { statusSvg } from '../../../theme/habitStatus';
@@ -172,7 +173,9 @@ function render() {
   if (image) {
     byId<HTMLImageElement>('screen-image').src = image;
     byId<HTMLImageElement>('screen-image').alt =
-      `${screen.name} reference layout`;
+      screen.id === 'W'
+        ? 'Widget source rendering: browser approximation of native primitives'
+        : `${screen.name} reference layout`;
   }
   const sections = byId('sections');
   sections.replaceChildren();
@@ -392,7 +395,18 @@ for (const [id, value] of [
     mode = value;
     render();
   };
-for (const note of technicalNotes) {
+for (const note of [
+  {
+    title: alignmentReview.title,
+    body: [
+      alignmentReview.method,
+      alignmentReview.corrections,
+      ...alignmentReview.views.map(([name, result]) => `${name}: ${result}`),
+      alignmentReview.limits,
+    ].join('\n\n'),
+  },
+  ...technicalNotes,
+]) {
   const details = document.createElement('details');
   const summary = document.createElement('summary');
   summary.textContent = note.title;

@@ -291,6 +291,36 @@ export const referenceCases: Record<string, ReferenceCase[]> = {
       'Tasks are separate Description/Date/Done rows; notes use their marked monthly text property. Description edits preserve task ID/date/Done.',
     ),
   ],
+  W: [
+    c(
+      'W26',
+      'Full-height source rendering',
+      ['W1', 'W2', 'W3', 'W4', 'W5'],
+      'Actual widget component and real native primitive tree rendered in a browser at 360×480. All status variants, tasks and note share one scrolling list. Browser approximation, not an Android screenshot.',
+      { image: 'widget-full-source' },
+    ),
+    c(
+      'W27',
+      'Compact source rendering',
+      ['W1', 'W2', 'W5'],
+      'Actual 360×260 widget source. Header remains fixed; overflow content scrolls. No tabs or expanded action bars.',
+      { image: 'widget-compact-source' },
+    ),
+    c(
+      'W28',
+      'Compact view scrolled to tasks and note',
+      ['W3', 'W4', 'W5'],
+      'The same 360×260 instance after scrolling: square task controls, amber days-late badge and directly editable note. Browser approximation of Android RemoteViews.',
+      { image: 'widget-compact-scrolled-source' },
+    ),
+    c(
+      'W29',
+      'Minimum launcher allocation',
+      ['W1', 'W5'],
+      '180×110 source rendering. Panel height stays fixed and the list scrolls. Narrow date text may truncate while navigation controls remain available. Native launcher metrics still need device confirmation.',
+      { image: 'widget-small-source' },
+    ),
+  ],
   D: [
     c(
       'D01',

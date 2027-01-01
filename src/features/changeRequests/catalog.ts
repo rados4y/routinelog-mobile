@@ -84,7 +84,7 @@ export const screens: GuideScreen[] = [
       section(
         'R2',
         'Routine cards',
-        'Compact name, category icon, frequency, time and paused state; direct pencil edit. Tap a row to expand recent results and actions.',
+        'Grouped compact rows with single-line names, category icons, frequency/time and paused state; direct pencil edit. Tap a row to expand recent results and actions.',
       ),
       section(
         'R3',
@@ -104,7 +104,7 @@ export const screens: GuideScreen[] = [
       section(
         'R6',
         'Add routine (+)',
-        'Creates a new routine through the editor.',
+        'Inline Add routine button below the grouped list opens the editor.',
       ),
     ],
   },
@@ -139,7 +139,7 @@ export const screens: GuideScreen[] = [
       section(
         'E5',
         'Save, cancel and delete',
-        'Persist valid edits, discard unsaved edits or confirm retirement.',
+        'Save and Cancel share one compact row; persist valid edits, discard unsaved edits or confirm retirement.',
       ),
     ],
   },
@@ -200,13 +200,13 @@ export const screens: GuideScreen[] = [
       section(
         'N1',
         'Toolbar',
-        'Settings, today’s note and note-date calendar.',
+        'Settings, note-date calendar and inline Write today’s note below the list.',
       ),
       section('N2', 'Search', 'Matches note text or date.'),
       section(
         'N3',
         'Note list',
-        'Newest dates first, compact date-led rows with two-line excerpts and edit icons.',
+        'Newest dates first in one grouped list. Compact weekday/date heading, up to two muted excerpt lines and a pencil; tap the full row to edit.',
       ),
       section(
         'N4',
@@ -231,7 +231,7 @@ export const screens: GuideScreen[] = [
       section(
         'I2',
         'Activity',
-        'Seven bars showing daily completed-routine counts.',
+        'Compact Routine completions chart: seven bars with counts beside their actual heights and weekday labels.',
       ),
       section(
         'I3',

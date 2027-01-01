@@ -5,7 +5,7 @@
   "cases": "src/features/changeRequests/reference/scenarios.ts",
   "widgetCases": "src/features/changeRequests/reference/widget/cases.json",
   "referenceImplementation": {
-    "commit": "62705d2f3eaf58eefc899b75eaf8c29b5fad499a",
+    "commit": "5e3fcc12bf84f15ff789fc8cb0a63d14fb031ebc",
     "note": "Verified application/widget implementation. The consolidated reference and current captures are versioned in the documentation commit containing this registry."
   },
   "decisions": [
@@ -50,6 +50,33 @@
       "userText": "Remember about doc consplidation",
       "scope": ["G", "P1"],
       "note": "One interactive reference instead of parallel decks, gallery, screen directory and Markdown product spec. Technical agent policy and a minimal README remain. Documentation updates are permitted by project policy; this does not approve any unrelated application redesign."
+    },
+    {
+      "revision": "compact-app-alignment",
+      "kind": "approval",
+      "userText": "Implement redesigned screens",
+      "followUpUserText": "When you complete implementation do double check of all app views and widget if they are aligned with agreed screen mockups.",
+      "scope": ["R2", "R6", "N1", "N3", "E1", "E3", "E5", "I1", "I2"],
+      "note": "Alignment corrections to the previously accepted compact app layouts. Later circle/status approval and single-reference consolidation supersede the historical priority symbols and documentation labels. Native platform controls are retained.",
+      "layoutReferences": [
+        {
+          "path": "src/features/changeRequests/reference/approved/compact-app/routines.png",
+          "sha256": "0c675b10518387bd79bfc77269ab6fc2304012b85290c352dbbdc5c246dc49ff"
+        },
+        {
+          "path": "src/features/changeRequests/reference/approved/compact-app/editor.png",
+          "sha256": "51bf3e5e0fc5955b379c674b2b38c352d73823f4650d1ad1302d6bdbd45c2a54"
+        },
+        {
+          "path": "src/features/changeRequests/reference/approved/compact-app/notes.png",
+          "sha256": "f2805bcc2154762edb01213ae24c19a17799659d23e105e1ce1a53d4b0097467"
+        },
+        {
+          "path": "src/features/changeRequests/reference/approved/compact-app/insights.png",
+          "sha256": "4d5620d291c98bbee49c0f71472e7a00f872ddd80db2542413f0126b043c7b8d"
+        }
+      ],
+      "implementedCommit": "5e3fcc12bf84f15ff789fc8cb0a63d14fb031ebc"
     }
   ],
   "history": [
@@ -71,12 +98,24 @@
   "verification": {
     "automated": [
       "npm run check: strict TypeScript, ESLint, 254 unit tests, Prettier and guide freshness",
-      "37 Playwright browser flows",
+      "38 Playwright browser flows (including compact layout controls at 360 and 393px)",
       "Locked Expo SDK dependency validation and public config",
       "Translucent composer prebuild generation",
       "Android source-map export and native widget/composer bundle verification",
       "Android runtime fingerprint unchanged: e8bf76200c35f4a828a5e1f080870996a933d44e"
     ],
-    "device": "Not verified on a physical Android device in this task. Widget serialization is tested; app screenshots are browser captures and widget cases are labelled simulations."
+    "device": "Not verified on a physical Android device in this task. Widget serialization is tested; app screenshots are browser captures and widget cases are labelled simulations.",
+    "alignment": {
+      "scope": "All 15 named screen entries (including reference/new-feature states), app overlays and widget layouts",
+      "method": "Browser visual review and interaction tests; native widget serializer plus source renderings at five sizes. Connected Notion and native-specific states reviewed in source, not a live Notion account or physical Android device.",
+      "corrections": [
+        "Routines grouped rows and inline Add action",
+        "Notes grouped compact date/excerpt rows",
+        "Routine editor flat fields and shared Save/Cancel row",
+        "Insights compact left-aligned metrics and proportional chart labels"
+      ],
+      "reference": "src/features/changeRequests/reference/alignment.ts",
+      "applicationCommit": "5e3fcc12bf84f15ff789fc8cb0a63d14fb031ebc"
+    }
   }
 }
