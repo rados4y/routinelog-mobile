@@ -18,7 +18,7 @@ test('unfinished tasks survive later days with an overdue mark, postpone to tomo
   const id = (await row.getAttribute('data-testid'))!.slice('task-'.length);
   await page.clock.setSystemTime(new Date('2026-11-05T12:00:00Z'));
   await page.reload();
-  await expect(row.getByText('3d late', { exact: true })).toBeVisible();
+  await expect(row.getByTestId('overdue-task-status')).toBeVisible();
   await expect(row.getByRole('checkbox')).toBeEnabled();
   await expect(page.getByTestId('strip-task-missed-2026-11-02')).toBeVisible();
   await page.goto(
@@ -29,7 +29,7 @@ test('unfinished tasks survive later days with an overdue mark, postpone to tomo
   await input.press('Enter');
   const edited = page.getByTestId(`task-${id}`);
   await expect(edited).toContainText('Carried and edited');
-  await expect(edited.getByText('3d late', { exact: true })).toBeVisible();
+  await expect(edited.getByTestId('overdue-task-status')).toBeVisible();
   await edited
     .getByRole('button', { name: 'Edit task: Carried and edited', exact: true })
     .click();
@@ -43,11 +43,11 @@ test('unfinished tasks survive later days with an overdue mark, postpone to tomo
     .click();
   await expect(edited).toHaveCount(1);
   await expect(edited.getByRole('checkbox')).toBeDisabled();
-  await expect(edited.getByText('3d late', { exact: true })).toHaveCount(0);
+  await expect(edited.getByTestId('overdue-task-status')).toHaveCount(0);
   await page
     .getByRole('button', { name: 'Undo postpone', exact: true })
     .click();
-  await expect(edited.getByText('3d late', { exact: true })).toBeVisible();
+  await expect(edited.getByTestId('overdue-task-status')).toBeVisible();
   await page.goto('/widget-open?focus=note&date=2026-11-05');
   // Completion removes a carried row from this later-day view.
   await edited.getByRole('checkbox').click();
@@ -58,7 +58,7 @@ test('unfinished tasks survive later days with an overdue mark, postpone to tomo
   await expect(edited.getByRole('checkbox')).toBeChecked();
   await edited.getByRole('checkbox').uncheck();
   await page.goto('/widget-open?focus=note&date=2026-11-05');
-  await expect(edited.getByText('3d late', { exact: true })).toBeVisible();
+  await expect(edited.getByTestId('overdue-task-status')).toBeVisible();
   await expect(page.locator('[data-testid^="task-"]')).toHaveCount(1);
   const records = await page.evaluate(() =>
     Object.keys(localStorage)

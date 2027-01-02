@@ -86,7 +86,7 @@ describe('native widget rendering', () => {
       expect(props.some((p) => p.clickAction === 'previous_day')).toBe(true);
     }
   });
-  it('keeps category rails invariant and uses dashed purple circles only for pending optional habits', () => {
+  it('keeps category rails invariant and uses corner diamonds only for pending optional habits', () => {
     const now = new Date('2026-10-17T12:00:00');
     const habit = routine({ kind: 'weeklyTarget', days: [6, 7], count: 1 });
     for (const status of ['pending', 'done', 'skipped', 'missed'] as const) {
@@ -105,7 +105,10 @@ describe('native widget rendering', () => {
         .map((p) => p.svgString)
         .filter((value): value is string => typeof value === 'string')
         .join('');
-      expect(svg.includes('stroke-dasharray="3 3"')).toBe(status === 'pending');
+      expect(svg.includes('fill="' + statusPalette.optional + '"')).toBe(
+        status === 'pending',
+      );
+      expect(svg).not.toContain('stroke-dasharray');
       expect(svg).toContain('<circle');
       expect(svg).toContain(
         status === 'pending' ? statusPalette.optional : statusPalette[status],
@@ -132,7 +135,7 @@ describe('native widget rendering', () => {
       props.some(
         (p) =>
           typeof p.svgString === 'string' &&
-          p.svgString.includes('stroke-dasharray'),
+          p.svgString.includes('fill="' + statusPalette.optional + '"'),
       ),
     ).toBe(false);
   });
@@ -253,7 +256,7 @@ describe('native widget rendering', () => {
       ).toBe(date > '2026-11-04' ? 'OPEN_URI' : undefined);
     }
   });
-  it('shows an amber overdue label for carried tasks at every height with independent, date-guarded actions', () => {
+  it('shows an amber corner clock for carried tasks at every height with independent, date-guarded actions', () => {
     const now = new Date(2026, 10, 4, 12);
     const task = createTask('late', '2026-11-02', 'Late task', now);
     const model = todayWidgetModel([], [], now, '2026-11-04', [], [task]);
@@ -261,9 +264,24 @@ describe('native widget rendering', () => {
       const props = widgetProps(
         buildWidgetTree(createElement(TodayWidget, { model, height })),
       );
-      expect(props.find((p) => p.text === '2d late')).toMatchObject({
-        color: '#975f0a',
+      expect(props.some((p) => p.text === '2d late')).toBe(false);
+      expect(props.find((p) => p.text === 'Late task')).toMatchObject({
+        maxLines: 2,
       });
+      expect(
+        props.some(
+          (p) =>
+            typeof p.svgString === 'string' &&
+            p.svgString.includes('M25 22.5V25l1.8 1.2'),
+        ),
+      ).toBe(true);
+      expect(
+        props.some(
+          (p) =>
+            typeof p.accessibilityLabel === 'string' &&
+            p.accessibilityLabel.includes('Overdue by 2 days'),
+        ),
+      ).toBe(true);
       expect(props.find((p) => p.clickAction === 'task_toggle')).toMatchObject({
         clickActionData: {
           taskId: task.id,

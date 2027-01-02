@@ -1,9 +1,7 @@
 'use no memo';
 import { FlexWidget, SvgWidget, TextWidget } from 'react-native-android-widget';
 import type { TodayWidgetModel } from './model';
-import { statusSvg } from '../theme/habitStatus';
-const clock =
-  '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#975f0a" stroke-width="1.8"/><path d="M12 6v6l4 2" fill="none" stroke="#975f0a" stroke-width="1.8"/></svg>';
+import { statusSvg, statusIconSize } from '../theme/habitStatus';
 export function TaskWidgetRow({
   task,
   height,
@@ -15,7 +13,7 @@ export function TaskWidgetRow({
   showDivider: boolean;
   isToday: boolean;
 }) {
-  const size = Math.min(24, Math.max(18, height - 14));
+  const size = statusIconSize(Math.min(24, Math.max(18, height - 14)));
   return (
     <FlexWidget
       style={{
@@ -44,7 +42,7 @@ export function TaskWidgetRow({
         <FlexWidget style={{ flex: 1, width: 0 }}>
           <TextWidget
             text={task.description}
-            maxLines={1}
+            maxLines={height >= 40 ? 2 : 1}
             truncate="END"
             style={{
               fontSize: 13,
@@ -52,29 +50,6 @@ export function TaskWidgetRow({
             }}
           />
         </FlexWidget>
-        {task.delayDays > 0 && (
-          <FlexWidget
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              backgroundColor: '#f6ead1',
-              borderRadius: 5,
-              paddingHorizontal: 5,
-              paddingVertical: 2,
-              marginLeft: 5,
-            }}
-            accessibilityLabel={`Overdue by ${task.delayDays} days`}
-          >
-            <SvgWidget
-              svg={clock}
-              style={{ width: 11, height: 11, marginRight: 3 }}
-            />
-            <TextWidget
-              text={`${task.delayDays}d late`}
-              style={{ fontSize: 10, fontWeight: '600', color: '#975f0a' }}
-            />
-          </FlexWidget>
-        )}
       </FlexWidget>
       <FlexWidget
         clickAction={isToday ? 'task_toggle' : undefined}

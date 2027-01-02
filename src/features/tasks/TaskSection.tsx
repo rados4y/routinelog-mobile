@@ -87,7 +87,9 @@ export function TaskSection({
                 accessibilityRole="button"
                 accessibilityLabel={`Edit task: ${task.description}`}
                 accessibilityHint={
-                  delay ? `Overdue. Due ${dateLabel(task.date)}` : undefined
+                  delay
+                    ? `${delay} ${delay === 1 ? 'day' : 'days'} overdue. Due ${dateLabel(task.date)}`
+                    : undefined
                 }
                 accessibilityState={{ expanded: editor?.task?.id === task.id }}
                 onPress={() =>
@@ -95,13 +97,9 @@ export function TaskSection({
                 }
                 style={dailyStyles.body}
               >
-                <Icon
-                  name={delay ? 'history' : 'notes'}
-                  color={delay ? colors.warning : colors.muted}
-                  size={20}
-                />
+                <Icon name="notes" color={colors.muted} size={20} />
                 <Text
-                  numberOfLines={1}
+                  numberOfLines={2}
                   style={[
                     dailyStyles.name,
                     { flex: 1 },
@@ -113,21 +111,15 @@ export function TaskSection({
                 >
                   {task.description}
                 </Text>
-                {delay > 0 && (
-                  <Text
-                    accessibilityLabel={`Overdue by ${delay} ${delay === 1 ? 'day' : 'days'}`}
-                    style={[common.small, { color: colors.warning }]}
-                  >
-                    {delay}d late
-                  </Text>
-                )}
                 <Icon name="chevronDown" size={14} />
               </Pressable>
               <Pressable
                 accessibilityRole="checkbox"
                 accessibilityLabel={`Task status: ${task.description}`}
                 accessibilityHint={
-                  delay ? `Overdue. Due ${dateLabel(task.date)}` : undefined
+                  delay
+                    ? `${delay} ${delay === 1 ? 'day' : 'days'} overdue. Due ${dateLabel(task.date)}`
+                    : undefined
                 }
                 accessibilityState={{
                   checked: task.done,

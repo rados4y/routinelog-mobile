@@ -2,7 +2,7 @@
 import { FlexWidget, SvgWidget, TextWidget } from 'react-native-android-widget';
 import type { TodayWidgetModel, WidgetRoutine } from './model';
 import { nextActionLabel, statusLabels } from '../domain/status';
-import { statusSvg } from '../theme/habitStatus';
+import { statusSvg, statusIconSize } from '../theme/habitStatus';
 
 export function RoutineWidgetRow({
   item,
@@ -15,7 +15,7 @@ export function RoutineWidgetRow({
   height: number;
   showDivider: boolean;
 }) {
-  const size = Math.min(24, Math.max(18, height - 14));
+  const size = statusIconSize(Math.min(24, Math.max(18, height - 14)));
   return (
     <FlexWidget
       style={{

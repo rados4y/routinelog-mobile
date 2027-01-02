@@ -18,6 +18,7 @@ import {
 import { useTaskPostpone } from './useTaskPostpone';
 import { create } from 'zustand';
 import { TaskActionRow, type TaskEditorAction } from './TaskActionRow';
+import { TaskTiming } from './TaskTiming';
 
 // Inline editors can unmount on a date/section change. Keep unsubmitted text
 // in UI state until Save or an explicit discard; it is never synchronized.
@@ -215,6 +216,7 @@ export function TaskEditor({
   ];
   const content = (
     <>
+      {task && <TaskTiming taskId={task.id} date={task.date} />}
       {!inline && (
         <Text style={common.small}>
           {dateLabel(date, { weekday: 'long', day: 'numeric', month: 'long' })}

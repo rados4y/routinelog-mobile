@@ -137,10 +137,7 @@ test('Today marks only suggested habits with an icon and respects completion int
   );
   const optionalRow = page.getByTestId('occurrence-preset-dog');
   const marker = optionalRow.getByTestId('suggested-priority');
-  await expect(marker.locator('svg circle')).toHaveAttribute(
-    'stroke-dasharray',
-    '3 3',
-  );
+  await expect(marker.locator('svg path[fill="#9276cf"]')).toBeVisible();
   await expect(optionalRow.getByTestId('habit-icon')).toHaveCSS(
     'background-color',
     'rgb(217, 113, 52)',
