@@ -143,10 +143,9 @@ test('single reference browses named cases, interactive widget actions and techn
     guide.getByRole('heading', { name: 'RoutineLog Reference', exact: true }),
   ).toBeVisible();
   await guide.getByLabel('Use case', { exact: true }).selectOption('T02');
-  await expect(guide.locator('#case-symbol circle')).toHaveAttribute(
-    'stroke-dasharray',
-    '3 3',
-  );
+  await expect(
+    guide.locator('#case-symbol path[fill="#9276cf"]'),
+  ).toBeVisible();
   await guide
     .getByRole('button', {
       name: 'T3.statusIcon: Routine status icon',
@@ -161,7 +160,7 @@ test('single reference browses named cases, interactive widget actions and techn
     .click();
   await guide.getByLabel('Screen', { exact: true }).selectOption('W');
   const widget = guide.frameLocator('#widget-cases');
-  await expect(widget.locator('article.case')).toHaveCount(26);
+  await expect(widget.locator('article.case')).toHaveCount(28);
   const case06 = widget.locator('#W06');
   await expect(
     case06.getByRole('textbox', { name: 'Task description', exact: true }),

@@ -1,7 +1,8 @@
 import { View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import type { OccurrenceStatus } from '../domain/models';
-import { statusSvg } from '../theme/habitStatus';
+import { statusSvg, statusIconSize } from '../theme/habitStatus';
+import { colors } from '../theme';
 
 export function ResultIcon({
   status,
@@ -17,15 +18,24 @@ export function ResultIcon({
   return (
     <View
       testID={
-        optional && status === 'pending' ? 'suggested-priority' : 'result-icon'
+        optional && !task && status === 'pending'
+          ? 'suggested-priority'
+          : task && overdue && status === 'pending'
+            ? 'overdue-task-status'
+            : 'result-icon'
       }
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
       <SvgXml
-        xml={statusSvg(status, { optional, task, overdue })}
-        width={27}
-        height={27}
+        xml={statusSvg(status, {
+          optional,
+          task,
+          overdue,
+          background: colors.panel,
+        })}
+        width={statusIconSize(27)}
+        height={statusIconSize(27)}
       />
     </View>
   );

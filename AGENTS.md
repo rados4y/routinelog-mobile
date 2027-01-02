@@ -3,9 +3,19 @@
 Użytkownik pracuje wyłącznie z telefonu, poleceniami tekstowymi.
 Wykonuj techniczne kroki samodzielnie; nie dawaj kodu do kopiowania ani komend użytkownikowi.
 
+## Drobne zmiany UI/UX — najpierw wycinek interfejsu
+
+Ta uproszczona ścieżka dotyczy małych, lokalnych zmian, np. ikony, badge, koloru, odstępów, wielkości tekstu, przycisku lub pojedynczego wiersza. Ma pierwszeństwo przed wymaganiami aktualizacji pełnych makiet i dokumentacji na etapie propozycji opisanymi poniżej oraz w `docs/ui-review/README.md`.
+
+- Najpierw przygotuj wizualizację tylko zmienianego fragmentu UI, z minimalnym kontekstem potrzebnym do oceny. Nie przebudowuj ani nie pokazuj całego ekranu, jeśli nie jest to potrzebne.
+- Gdy użytkownik prosi o warianty lub warto porównać rozwiązania, pokaż kilka propozycji tego samego fragmentu. Uwzględnij tylko istotne dla zmiany stany, np. required/optional, overdue/done, długi tekst lub wąski widget. Używaj istniejących nazw/ID elementów, jeśli są dostępne.
+- Sam szkic może pozostać obrazem w rozmowie lub tymczasowym prototypem w katalogu zadania. Na tym etapie nie aktualizuj RoutineLog Reference, katalogu ekranów, macierzy przypadków, rejestru przeglądu ani opublikowanej strony, chyba że użytkownik wyraźnie o to poprosi. Nie twórz dodatkowej utrzymywanej dokumentacji produktu.
+- Przed zmianą produkcyjnego UI nadal wymagana jest wyraźna akceptacja konkretnej propozycji lub zwolnienie z tego wymogu. Polecenie „no changes yet” oznacza dalszą pracę wyłącznie nad szkicem, także gdy użytkownik wskazał preferowany wariant.
+- Dopiero gdy zmiana została zaakceptowana i faktycznie wdrażasz UI, w tym samym zadaniu zapisz decyzję i zakres oraz zaktualizuj właściwe referencje, makiety, przypadki, katalog i publikację zgodnie z końcowym interfejsem. Same propozycje nie wymagają wdrożenia aplikacji przez OTA/build.
+
 ## Obowiązkowy przegląd UI/UX przed implementacją
 
-Ta zasada obowiązuje wszystkie przyszłe zadania, ekrany aplikacji, widgety, formularze i stany interakcji. Przed każdą zmianą UI/UX przeczytaj [docs/ui-review/README.md](docs/ui-review/README.md).
+Ta zasada obowiązuje wszystkie przyszłe zadania, ekrany aplikacji, widgety, formularze i stany interakcji. Dla drobnych zmian stosuj uproszczoną ścieżkę powyżej; dla większych zmian pełny proces poniżej. Przed każdą zmianą UI/UX przeczytaj [docs/ui-review/README.md](docs/ui-review/README.md).
 
 1. Najpierw zaktualizuj przeglądalne makiety i macierz przypadków dla dotkniętych ekranów. Pokaż wszystkie istotne stany, warianty danych i interakcje, nie tylko happy path. Na makietach podawaj stałe nazwy/ID ekranów, sekcji i elementów, aby użytkownik mógł napisać np. „increase padding of W4.taskRow”.
 2. Udostępnij konkretną rewizję makiet (obrazy/PDF i galeria) oraz krótki opis zmian. **Poczekaj na wyraźną akceptację użytkownika tej rewizji, zanim zmienisz produkcyjny UI/UX lub opublikujesz taką zmianę.** Sama prośba o funkcję, cisza, wcześniejsza akceptacja innego projektu ani zielone CI nie są akceptacją makiety.

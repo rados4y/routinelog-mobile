@@ -56,12 +56,12 @@ export function WidgetButton({ full = false }: { full?: boolean }) {
         <Text style={common.subtitle}>{message}</Text>
         <Text style={{ color: colors.muted, fontSize: 12 }}>
           Tap a habit name for statistics, or its circle to cycle today&apos;s
-          status. Solid circles mean required; dashed purple circles mean
+          status. A plain circle means required; a purple corner diamond means
           optional. Category colours stay unchanged. Tasks use square
-          checkboxes; an amber clock marks overdue tasks. Tap task text or a
-          daily note to edit it in the keyboard-ready overlay above the launcher
-          on Android 1.5.0+. The header&apos;s open button opens the displayed
-          day in the app.
+          checkboxes; an amber corner clock marks overdue tasks. Open a task to
+          see its exact delay. Tap task text or a daily note to edit it in the
+          keyboard-ready overlay above the launcher on Android 1.5.0+. The
+          header&apos;s open button opens the displayed day in the app.
         </Text>
       </Sheet>
     </>

@@ -110,7 +110,7 @@ function render() {
     : 'Widget interactive use cases';
   byId('case-logic').textContent =
     activeCase?.logic ??
-    '26 named cases below cover statuses, direct actions, dates, task editing, notes, errors and stale links. Click the sample controls; no real records are changed.';
+    '28 named cases below cover statuses, direct actions, dates, task editing, notes, errors and stale links. Click the sample controls; no real records are changed.';
   const symbol = byId('case-symbol');
   symbol.replaceChildren();
   symbol.hidden = !activeCase?.status;
@@ -120,6 +120,7 @@ function render() {
       task: activeCase.task,
       optional: activeCase.optional,
       overdue: activeCase.overdue,
+      background: '#14171a',
     });
     const label = document.createElement('span');
     label.textContent = activeCase.task
@@ -133,7 +134,7 @@ function render() {
   const image = imageName ? GUIDE_IMAGES[imageName] : undefined;
   byId('case-coverage').textContent =
     screen.id === 'W'
-      ? '26 interactive sample-data mockups below. These are not Android launcher captures.'
+      ? '28 interactive sample-data mockups below. These are not Android launcher captures.'
       : activeCase?.status
         ? 'Shared app/widget status symbol. The reference capture shows the overall screen; it may include other states.'
         : activeCase?.image

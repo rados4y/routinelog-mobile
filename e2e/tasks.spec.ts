@@ -99,7 +99,7 @@ test('widget task links use the selected day, preserve one-off dates and never c
       exact: true,
     }),
   ).toHaveCount(1);
-  await expect(row.getByText('1d late', { exact: true })).toBeVisible();
+  await expect(row.getByTestId('overdue-task-status')).toBeVisible();
   await page.goto(
     `/widget-open?focus=task&date=2026-11-04&taskId=${encodeURIComponent(id)}`,
   );

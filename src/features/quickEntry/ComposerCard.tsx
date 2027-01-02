@@ -17,6 +17,7 @@ import { maxNoteLength } from '../../domain/note';
 import type { QuickEntry } from './model';
 import { useComposerSession } from './useComposerSession';
 import { ComposerFrame } from './ComposerFrame';
+import { TaskTiming } from '../tasks/TaskTiming';
 
 export function ComposerCard({
   entry,
@@ -104,6 +105,9 @@ export function ComposerCard({
               <Icon name="close" size={19} />
             </Pressable>
           </View>
+          {entry.kind === 'task' && entry.taskId && (
+            <TaskTiming taskId={entry.taskId} date={entry.date} />
+          )}
           {!!session.error && (
             <Text
               accessibilityRole="alert"

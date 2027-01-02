@@ -60,7 +60,9 @@ const html = readFileSync(
   'src/features/changeRequests/web/template.html',
   'utf8',
 )
-  .replace('<!-- GUIDE_PROPOSALS -->', () => proposals)
+  .replace(/^[ \t]*<!-- GUIDE_PROPOSALS -->\r?\n/m, () =>
+    proposals ? `${proposals}\n` : '',
+  )
   .replace('/* GUIDE_STYLE */', () =>
     readFileSync('src/features/changeRequests/web/styles.css', 'utf8'),
   )

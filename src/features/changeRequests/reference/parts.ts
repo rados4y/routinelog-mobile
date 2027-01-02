@@ -43,7 +43,7 @@ export const sectionParts: Record<string, { id: string; name: string }[]> = {
     },
     {
       id: 'T3.optionalIndicator',
-      name: 'Dashed purple optional status circle',
+      name: 'Purple corner diamond for optional pending routines',
     },
   ],
   T4: [
@@ -86,13 +86,14 @@ export const sectionParts: Record<string, { id: string; name: string }[]> = {
       id: 'T7.taskRow',
       name: 'Task row',
     },
+    { id: 'T7.name', name: 'Two-line task description' },
     {
       id: 'T7.statusIcon',
       name: 'Task checkbox',
     },
     {
       id: 'T7.overdueBadge',
-      name: 'Overdue badge',
+      name: 'Overdue corner clock',
     },
     {
       id: 'T7.expandedActions',
@@ -344,7 +345,7 @@ export const sectionParts: Record<string, { id: string; name: string }[]> = {
     },
     {
       id: 'W2.optionalIndicator',
-      name: 'Dashed purple optional status circle',
+      name: 'Purple corner diamond for optional pending routines',
     },
     {
       id: 'W2.expandedActions',
@@ -397,7 +398,7 @@ export const sectionParts: Record<string, { id: string; name: string }[]> = {
     },
     {
       id: 'W4.overdueBadge',
-      name: 'Overdue badge',
+      name: 'Overdue corner clock',
     },
     {
       id: 'W4.expandedActions',
@@ -413,6 +414,7 @@ export const sectionParts: Record<string, { id: string; name: string }[]> = {
     },
   ],
   D1: [
+    { id: 'D1.overdueDetails', name: 'Exact overdue timing' },
     {
       id: 'D1.container',
       name: 'Description container',
@@ -433,6 +435,7 @@ export const sectionParts: Record<string, { id: string; name: string }[]> = {
     },
   ],
   Q1: [
+    { id: 'Q1.overdueDetails', name: 'Exact overdue timing' },
     {
       id: 'Q1.container',
       name: 'Task or note text container',

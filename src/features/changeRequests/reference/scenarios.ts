@@ -31,7 +31,7 @@ export const referenceCases: Record<string, ReferenceCase[]> = {
       'T02',
       'Optional pending habit',
       ['T3'],
-      'A selected-day target still has spare eligible days. Dashed purple circle; the category tile does not change.',
+      'A selected-day target still has spare eligible days. Solid grey circle with purple corner diamond; the category tile does not change.',
       { status: 'pending', optional: true, image: 'today' },
     ),
     c(
@@ -73,7 +73,7 @@ export const referenceCases: Record<string, ReferenceCase[]> = {
       'T08',
       'Overdue carried task',
       ['T7', 'T2'],
-      'An unfinished task appears on later days with its original ID/date and an amber clock + days-late mark. No copies are created.',
+      'An unfinished task appears on later days with its original ID/date and an amber corner clock; open the editor for exact days overdue and original due date. No copies are created.',
       { task: true, overdue: true, status: 'pending', image: 'overdue-task' },
     ),
     c(
@@ -122,6 +122,13 @@ export const referenceCases: Record<string, ReferenceCase[]> = {
       ['T3', 'T7'],
       'Dividers are drawn only between visible routines or tasks. A singleton/final item has no trailing divider. Filtering, deletion and expanded editors recalculate the visible list without changing stored data.',
       { image: 'today-single-items' },
+    ),
+    c(
+      'T16',
+      'Corner markers and long overdue task names',
+      ['T3', 'T7'],
+      'Optional pending routines have a purple diamond on a solid grey circle. Overdue tasks have an amber corner clock on a square, leaving the full name area for up to two lines. Open the task for exact delay and original date. Result icons replace pending markers.',
+      { image: 'context-markers' },
     ),
   ],
   R: [
@@ -355,6 +362,13 @@ export const referenceCases: Record<string, ReferenceCase[]> = {
       ['D2'],
       'Destructive actions need confirmation; failed saves retain text; deleting creates a tombstone for Notion.',
     ),
+    c(
+      'D04',
+      'Overdue task details while editing',
+      ['D1', 'D2'],
+      'The editor shows exact days overdue and original due date without shortening the collapsed task name. Text entry remains one line and actions stay in one row. Done, moved and deleted records remove stale overdue details.',
+      { image: 'task-overdue-edit' },
+    ),
   ],
   Q: [
     c(
@@ -382,6 +396,13 @@ export const referenceCases: Record<string, ReferenceCase[]> = {
       'Failed save / close / repeat submit',
       ['Q2'],
       'Input survives errors, close/back/outside asks before discarding, and submit lock prevents duplicates. Expo Go/web overlay is over the app.',
+    ),
+    c(
+      'Q05',
+      'Exact overdue timing from widget task text',
+      ['Q1', 'Q2'],
+      'The prefilled task overlay shows exact days overdue and original due date. It reads the current saved task, so completing, deleting or moving the record cannot leave a stale overdue warning. Saving the description retains the existing date and completion state.',
+      { image: 'quick-task-overdue' },
     ),
   ],
   QN: [

@@ -586,9 +586,26 @@ main {
   }
 }
 
-.status.optional .shape {
-  border: 1.7px dashed #9276cf;
-  background: transparent;
+.status .shared-status > svg {
+  width: 29px;
+  height: 29px;
+  stroke: none;
+  fill: none;
+}
+.app-status svg {
+  width: 25px;
+  height: 25px;
+  vertical-align: middle;
+  stroke: none;
+  fill: none;
+}
+.row.task .name {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 16px;
+  overflow: hidden;
 }
 .status[data-state='done'] .shape {
   background: #2eae79;

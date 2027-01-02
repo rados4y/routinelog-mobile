@@ -6,6 +6,32 @@ The single product reference is **RoutineLog Reference** (`docs/index.html`),
 reused offline in the app. Do not create parallel decks, Markdown product specs,
 PDF/PPT exports or independent galleries.
 
+## Small, local UI requests
+
+For a small change such as an icon, badge, colour, spacing, font size, button or
+individual row, use a focused visual of that part with only enough surrounding
+context to assess it. Offer alternative treatments when requested or useful.
+Show the material states of that part, such as optional/required, overdue/done,
+long text or a narrow widget; do not rebuild the full screen or its entire state
+matrix just to discuss one control. Reuse existing component names/IDs.
+
+A proposal may remain an image in the conversation or a temporary prototype in
+the task workspace. Until a design is approved **and the UI is actually being
+implemented**, do not require updates to the product Reference, screen catalog,
+state matrix, review registry or published documentation unless the user asks.
+Do not create another maintained product document or deploy an app update solely
+to present a small draft. This focused path takes precedence over the
+pre-implementation documentation requirements below and their repository-record
+requirements for small proposals.
+
+Explicit approval or a task-specific waiver is still required before production
+UI changes. A preferred option accompanied by “no changes yet” remains a draft.
+When implementing an approved change, record the real decision and scope, and
+refresh the affected references, cases, catalog and publication in that same task.
+Larger UI changes continue to use the full workflow below.
+
+## Required workflow
+
 1. Inspect the active preview, main, current diff, reference and recorded decisions.
    Do not confuse an ahead-of-main preview with main/released code.
 2. Update the affected reference mockups and material case matrix **before**

@@ -2,9 +2,9 @@
 export const alignmentReview = {
   title: 'Visual alignment review',
   method:
-    'All app views were reviewed against the agreed compact layouts, the R2 widget actions and the later circle-status proposal. Synthetic data values are illustrative. Browser captures verify app layout; real widget primitives were serialized and rendered at 180×110, 260×145, 360×260, 360×480 and 400×500. This is not a physical Android launcher test.',
+    'All app views were reviewed against the agreed compact layouts, the R2 widget actions and the approved R2 corner-marker proposal. Synthetic data values are illustrative. Browser captures verify app layout; real widget primitives were serialized and rendered at 180×110, 260×145, 360×260, 360×480 and 400×500. This is not a physical Android launcher test.',
   corrections:
-    'Corrected four remaining density differences: grouped routine rows with inline Add; grouped weekday/date-led note entries; a flatter routine form with Save/Cancel together; left-aligned Insights metrics and a shorter chart. The permanent category colours and circular habit/square task status controls remain as approved. Routine/task dividers are now shown only between visible rows, with none after a singleton or final row; section outlines remain.',
+    'Corrected four remaining density differences: grouped routine rows with inline Add; grouped weekday/date-led note entries; a flatter routine form with Save/Cancel together; left-aligned Insights metrics and a shorter chart. The permanent category colours and circular habit/square task status controls remain as approved. Routine/task dividers are now shown only between visible rows, with none after a singleton or final row; section outlines remain. Optional pending routines now use a purple corner diamond instead of a dashed circle; overdue tasks use an amber corner clock. App and widget share the SVG renderer. Task names have two lines, with exact delay moved to the task editor.',
   views: [
     [
       'T · Today',
