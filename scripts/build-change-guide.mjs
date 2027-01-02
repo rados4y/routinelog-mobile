@@ -1,5 +1,20 @@
 import { buildSync } from 'esbuild';
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
+const registry = JSON.parse(
+  readFileSync('docs/ui-review/registry.json', 'utf8'),
+);
+const escapeHtml = (value) =>
+  String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('"', '&quot;');
+const proposals = registry.pendingProposals
+  .filter((proposal) => proposal.embed)
+  .map(
+    (proposal) =>
+      `<details id="draft-${escapeHtml(proposal.revision)}" open><summary>Draft UI · ${escapeHtml(proposal.title)} · awaiting approval</summary><iframe title="${escapeHtml(proposal.title)}" sandbox="allow-scripts allow-same-origin allow-modals" style="width:100%;height:1900px;border:0;border-radius:12px;margin:12px 0" srcdoc="${escapeHtml(readFileSync(proposal.source, 'utf8'))}"></iframe></details>`,
+  )
+  .join('\n');
 const images = Object.fromEntries(
   readdirSync('docs/screens')
     .filter((name) => name.endsWith('.png'))
@@ -45,6 +60,7 @@ const html = readFileSync(
   'src/features/changeRequests/web/template.html',
   'utf8',
 )
+  .replace('<!-- GUIDE_PROPOSALS -->', () => proposals)
   .replace('/* GUIDE_STYLE */', () =>
     readFileSync('src/features/changeRequests/web/styles.css', 'utf8'),
   )

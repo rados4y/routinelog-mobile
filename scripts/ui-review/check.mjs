@@ -71,6 +71,15 @@ for (const screen of screens)
   );
 assert.equal(new Set(widgets.map((c) => c.id)).size, widgets.length);
 assert.equal(widgets.length, 26);
+for (const proposal of registry.pendingProposals) {
+  assert(proposal.revision && proposal.status === 'awaiting-approval');
+  assert(existsSync(proposal.source));
+  for (const id of proposal.scope) assert(sections.has(id) || allParts.has(id));
+  assert.equal(
+    createHash('sha256').update(readFileSync(proposal.artifact)).digest('hex'),
+    proposal.sha256,
+  );
+}
 for (const decision of registry.decisions) {
   assert(decision.userText && decision.scope.length);
   for (const id of decision.scope)

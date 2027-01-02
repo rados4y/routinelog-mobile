@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RoutineLog · Option C extended · R2</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        background: #111214;
+        color: #f4f5f7;
+        font:
+          16px/1.45 Arial,
+          sans-serif;
+      }
+      main {
+        max-width: 1192px;
+        margin: auto;
+        padding: 20px 16px;
+      }
+      h1 {
+        font-size: 25px;
+        margin: 5px 0 8px;
+        letter-spacing: -0.5px;
+      }
+      p {
+        margin: 6px 0 14px;
+      }
+      .eyebrow {
+        color: #ef87a6;
+        font-size: 12px;
+        font-weight: bold;
+        letter-spacing: 1px;
+      }
+      .intro,
+      .note {
+        color: #b2b7c1;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: 12px;
+        margin: 18px 0 20px;
+      }
+      label {
+        display: grid;
+        gap: 5px;
+        color: #c2c7d0;
+        font-size: 14px;
+      }
+      select,
+      button {
+        font: inherit;
+      }
+      select {
+        background: #23262c;
+        color: #fff;
+        padding: 9px 30px 9px 10px;
+        border: 1px solid #444953;
+        border-radius: 8px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+      article {
+        min-width: 0;
+      }
+      .option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .letter {
+        display: grid;
+        place-items: center;
+        width: 27px;
+        height: 27px;
+        border-radius: 7px;
+        background: #3a2531;
+        color: #ff9fbc;
+        font-weight: bold;
+      }
+      h2 {
+        font-size: 17px;
+        margin: 0;
+      }
+      .recommend {
+        font-size: 12px;
+        color: #baabd9;
+        margin-left: auto;
+      }
+      .description {
+        min-height: 47px;
+        font-size: 14px;
+        color: #b2b7c1;
+      }
+      .widget {
+        width: min(var(--widget-width, 360px), 100%);
+        background: #f7f8fa;
+        color: #242831;
+        border-radius: 18px;
+        overflow: hidden;
+        margin: 12px 0;
+      }
+      .date {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        padding: 10px 12px;
+        border-bottom: 1px solid #e1e3e7;
+        font-size: 13px;
+      }
+      .date span:first-child {
+        flex: 1;
+      }
+      .date svg {
+        width: 16px;
+        height: 16px;
+      }
+      .open {
+        color: #bd315b;
+      }
+      .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #e8eef5;
+        color: #506680;
+        padding: 4px 12px;
+        font-size: 11px;
+        height: 29px;
+      }
+      .section-heading strong {
+        flex: 1;
+      }
+      .section-heading svg {
+        width: 13px;
+        height: 13px;
+      }
+      .plus {
+        color: #bd315b;
+        font-size: 23px;
+        line-height: 20px;
+        margin-left: 12px;
+      }
+      .row {
+        display: flex;
+        align-items: stretch;
+        min-height: 44px;
+      }
+      .row:not(:last-child) {
+        border-bottom: 1px solid #e1e3e7;
+      }
+      .task-name {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        flex: 1;
+        min-width: 0;
+        text-align: left;
+        padding: 6px 6px 6px 12px;
+        background: none;
+        border: 0;
+        border-radius: 0;
+        color: inherit;
+        cursor: pointer;
+      }
+      .title {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        font-size: 13px;
+        line-height: 18px;
+      }
+      .done .title {
+        color: #858a92;
+      }
+      .late-info {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        color: #975f0a;
+        font-size: 10px;
+        line-height: 14px;
+        margin-top: 2px;
+      }
+      .late-info svg {
+        width: 11px;
+        height: 11px;
+      }
+      .variant-a .overdue {
+        min-height: 52px;
+      }
+      .status {
+        width: 44px;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        position: relative;
+        border: 0;
+        background: none;
+        border-radius: 0;
+        cursor: pointer;
+        padding: 3px 0;
+      }
+      .box {
+        width: 22px;
+        height: 22px;
+        border: 1.5px solid #8793a2;
+        border-radius: 5px;
+        color: #fff;
+        display: grid;
+        place-items: center;
+      }
+      .overdue .box {
+        border-color: #bf831d;
+      }
+      .done .box {
+        background: #27b482;
+        border-color: #27b482;
+      }
+      .box svg {
+        width: 16px;
+        height: 16px;
+      }
+      .delay-count {
+        color: #975f0a;
+        font-size: 10px;
+        line-height: 12px;
+        font-weight: 600;
+      }
+      .clock-mark {
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        background: #f7f8fa;
+        color: #975f0a;
+        position: absolute;
+        top: calc(50% + 3px);
+        right: 7px;
+      }
+      .clock-mark svg {
+        width: 13px;
+        height: 13px;
+      }
+      .empty {
+        color: #858a92;
+        padding: 12px;
+        font-size: 12px;
+      }
+      .labels {
+        font-size: 12px;
+        color: #9da5b3;
+        line-height: 1.6;
+        margin-bottom: 12px;
+      }
+      .tradeoff {
+        color: #b2b7c1;
+        font-size: 14px;
+      }
+      .tradeoff strong {
+        color: #eff0f3;
+        font-weight: 500;
+      }
+      footer {
+        border-top: 1px solid #30343c;
+        margin-top: 24px;
+        padding-top: 14px;
+        color: #b2b7c1;
+        font-size: 14px;
+      }
+      dialog {
+        background: #202227;
+        color: #f4f5f7;
+        border: 1px solid #444953;
+        border-radius: 18px;
+        padding: 20px;
+        width: min(390px, calc(100vw - 32px));
+      }
+      dialog::backdrop {
+        background: #0009;
+      }
+      dialog h2 {
+        margin-bottom: 14px;
+      }
+      dialog label {
+        margin-bottom: 12px;
+      }
+      textarea {
+        background: #15171b;
+        color: #fff;
+        border: 1px solid #444953;
+        border-radius: 8px;
+        width: 100%;
+        padding: 10px;
+        font:
+          16px/1.4 Arial,
+          sans-serif;
+        resize: vertical;
+      }
+      dialog button {
+        background: #a52e54;
+        color: white;
+        border: 0;
+        padding: 10px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 2px solid #c33161;
+        outline-offset: -2px;
+      }
+      @media (max-width: 900px) {
+        .grid {
+          grid-template-columns: 1fr;
+          gap: 24px;
+        }
+        article {
+          max-width: 420px;
+          width: 100%;
+          margin: auto;
+        }
+        .description {
+          min-height: 0;
+        }
+      }
+
+      main {
+        max-width: 930px;
+      }
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 32px;
+      }
+      article {
+        min-width: 0;
+      }
+      .widget {
+        margin: 12px auto;
+      }
+      .row {
+        min-height: 44px;
+      }
+      .row.past .status {
+        cursor: default;
+      }
+      .habit .box {
+        border-radius: 50%;
+      }
+      .skipped .box {
+        background: #d59c2e;
+        border-color: #d59c2e;
+      }
+      .missed .box {
+        background: #dc6363;
+        border-color: #dc6363;
+      }
+      .marker {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #f7f8fa;
+        color: #975f0a;
+        position: absolute;
+        top: calc(50% + 3px);
+        right: 6px;
+        display: grid;
+        place-items: center;
+      }
+      .marker svg {
+        width: 12px;
+        height: 12px;
+      }
+      .marker.diamond {
+        color: #9276cf;
+      }
+      .rail {
+        width: 3px;
+        height: 20px;
+        border-radius: 2px;
+        margin-right: 10px;
+        flex-shrink: 0;
+      }
+      .habit .task-name {
+        flex-direction: row;
+        align-items: center;
+        justify-content: start;
+      }
+      .name {
+        min-width: 0;
+        flex: 1;
+      }
+      .routine-heading {
+        color: #625573;
+        background: #eeebf6;
+      }
+      .date {
+        height: 40px;
+      }
+      .app {
+        background: #111214;
+        color: #f4f5f7;
+        border: 1px solid #30343c;
+        padding: 10px;
+      }
+      .app .date {
+        border: 0;
+        padding: 0 2px 8px;
+        height: 30px;
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .app .section {
+        border: 1px solid #30343c;
+        background: #1c1e21;
+        border-radius: 14px;
+        overflow: hidden;
+        margin-top: 8px;
+      }
+      .app .section-heading {
+        color: #f4f5f7;
+        background: none;
+        padding-top: 5px;
+        height: 32px;
+        font-size: 12px;
+      }
+      .app .row:not(:last-child) {
+        border-color: #30343c;
+      }
+      .app .marker {
+        background: #1c1e21;
+      }
+      .app .rail {
+        width: 27px;
+        height: 27px;
+        border-radius: 7px;
+        display: grid;
+        place-items: center;
+        margin-right: 8px;
+        color: #13221d;
+        font-size: 16px;
+      }
+      .app .name-meta {
+        font-size: 10px;
+        color: #9da5b3;
+        line-height: 14px;
+      }
+      .app .title {
+        line-height: 17px;
+      }
+      .key {
+        margin-top: 24px;
+        padding: 16px;
+        border: 1px solid #30343c;
+        border-radius: 14px;
+      }
+      .key h2 {
+        margin-bottom: 12px;
+      }
+      .key-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px 10px;
+      }
+      .key-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+      }
+      .key-item .status {
+        width: 40px;
+        height: 40px;
+        background: #f7f8fa;
+        border-radius: 9px;
+        flex-shrink: 0;
+        cursor: default;
+      }
+      .key-item .marker {
+        right: 4px;
+      }
+      .note-label {
+        font-size: 12px;
+        color: #b2b7c1;
+        margin: 0 0 10px;
+      }
+      .small-rule {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-top: 15px;
+        color: #b2b7c1;
+        font-size: 14px;
+      }
+      .small-rule svg {
+        width: 15px;
+        height: 15px;
+        vertical-align: middle;
+      }
+      @media (max-width: 900px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 450px) {
+        .key-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <span class="eyebrow"
+        >DRAFT R2 · EXTENDED OPTION C · AWAITING APPROVAL</span
+      >
+      <h1>One place for the extra meaning</h1>
+      <p class="intro">
+        Circle = routine. Square = task. A small corner icon adds context
+        without taking space from the name.
+      </p>
+      <div class="controls">
+        <label
+          >Use case<select id="scenario">
+            <option value="mixed">Required, optional and overdue</option>
+            <option value="must">Weekly target becomes required</option>
+            <option value="completed">Optional routine completed</option>
+            <option value="past">Past results · read only</option>
+            <option value="long">Long names · 123-day delay</option>
+            <option value="empty">Empty sections</option>
+          </select></label
+        >
+        <label
+          >Content width<select id="width">
+            <option value="360">360px · regular</option>
+            <option value="260">260px · narrow</option>
+          </select></label
+        >
+      </div>
+      <div class="grid" id="panels"></div>
+      <section class="key">
+        <h2>Status key · same grammar in both views</h2>
+        <p class="note-label">
+          Labels explain the draft; they do not appear next to every routine in
+          the app or widget.
+        </p>
+        <div class="key-grid" id="key"></div>
+      </section>
+      <footer>
+        <strong>Proposed change:</strong> replace the current dashed purple
+        optional circle with a plain circle + purple diamond, positioned like
+        the overdue task's clock. Required routines have a plain circle.
+        Category colours stay the same. Done/skipped/missed results replace
+        pending markers. Names use up to two lines; overdue day counts appear
+        when opening the task.<br /><br /><strong>Scope:</strong> W2.statusIcon
+        · W2.optionalIndicator · W4.statusIcon · W4.overdueBadge · T3.statusIcon
+        · T3.optionalIndicator · T7.statusIcon · T7.overdueBadge.<br />Sample
+        data and browser mockups only. App rows show the same status controls,
+        not a new whole-screen layout. Frequency rules, status actions and live
+        data are unchanged. R2 is a proposal for review; no implementation is
+        approved.
+      </footer>
+    </main>
+    <dialog id="details" aria-labelledby="details-title">
+      <h2 id="details-title">Task editor · mockup</h2>
+      <label
+        >Task description<textarea id="description" rows="3"></textarea>
+      </label>
+      <p id="context" class="note"></p>
+      <p class="note" style="font-size: 14px">
+        Preview only. Nothing is saved to the app or Notion.
+      </p>
+      <button id="close" type="button">Close preview</button>
+    </dialog>
+    <script>
+      const clock =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>';
+      const diamond =
+        '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 14 8 8 14 2 8Z" fill="currentColor"/></svg>';
+      const openIcon =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M10 5H5v14h14v-5"/></svg>';
+      const previousIcon =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>';
+      const nextIcon =
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>';
+      const paths = {
+        done: 'm5 12 4 4L19 6',
+        skipped: 'M6 12h12',
+        missed: 'm7 7 10 10M17 7 7 17',
+      };
+      const result = (s) =>
+        paths[s]
+          ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="${paths[s]}"/></svg>`
+          : '';
+      const escape = (s) =>
+        String(s)
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('"', '&quot;');
+      const baseRoutines = [
+        {
+          name: 'Daily rehub',
+          status: 'pending',
+          optional: false,
+          color: '#dc7734',
+          icon: '↻',
+          meta: '08:00 · Sport',
+        },
+        {
+          name: 'Mobility 15 min',
+          status: 'pending',
+          optional: true,
+          color: '#dc7734',
+          icon: '↻',
+          meta: '20:00 · Sport',
+        },
+        {
+          name: 'Read 10 pages',
+          status: 'pending',
+          optional: true,
+          color: '#6389c5',
+          icon: '▤',
+          meta: '21:00 · Growth',
+        },
+        {
+          name: 'Vitamin D',
+          status: 'done',
+          optional: false,
+          color: '#37a686',
+          icon: '◒',
+          meta: '08:00 · Health',
+        },
+      ];
+      const baseTasks = [
+        {
+          name: 'Zamontowanie kamery przy wejściu do garażu i konfiguracja',
+          status: 'pending',
+          days: 1,
+        },
+        { name: 'Odebrać receptę z przychodni', status: 'pending', days: 0 },
+        { name: 'Wysłać dokumenty', status: 'done', days: 0 },
+      ];
+      let routines = [],
+        tasks = [],
+        readOnly = false;
+      function reset() {
+        routines = structuredClone(baseRoutines);
+        tasks = structuredClone(baseTasks);
+        readOnly = false;
+        const scenario = document.getElementById('scenario').value;
+        if (scenario === 'must') routines[1].optional = false;
+        if (scenario === 'completed') routines[1].status = 'done';
+        if (scenario === 'past') {
+          readOnly = true;
+          routines[0].status = 'missed';
+          routines[1].status = 'skipped';
+          routines[2].status = 'done';
+          tasks = [{ name: 'Wysłać dokumenty', status: 'done', days: 0 }];
+        }
+        if (scenario === 'long') {
+          routines[1].name =
+            'Mobility, stretching and a short walk around the neighbourhood';
+          tasks[0].name =
+            'Zamontowanie kamery przy wejściu do garażu i sprawdzenie nagrywania nocnego na wszystkich urządzeniach';
+          tasks[0].days = 123;
+        }
+        if (scenario === 'empty') {
+          routines = [];
+          tasks = [];
+        }
+        render();
+      }
+      function control(item, task, index, staticKey = false) {
+        const optional = !task && item.status === 'pending' && item.optional;
+        const overdue = task && item.status === 'pending' && item.days > 0;
+        return `<button type="button" class="status ${task ? 'task' : 'habit'} ${item.status} ${overdue ? 'overdue' : ''}" ${staticKey ? 'tabindex="-1" aria-hidden="true"' : `data-toggle="${task ? 'task' : 'routine'}:${index}" aria-label="${escape(item.name)}. ${item.status}. ${optional ? 'Optional. ' : ''}${overdue ? item.days + ' days overdue. ' : ''}${readOnly ? 'View only' : task ? 'Toggle completion' : 'Cycle routine status'}" ${readOnly ? 'aria-disabled="true"' : ''}`}><span class="box">${result(item.status)}</span>${optional ? `<span class="marker diamond">${diamond}</span>` : overdue ? `<span class="marker clock">${clock}</span>` : ''}</button>`;
+      }
+      function rows(items, task, app) {
+        return (
+          items
+            .map(
+              (item, i) =>
+                `<div class="row ${task ? 'task' : 'habit'} ${item.status} ${readOnly ? 'past' : ''}"><button class="task-name" data-open="${task ? 'task' : 'routine'}:${i}" aria-label="Open ${task ? 'task' : 'routine'}: ${escape(item.name)}">${task ? '' : `<span class="rail" style="background:${item.color}">${app ? item.icon : ''}</span>`}<span class="name"><span class="title">${escape(item.name)}</span>${app && !task ? `<span class="name-meta">${item.meta}</span>` : ''}</span></button>${control(item, task, i)}</div>`,
+            )
+            .join('') ||
+          '<div class="empty">No ' +
+            (task ? 'tasks' : 'routines') +
+            ' for this day</div>'
+        );
+      }
+      function heading(name, items) {
+        return `<div class="section-heading ${name === 'Routines' ? 'routine-heading' : ''}"><strong>${name}</strong><span>${items.filter((i) => i.status === 'done').length}/${items.length}</span><span class="plus">+</span></div>`;
+      }
+      function panel(app) {
+        return `<article><div class="option"><h2>${app ? 'App rows · T3 + T7' : 'Widget · W2 + W4'}</h2></div><p class="note-label">${app ? 'Matching corner icons on the existing dark rows.' : 'Option C extended with routines, category rails and tasks.'}</p><div class="widget ${app ? 'app' : ''}"><div class="date"><span>${readOnly ? 'Yesterday · read only' : 'Today · 2 Jan'}</span>${app ? '' : `<span>${previousIcon}</span><span>${nextIcon}</span><span class="open">${openIcon}</span>`}</div><div class="section">${heading('Routines', routines)}<div class="rows">${rows(routines, false, app)}</div></div><div class="section">${heading('Tasks', tasks)}<div class="rows">${rows(tasks, true, app)}</div></div></div><p class="labels">${app ? 'T3.optionalIndicator · diamond<br>T7.overdueBadge · clock' : 'W2.optionalIndicator · diamond<br>W4.overdueBadge · clock'}</p></article>`;
+      }
+      function render() {
+        document.documentElement.style.setProperty(
+          '--widget-width',
+          document.getElementById('width').value + 'px',
+        );
+        document.getElementById('panels').innerHTML =
+          panel(false) + panel(true);
+        document.querySelectorAll('[data-toggle]').forEach(
+          (button) =>
+            (button.onclick = () => {
+              if (readOnly) return;
+              const [kind, index] = button.dataset.toggle.split(':');
+              const item = (kind === 'task' ? tasks : routines)[Number(index)];
+              if (kind === 'task')
+                item.status = item.status === 'done' ? 'pending' : 'done';
+              else {
+                const cycle = ['pending', 'done', 'missed', 'skipped'];
+                item.status =
+                  cycle[(cycle.indexOf(item.status) + 1) % cycle.length];
+              }
+              render();
+            }),
+        );
+        document.querySelectorAll('[data-open]').forEach(
+          (button) =>
+            (button.onclick = () => {
+              const [kind, index] = button.dataset.open.split(':');
+              const item = (kind === 'task' ? tasks : routines)[Number(index)];
+              document.getElementById('details-title').textContent =
+                kind === 'task'
+                  ? 'Task editor · mockup'
+                  : 'Routine statistics · destination preview';
+              document.getElementById('description').value = item.name;
+              document.getElementById('description').readOnly =
+                kind !== 'task' || readOnly;
+              document.getElementById('context').textContent =
+                kind === 'task'
+                  ? item.status === 'done'
+                    ? 'Completed'
+                    : item.days
+                      ? `${item.days} ${item.days === 1 ? 'day' : 'days'} overdue · original date stays unchanged`
+                      : 'Due today'
+                  : 'Routine tap opens its statistics in the app. This draft changes only status presentation.';
+              const dialog = document.getElementById('details');
+              dialog.showModal();
+              // A tall reference iframe must position its preview in the visible parent viewport.
+              const frame = window.frameElement;
+              if (frame) {
+                const height = dialog.getBoundingClientRect().height;
+                const top = Math.max(
+                  12,
+                  Math.min(
+                    innerHeight - height - 12,
+                    (parent.innerHeight - height) / 2 -
+                      frame.getBoundingClientRect().top,
+                  ),
+                );
+                Object.assign(dialog.style, {
+                  top: top + 'px',
+                  bottom: 'auto',
+                  margin: '0 auto',
+                });
+              }
+            }),
+        );
+      }
+      const keyItems = [
+        ['Required routine', { status: 'pending' }, false],
+        ['Optional routine', { status: 'pending', optional: true }, false],
+        ['Routine done', { status: 'done' }, false],
+        ['Routine skipped', { status: 'skipped' }, false],
+        ['Past routine missed', { status: 'missed' }, false],
+        ['Overdue task', { status: 'pending', days: 1 }, true],
+        ['Task due today', { status: 'pending', days: 0 }, true],
+        ['Task done', { status: 'done', days: 0 }, true],
+      ];
+      document.getElementById('key').innerHTML = keyItems
+        .map(
+          ([label, item, task]) =>
+            `<div class="key-item">${control(item, task, 0, true)}<span>${label}</span></div>`,
+        )
+        .join('');
+      document.getElementById('scenario').onchange = reset;
+      document.getElementById('width').onchange = render;
+      document.getElementById('close').onclick = () =>
+        document.getElementById('details').close();
+      reset();
+    </script>
+  </body>
+</html>

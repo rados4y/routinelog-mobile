@@ -106,6 +106,14 @@
       "sourceCommit": "2b2b402ac223aaa226a21611c459a3ed4b6a98a2",
       "sourcePath": "docs/ui-review/proposals/widget-compact-r2",
       "sourceDigest": "753593ff114f27f1d07ad21c58a68a84b65dc1a1231549aad744386bb1e9d967"
+    },
+    {
+      "revision": "overdue-task-space-r1",
+      "status": "superseded-by-extended-draft",
+      "source": "src/features/changeRequests/reference/proposals/overdue-task-space-r1.html",
+      "artifact": "src/features/changeRequests/reference/proposals/overdue-task-space-r1.png",
+      "sha256": "86ade170278e534219c6e9c80a71069661916fa900cda7092a3fa028ccdf250a",
+      "note": "Option C preferred for further mockup work. R1 is retained unchanged; no production implementation approval."
     }
   ],
   "verification": {
@@ -132,5 +140,39 @@
       "applicationCommit": "14a3360399d7d9adf703c1a25566229b4f380457"
     }
   },
-  "pendingProposals": []
+  "pendingProposals": [
+    {
+      "revision": "option-c-context-r2",
+      "title": "Option C · routines + tasks",
+      "status": "awaiting-approval",
+      "scope": [
+        "W2.statusIcon",
+        "W2.optionalIndicator",
+        "W4.statusIcon",
+        "W4.overdueBadge",
+        "W4.taskRow",
+        "W4.name",
+        "T3.statusIcon",
+        "T3.optionalIndicator",
+        "T7.statusIcon",
+        "T7.overdueBadge"
+      ],
+      "source": "src/features/changeRequests/reference/proposals/option-c-context-r2.html",
+      "artifact": "src/features/changeRequests/reference/proposals/option-c-context-r2.png",
+      "sha256": "0418ab2c069d27e9d3512096c824f4eff95fc2c502f4521ec2b58fb0854235c9",
+      "embed": true,
+      "userRequest": "I like Option C, but to make it consistent there should be also should icon on routines instead of current indication, extend example, no changes yet",
+      "proposal": "Plain circle for required routines; plain circle plus purple diamond in the bottom-right corner for optional pending routines, replacing the dashed circle. Overdue tasks use the same corner for an amber clock on a square checkbox. Recorded results suppress pending markers. Category colours remain stable. Widget and matching app status rows illustrated.",
+      "cases": [
+        "Required and optional routines with overdue, due-today and completed tasks",
+        "Optional weekly-target routine becomes required: diamond disappears",
+        "Optional routine completed: green check replaces pending circle and diamond",
+        "Past fixed-day missed, skipped and done results; status controls read-only",
+        "Long routine/task names and 123-day delay",
+        "Empty routine and task sections",
+        "360px and 260px widths; status transitions and task detail preview"
+      ],
+      "note": "Preference for C is a request to extend the mockup, not implementation approval. All production app/widget components and domain logic remain unchanged. Browser mockups, not Android device captures."
+    }
+  ]
 }
