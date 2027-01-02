@@ -70,10 +70,11 @@ export function RoutinesScreen() {
               overflow: 'hidden',
             }}
           >
-            {routines.map((routine) => (
+            {routines.map((routine, index) => (
               <RoutineCard
                 key={routine.id}
                 routine={routine}
+                showDivider={index < routines.length - 1}
                 logs={logs}
                 today={today}
                 onCalendar={(date) => setCalendar({ routine, date })}

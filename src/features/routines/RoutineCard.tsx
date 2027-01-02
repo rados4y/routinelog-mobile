@@ -22,6 +22,7 @@ export function RoutineCard({
   onCalendar,
   onInsights,
   onEdit,
+  showDivider,
 }: {
   routine: Routine;
   logs: RoutineLog[];
@@ -29,6 +30,7 @@ export function RoutineCard({
   onCalendar(date: string): void;
   onInsights(): void;
   onEdit(): void;
+  showDivider: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
   const toggle = useRoutines((state) => state.toggleRoutine);
@@ -49,7 +51,11 @@ export function RoutineCard({
   return (
     <View
       testID={`routine-${routine.id}`}
-      style={[styles.card, !routine.active && { opacity: 0.6 }]}
+      style={[
+        styles.card,
+        { borderBottomWidth: showDivider ? 1 : 0 },
+        !routine.active && { opacity: 0.6 },
+      ]}
     >
       <View style={styles.top}>
         <Pressable
@@ -220,7 +226,6 @@ export function RoutineCard({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.panel,
-    borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
   top: {

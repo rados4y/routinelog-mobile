@@ -8,10 +8,12 @@ export function RoutineWidgetRow({
   item,
   model,
   height,
+  showDivider,
 }: {
   item: WidgetRoutine;
   model: TodayWidgetModel;
   height: number;
+  showDivider: boolean;
 }) {
   const size = Math.min(24, Math.max(18, height - 14));
   return (
@@ -21,7 +23,7 @@ export function RoutineWidgetRow({
         height,
         flexDirection: 'row',
         alignItems: 'center',
-        borderBottomWidth: 1,
+        borderBottomWidth: showDivider ? 1 : 0,
         borderBottomColor: '#e1e3e7',
       }}
     >

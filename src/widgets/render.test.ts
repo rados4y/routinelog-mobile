@@ -392,3 +392,47 @@ describe('native widget rendering', () => {
     }
   });
 });
+
+describe('widget row separators', () => {
+  it('draws separators only between routines and between tasks, never after a singleton or final row', () => {
+    const now = new Date(2026, 10, 4, 12);
+    for (const routineCount of [0, 1, 2, 3]) {
+      for (const taskCount of [0, 1, 2, 3]) {
+        const routines = Array.from({ length: routineCount }, (_, index) => ({
+          ...routine(),
+          id: `routine-${index}`,
+        }));
+        const tasks = Array.from({ length: taskCount }, (_, index) =>
+          createTask(`task-${index}`, '2026-11-04', `Task ${index}`, now),
+        );
+        const model = todayWidgetModel(
+          routines,
+          [],
+          now,
+          '2026-11-04',
+          [],
+          tasks,
+        );
+        for (const height of [110, 260, 480]) {
+          const props = widgetProps(
+            buildWidgetTree(createElement(TodayWidget, { model, height })),
+          );
+          expect(
+            props.filter(
+              (p) =>
+                typeof p.borderWidth === 'object' &&
+                p.borderWidth !== null &&
+                'bottom' in p.borderWidth &&
+                p.borderWidth.bottom === 1,
+            ),
+          ).toHaveLength(
+            Math.max(0, routineCount - 1) + Math.max(0, taskCount - 1),
+          );
+          expect(
+            props.find((p) => p.backgroundColor === '#f7f8fa'),
+          ).toMatchObject({ height });
+        }
+      }
+    }
+  });
+});

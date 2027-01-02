@@ -149,10 +149,11 @@ export function TodayWidget({
               addUrl={model.canAddTask ? model.addRoutineUrl : undefined}
               height={sectionHeight}
             />
-            {model.items.map((item) => (
+            {model.items.map((item, index) => (
               <RoutineWidgetRow
                 key={item.id}
                 item={item}
+                showDivider={index < model.items.length - 1}
                 model={model}
                 height={rowHeight}
               />
@@ -174,10 +175,11 @@ export function TodayWidget({
               addUrl={model.canAddTask ? model.addTaskUrl : undefined}
               height={sectionHeight}
             />
-            {model.tasks.map((task) => (
+            {model.tasks.map((task, index) => (
               <TaskWidgetRow
                 key={task.id}
                 task={task}
+                showDivider={index < model.tasks.length - 1}
                 height={rowHeight}
                 isToday={model.isToday}
               />
