@@ -28,6 +28,7 @@ export const sectionParts: Record<string, { id: string; name: string }[]> = {
     },
   ],
   T3: [
+    { id: 'T3.divider', name: 'Between-item divider' },
     {
       id: 'T3.container',
       name: 'Routine rows container',
@@ -76,6 +77,7 @@ export const sectionParts: Record<string, { id: string; name: string }[]> = {
     },
   ],
   T7: [
+    { id: 'T7.divider', name: 'Between-item divider' },
     {
       id: 'T7.container',
       name: 'Daily tasks container',
@@ -104,6 +106,7 @@ export const sectionParts: Record<string, { id: string; name: string }[]> = {
     },
   ],
   R2: [
+    { id: 'R2.divider', name: 'Between-item divider' },
     {
       id: 'R2.container',
       name: 'Routine cards container',
@@ -314,6 +317,7 @@ export const sectionParts: Record<string, { id: string; name: string }[]> = {
     },
   ],
   W2: [
+    { id: 'W2.divider', name: 'Between-item divider' },
     {
       id: 'W2.container',
       name: 'Routine rows container',
@@ -370,6 +374,7 @@ export const sectionParts: Record<string, { id: string; name: string }[]> = {
     },
   ],
   W4: [
+    { id: 'W4.divider', name: 'Between-item divider' },
     {
       id: 'W4.container',
       name: 'Task rows container',

@@ -119,6 +119,20 @@ await guide
   .getByRole('heading', { name: 'RoutineLog Reference', exact: true })
   .waitFor();
 await shot('reference');
+await page.clock.setSystemTime(new Date('2026-11-02T12:00:00Z'));
+await go('/');
+await button('Search routines').click();
+await page
+  .getByRole('textbox', { name: 'Search routines', exact: true })
+  .fill('Piotrkiem');
+await page.getByTestId('occurrence-preset-piotrek').waitFor();
+await shot('today-single-items');
+await go('/routines');
+await page
+  .getByRole('textbox', { name: 'Search routines', exact: true })
+  .fill('Piotrkiem');
+await page.getByTestId('routine-preset-piotrek').waitFor();
+await shot('routines-single-item');
 await browser.close();
 writeFileSync(
   `${output}/captures.json`,

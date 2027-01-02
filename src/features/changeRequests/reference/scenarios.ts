@@ -116,6 +116,13 @@ export const referenceCases: Record<string, ReferenceCase[]> = {
       ['T1', 'T3'],
       'Search/filter scope is routines only. No matches differs from loading or a storage error; errors retain data and offer retry.',
     ),
+    c(
+      'T15',
+      'Row separators: single, multiple and filtered lists',
+      ['T3', 'T7'],
+      'Dividers are drawn only between visible routines or tasks. A singleton/final item has no trailing divider. Filtering, deletion and expanded editors recalculate the visible list without changing stored data.',
+      { image: 'today-single-items' },
+    ),
   ],
   R: [
     c(
@@ -144,6 +151,13 @@ export const referenceCases: Record<string, ReferenceCase[]> = {
       'Paused, deleted or no matches',
       ['R1', 'R2'],
       'Paused filter reveals inactive definitions; retiring keeps past records. Empty search is not an error. Deleted widget links show unavailable.',
+    ),
+    c(
+      'R05',
+      'Single filtered routine: no trailing divider',
+      ['R1', 'R2'],
+      'The final visible routine has no row divider. Filtering a multi-row list down to one removes the internal line; the rounded group outline remains.',
+      { image: 'routines-single-item' },
     ),
   ],
   E: [

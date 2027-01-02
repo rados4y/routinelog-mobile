@@ -5,7 +5,7 @@
   "cases": "src/features/changeRequests/reference/scenarios.ts",
   "widgetCases": "src/features/changeRequests/reference/widget/cases.json",
   "referenceImplementation": {
-    "commit": "5e3fcc12bf84f15ff789fc8cb0a63d14fb031ebc",
+    "commit": "14a3360399d7d9adf703c1a25566229b4f380457",
     "note": "Verified application/widget implementation. The consolidated reference and current captures are versioned in the documentation commit containing this registry."
   },
   "decisions": [
@@ -77,6 +77,19 @@
         }
       ],
       "implementedCommit": "5e3fcc12bf84f15ff789fc8cb0a63d14fb031ebc"
+    },
+    {
+      "revision": "row-separators-r1",
+      "kind": "approval",
+      "userText": "Resume",
+      "context": "Reply to the concrete row-separators-r1 preview and request for approval; instructed continuation of the shown separator fix.",
+      "scope": ["T3", "T7", "R2", "W2", "W4"],
+      "source": "src/features/changeRequests/reference/proposals/row-separators-r1.html",
+      "artifact": "src/features/changeRequests/reference/proposals/row-separators-r1.png",
+      "sha256": "aaed5fca9ea285f75e30c18d5b66eb6a4c19cbe701d5b24ec601ec7d2771b40f",
+      "status": "implemented",
+      "behavior": "Only visible non-final rows draw a divider; single-item and last-item rows do not. Rounded section outlines and status actions are unchanged.",
+      "implementedCommit": "14a3360399d7d9adf703c1a25566229b4f380457"
     }
   ],
   "history": [
@@ -97,8 +110,8 @@
   ],
   "verification": {
     "automated": [
-      "npm run check: strict TypeScript, ESLint, 254 unit tests, Prettier and guide freshness",
-      "38 Playwright browser flows (including compact layout controls at 360 and 393px)",
+      "npm run check: strict TypeScript, ESLint, 255 unit tests, Prettier and guide freshness",
+      "40 Playwright browser flows (including compact layout controls at 360 and 393px)",
       "Locked Expo SDK dependency validation and public config",
       "Translucent composer prebuild generation",
       "Android source-map export and native widget/composer bundle verification",
@@ -112,30 +125,12 @@
         "Routines grouped rows and inline Add action",
         "Notes grouped compact date/excerpt rows",
         "Routine editor flat fields and shared Save/Cancel row",
-        "Insights compact left-aligned metrics and proportional chart labels"
+        "Insights compact left-aligned metrics and proportional chart labels",
+        "Routine/task dividers only between visible rows, including filtered lists, singletons and widget sections"
       ],
       "reference": "src/features/changeRequests/reference/alignment.ts",
-      "applicationCommit": "5e3fcc12bf84f15ff789fc8cb0a63d14fb031ebc"
+      "applicationCommit": "14a3360399d7d9adf703c1a25566229b4f380457"
     }
   },
-  "pendingProposals": [
-    {
-      "revision": "row-separators-r1",
-      "status": "pending-approval",
-      "userRequest": "There is horizontal line that separates each routine and each task, even if there is single one. So please fix it",
-      "scope": ["T3", "T7", "R2", "W2", "W4"],
-      "source": "src/features/changeRequests/reference/proposals/row-separators-r1.html",
-      "artifact": "src/features/changeRequests/reference/proposals/row-separators-r1.png",
-      "sha256": "aaed5fca9ea285f75e30c18d5b66eb6a4c19cbe701d5b24ec601ec7d2771b40f",
-      "states": [
-        "one routine and one task",
-        "multiple routines and tasks",
-        "last visible item after filtering/removal",
-        "empty list: no dividers"
-      ],
-      "behavior": "Only visible non-final rows draw a divider; single-item and last-item rows do not. Rounded section outlines and status actions are unchanged.",
-      "approval": null,
-      "implementedCommit": null
-    }
-  ]
+  "pendingProposals": []
 }
