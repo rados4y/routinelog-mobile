@@ -371,6 +371,522 @@ summary {
           <button type="button" id="technical-mode">Technical</button>
         </nav>
       </header>
+      <details id="draft-overdue-task-space-r1" open><summary>Draft UI · Overdue task space · 3 options · awaiting approval</summary><iframe title="Overdue task space · 3 options" sandbox="allow-scripts allow-same-origin allow-modals" style="width:100%;height:1900px;border:0;border-radius:12px;margin:12px 0" srcdoc="&lt;!doctype html>
+&lt;html lang=&quot;en&quot;>
+  &lt;head>
+    &lt;meta charset=&quot;utf-8&quot; />
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot; />
+    &lt;title>RoutineLog · Overdue task space · R1&lt;/title>
+    &lt;style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        background: #111214;
+        color: #f4f5f7;
+        font:
+          16px/1.45 Arial,
+          sans-serif;
+      }
+      main {
+        max-width: 1192px;
+        margin: auto;
+        padding: 20px 16px;
+      }
+      h1 {
+        font-size: 25px;
+        margin: 5px 0 8px;
+        letter-spacing: -0.5px;
+      }
+      p {
+        margin: 6px 0 14px;
+      }
+      .eyebrow {
+        color: #ef87a6;
+        font-size: 12px;
+        font-weight: bold;
+        letter-spacing: 1px;
+      }
+      .intro,
+      .note {
+        color: #b2b7c1;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: 12px;
+        margin: 18px 0 20px;
+      }
+      label {
+        display: grid;
+        gap: 5px;
+        color: #c2c7d0;
+        font-size: 14px;
+      }
+      select,
+      button {
+        font: inherit;
+      }
+      select {
+        background: #23262c;
+        color: #fff;
+        padding: 9px 30px 9px 10px;
+        border: 1px solid #444953;
+        border-radius: 8px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+      article {
+        min-width: 0;
+      }
+      .option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .letter {
+        display: grid;
+        place-items: center;
+        width: 27px;
+        height: 27px;
+        border-radius: 7px;
+        background: #3a2531;
+        color: #ff9fbc;
+        font-weight: bold;
+      }
+      h2 {
+        font-size: 17px;
+        margin: 0;
+      }
+      .recommend {
+        font-size: 12px;
+        color: #baabd9;
+        margin-left: auto;
+      }
+      .description {
+        min-height: 47px;
+        font-size: 14px;
+        color: #b2b7c1;
+      }
+      .widget {
+        width: min(var(--widget-width, 360px), 100%);
+        background: #f7f8fa;
+        color: #242831;
+        border-radius: 18px;
+        overflow: hidden;
+        margin: 12px 0;
+      }
+      .date {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        padding: 10px 12px;
+        border-bottom: 1px solid #e1e3e7;
+        font-size: 13px;
+      }
+      .date span:first-child {
+        flex: 1;
+      }
+      .date svg {
+        width: 16px;
+        height: 16px;
+      }
+      .open {
+        color: #bd315b;
+      }
+      .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #e8eef5;
+        color: #506680;
+        padding: 4px 12px;
+        font-size: 11px;
+        height: 29px;
+      }
+      .section-heading strong {
+        flex: 1;
+      }
+      .section-heading svg {
+        width: 13px;
+        height: 13px;
+      }
+      .plus {
+        color: #bd315b;
+        font-size: 23px;
+        line-height: 20px;
+        margin-left: 12px;
+      }
+      .row {
+        display: flex;
+        align-items: stretch;
+        min-height: 44px;
+      }
+      .row:not(:last-child) {
+        border-bottom: 1px solid #e1e3e7;
+      }
+      .task-name {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        flex: 1;
+        min-width: 0;
+        text-align: left;
+        padding: 6px 6px 6px 12px;
+        background: none;
+        border: 0;
+        border-radius: 0;
+        color: inherit;
+        cursor: pointer;
+      }
+      .title {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        font-size: 13px;
+        line-height: 18px;
+      }
+      .done .title {
+        color: #858a92;
+      }
+      .late-info {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        color: #975f0a;
+        font-size: 10px;
+        line-height: 14px;
+        margin-top: 2px;
+      }
+      .late-info svg {
+        width: 11px;
+        height: 11px;
+      }
+      .variant-a .overdue {
+        min-height: 52px;
+      }
+      .status {
+        width: 44px;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        position: relative;
+        border: 0;
+        background: none;
+        border-radius: 0;
+        cursor: pointer;
+        padding: 3px 0;
+      }
+      .box {
+        width: 22px;
+        height: 22px;
+        border: 1.5px solid #8793a2;
+        border-radius: 5px;
+        color: #fff;
+        display: grid;
+        place-items: center;
+      }
+      .overdue .box {
+        border-color: #bf831d;
+      }
+      .done .box {
+        background: #27b482;
+        border-color: #27b482;
+      }
+      .box svg {
+        width: 16px;
+        height: 16px;
+      }
+      .delay-count {
+        color: #975f0a;
+        font-size: 10px;
+        line-height: 12px;
+        font-weight: 600;
+      }
+      .clock-mark {
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        background: #f7f8fa;
+        color: #975f0a;
+        position: absolute;
+        top: calc(50% + 3px);
+        right: 7px;
+      }
+      .clock-mark svg {
+        width: 13px;
+        height: 13px;
+      }
+      .empty {
+        color: #858a92;
+        padding: 12px;
+        font-size: 12px;
+      }
+      .labels {
+        font-size: 12px;
+        color: #9da5b3;
+        line-height: 1.6;
+        margin-bottom: 12px;
+      }
+      .tradeoff {
+        color: #b2b7c1;
+        font-size: 14px;
+      }
+      .tradeoff strong {
+        color: #eff0f3;
+        font-weight: 500;
+      }
+      footer {
+        border-top: 1px solid #30343c;
+        margin-top: 24px;
+        padding-top: 14px;
+        color: #b2b7c1;
+        font-size: 14px;
+      }
+      dialog {
+        background: #202227;
+        color: #f4f5f7;
+        border: 1px solid #444953;
+        border-radius: 18px;
+        padding: 20px;
+        width: min(390px, calc(100vw - 32px));
+      }
+      dialog::backdrop {
+        background: #0009;
+      }
+      dialog h2 {
+        margin-bottom: 14px;
+      }
+      dialog label {
+        margin-bottom: 12px;
+      }
+      textarea {
+        background: #15171b;
+        color: #fff;
+        border: 1px solid #444953;
+        border-radius: 8px;
+        width: 100%;
+        padding: 10px;
+        font:
+          16px/1.4 Arial,
+          sans-serif;
+        resize: vertical;
+      }
+      dialog button {
+        background: #a52e54;
+        color: white;
+        border: 0;
+        padding: 10px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 2px solid #c33161;
+        outline-offset: -2px;
+      }
+      @media (max-width: 900px) {
+        .grid {
+          grid-template-columns: 1fr;
+          gap: 24px;
+        }
+        article {
+          max-width: 420px;
+          width: 100%;
+          margin: auto;
+        }
+        .description {
+          min-height: 0;
+        }
+      }
+    &lt;/style>
+  &lt;/head>
+  &lt;body>
+    &lt;main>
+      &lt;span class=&quot;eyebrow&quot;>DRAFT R1 · AWAITING YOUR CHOICE&lt;/span>
+      &lt;h1>More room for task names&lt;/h1>
+      &lt;p class=&quot;intro&quot;>
+        Three alternatives for W4 · Widget tasks. Same task names, 13px type and
+        44px-wide status targets. Sample data; the app is unchanged.
+      &lt;/p>
+      &lt;div class=&quot;controls&quot;>
+        &lt;label
+          >Use case&lt;select id=&quot;scenario&quot;>
+            &lt;option value=&quot;mixed&quot;>Long, short, today and done&lt;/option>
+            &lt;option value=&quot;single&quot;>Single overdue task&lt;/option>
+            &lt;option value=&quot;extreme&quot;>Very long name · 123 days late&lt;/option>
+            &lt;option value=&quot;empty&quot;>No tasks&lt;/option>
+          &lt;/select>&lt;/label
+        >
+        &lt;label
+          >Widget width&lt;select id=&quot;width&quot;>
+            &lt;option value=&quot;360&quot;>360px · regular&lt;/option>
+            &lt;option value=&quot;260&quot;>260px · narrow&lt;/option>
+          &lt;/select>&lt;/label
+        >
+        &lt;span class=&quot;note&quot; style=&quot;font-size: 14px&quot;
+          >Tap a name to preview editing; tap its square to toggle.&lt;/span
+        >
+      &lt;/div>
+      &lt;div class=&quot;grid&quot; id=&quot;options&quot;>&lt;/div>
+      &lt;footer>
+        &lt;strong>Shared behavior:&lt;/strong> rows start at 44px and grow only for
+        wrapping or metadata; names use up to two lines; very long text
+        truncates after that. Tap the name to see/edit the full description and
+        exact delay. Only pending carried tasks have an overdue marker;
+        completing one clears it. Status taps remain separate. No postponement,
+        new task fields or routine changes.&lt;br />Component names: W4.taskRow ·
+        W4.name · W4.overdueBadge · W4.statusIcon. Browser mockups, not Android
+        launcher captures. Choose A, B or C in ChatGPT; no preference is saved
+        automatically.
+      &lt;/footer>
+    &lt;/main>
+    &lt;dialog id=&quot;editor&quot; aria-labelledby=&quot;editor-title&quot;>
+      &lt;h2 id=&quot;editor-title&quot;>Task editor · mockup&lt;/h2>
+      &lt;label
+        >Task description&lt;textarea id=&quot;description&quot; rows=&quot;3&quot;>&lt;/textarea>
+      &lt;/label>
+      &lt;p id=&quot;delay&quot; class=&quot;note&quot;>&lt;/p>
+      &lt;p class=&quot;note&quot; style=&quot;font-size: 14px&quot;>
+        Preview only. This does not save to RoutineLog or Notion.
+      &lt;/p>
+      &lt;button id=&quot;close&quot; type=&quot;button&quot;>Close preview&lt;/button>
+    &lt;/dialog>
+    &lt;script>
+      const clock =
+        '&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; aria-hidden=&quot;true&quot;>&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;9&quot;/>&lt;path d=&quot;M12 6v6l4 2&quot;/>&lt;/svg>';
+      const check =
+        '&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.5&quot; aria-hidden=&quot;true&quot;>&lt;path d=&quot;m5 12 4 4L19 6&quot;/>&lt;/svg>';
+      const arrow = (right) =>
+        '&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; aria-hidden=&quot;true&quot;>&lt;path d=&quot;' +
+        (right ? 'm9 5 7 7-7 7' : 'm15 5-7 7 7 7') +
+        '&quot;/>&lt;/svg>';
+      const square =
+        '&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.7&quot; aria-hidden=&quot;true&quot;>&lt;rect x=&quot;3&quot; y=&quot;3&quot; width=&quot;18&quot; height=&quot;18&quot; rx=&quot;3&quot;/>&lt;path d=&quot;m7 12 3 3 7-7&quot;/>&lt;/svg>';
+      const open =
+        '&lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.7&quot; aria-hidden=&quot;true&quot;>&lt;path d=&quot;M14 4h6v6M20 4l-9 9M10 5H5v14h14v-5&quot;/>&lt;/svg>';
+      const escape = (s) =>
+        String(s)
+          .replaceAll('&amp;', '&amp;amp;')
+          .replaceAll('&lt;', '&amp;lt;')
+          .replaceAll('&quot;', '&amp;quot;');
+      const definitions = [
+        {
+          id: 'a',
+          title: 'Delay below the name',
+          description:
+            'Full-width name, then a small clock and exact delay underneath.',
+          tradeoff: 'Most explicit; overdue rows need an extra line.',
+          parts: 'W4.name · two lines&lt;br>W4.overdueBadge · metadata line',
+        },
+        {
+          id: 'b',
+          title: 'Delay under the checkbox',
+          description:
+            'Move the day count into the existing status column. Keep the name area clear.',
+          tradeoff: 'Exact delay stays visible with a compact row.',
+          parts:
+            'W4.name · two lines&lt;br>W4.overdueBadge · inside status column',
+        },
+        {
+          id: 'c',
+          title: 'Clock on the checkbox',
+          description:
+            'Amber square plus a small clock. Show the exact delay when opening the task.',
+          tradeoff: 'Quietest row; exact days require a tap.',
+          parts:
+            'W4.name · two lines&lt;br>W4.overdueBadge · clock marker on status',
+        },
+      ];
+      const datasets = {
+        mixed: [
+          {
+            name: 'Zamontowanie kamery przy wejściu do garażu i konfiguracja',
+            days: 1,
+          },
+          { name: 'Telefon do serwisu', days: 14 },
+          { name: 'Odebrać receptę z przychodni', days: 0 },
+          { name: 'Wysłać dokumenty', days: 0, done: true },
+        ],
+        single: [
+          {
+            name: 'Zamontowanie kamery przy wejściu do garażu i konfiguracja',
+            days: 1,
+          },
+        ],
+        extreme: [
+          {
+            name: 'Zamontowanie kamery przy wejściu do garażu i sprawdzenie nagrywania nocnego na wszystkich urządzeniach',
+            days: 123,
+          },
+        ],
+        empty: [],
+      };
+      let tasks = structuredClone(datasets.mixed);
+      function render() {
+        document.documentElement.style.setProperty(
+          '--widget-width',
+          document.getElementById('width').value + 'px',
+        );
+        document.getElementById('options').innerHTML = definitions
+          .map(
+            (d) =>
+              `&lt;article class=&quot;variant-${d.id}&quot; aria-label=&quot;Option ${d.id.toUpperCase()}&quot;>&lt;div class=&quot;option&quot;>&lt;span class=&quot;letter&quot;>${d.id.toUpperCase()}&lt;/span>&lt;h2>${d.title}&lt;/h2>${d.id === 'b' ? '&lt;span class=&quot;recommend&quot;>Recommended&lt;/span>' : ''}&lt;/div>&lt;p class=&quot;description&quot;>${d.description}&lt;/p>&lt;div class=&quot;widget&quot;>&lt;div class=&quot;date&quot;>&lt;span>Today · 2 Jan&lt;/span>${arrow(false)}${arrow(true)}&lt;span class=&quot;open&quot;>${open}&lt;/span>&lt;/div>&lt;div class=&quot;section-heading&quot;>${square}&lt;strong>Tasks&lt;/strong>&lt;span>${tasks.filter((t) => t.done).length}/${tasks.length}&lt;/span>&lt;span class=&quot;plus&quot;>+&lt;/span>&lt;/div>&lt;div class=&quot;rows&quot;>${
+                tasks
+                  .map((t, i) => {
+                    const late = t.days > 0 &amp;&amp; !t.done;
+                    return `&lt;div class=&quot;row ${late ? 'overdue' : ''} ${t.done ? 'done' : ''}&quot;>&lt;button class=&quot;task-name&quot; data-edit=&quot;${i}&quot; aria-label=&quot;Open task: ${escape(t.name)}&quot;>&lt;span class=&quot;title&quot;>${escape(t.name)}&lt;/span>${late &amp;&amp; d.id === 'a' ? `&lt;span class=&quot;late-info&quot;>${clock}${t.days} ${t.days === 1 ? 'day' : 'days'} overdue&lt;/span>` : ''}&lt;/button>&lt;button class=&quot;status&quot; data-toggle=&quot;${i}&quot; aria-label=&quot;${t.done ? 'Undo' : 'Complete'} task: ${escape(t.name)}${late ? `; ${t.days} days overdue` : ''}&quot;>&lt;span class=&quot;box&quot;>${t.done ? check : ''}&lt;/span>${late &amp;&amp; d.id === 'b' ? `&lt;span class=&quot;delay-count&quot;>${t.days}d&lt;/span>` : ''}${late &amp;&amp; d.id === 'c' ? `&lt;span class=&quot;clock-mark&quot;>${clock}&lt;/span>` : ''}&lt;/button>&lt;/div>`;
+                  })
+                  .join('') || '&lt;div class=&quot;empty&quot;>No tasks for this day&lt;/div>'
+              }&lt;/div>&lt;/div>&lt;p class=&quot;labels&quot;>${d.parts}&lt;/p>&lt;p class=&quot;tradeoff&quot;>&lt;strong>Trade-off:&lt;/strong> ${d.tradeoff}&lt;/p>&lt;/article>`,
+          )
+          .join('');
+        document.querySelectorAll('[data-toggle]').forEach(
+          (button) =>
+            (button.onclick = () => {
+              const task = tasks[Number(button.dataset.toggle)];
+              task.done = !task.done;
+              render();
+            }),
+        );
+        document.querySelectorAll('[data-edit]').forEach(
+          (button) =>
+            (button.onclick = () => {
+              const task = tasks[Number(button.dataset.edit)];
+              document.getElementById('description').value = task.name;
+              document.getElementById('delay').textContent = task.done
+                ? 'Completed task'
+                : task.days
+                  ? `${task.days} ${task.days === 1 ? 'day' : 'days'} overdue · original date stays unchanged`
+                  : 'Due today';
+              document.getElementById('editor').showModal();
+            }),
+        );
+      }
+      document.getElementById('scenario').onchange = (e) => {
+        tasks = structuredClone(datasets[e.target.value]);
+        render();
+      };
+      document.getElementById('width').onchange = render;
+      document.getElementById('close').onclick = () =>
+        document.getElementById('editor').close();
+      render();
+    &lt;/script>
+  &lt;/body>
+&lt;/html>
+"></iframe></details>
       <section id="technical" hidden></section>
       <section id="composer">
         <div class="intro" data-request-only>

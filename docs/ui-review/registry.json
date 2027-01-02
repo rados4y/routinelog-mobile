@@ -132,5 +132,31 @@
       "applicationCommit": "14a3360399d7d9adf703c1a25566229b4f380457"
     }
   },
-  "pendingProposals": []
+  "pendingProposals": [
+    {
+      "revision": "overdue-task-space-r1",
+      "title": "Overdue task space · 3 options",
+      "status": "awaiting-approval",
+      "scope": ["W4.taskRow", "W4.name", "W4.statusIcon", "W4.overdueBadge"],
+      "source": "src/features/changeRequests/reference/proposals/overdue-task-space-r1.html",
+      "artifact": "src/features/changeRequests/reference/proposals/overdue-task-space-r1.png",
+      "sha256": "86ade170278e534219c6e9c80a71069661916fa900cda7092a3fa028ccdf250a",
+      "embed": true,
+      "userRequest": "Task name has limited space in case of overdue, suggest UI changes, first provide 3 propositions within draft UI mockup",
+      "options": {
+        "A": "Exact delay below a two-line name; taller overdue row.",
+        "B": "Compact exact day count underneath the square checkbox; recommended.",
+        "C": "Clock on amber checkbox; exact delay available in edit overlay."
+      },
+      "cases": [
+        "Long and short names; pending due today and completed",
+        "Single overdue row without trailing divider",
+        "123-day delay and very long text truncation",
+        "Empty task list",
+        "360px and 260px widget widths",
+        "Open full description; toggle status; remove overdue indicator on completion"
+      ],
+      "note": "Draft UI only, no choice or implementation approved. Existing task behavior and application/widget UI remain unchanged. Browser mockup, not an Android launcher capture."
+    }
+  ]
 }
