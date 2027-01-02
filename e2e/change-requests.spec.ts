@@ -161,7 +161,7 @@ test('single reference browses named cases, interactive widget actions and techn
     .click();
   await guide.getByLabel('Screen', { exact: true }).selectOption('W');
   const widget = guide.frameLocator('#widget-cases');
-  await expect(widget.locator('article.case')).toHaveCount(24);
+  await expect(widget.locator('article.case')).toHaveCount(26);
   const case06 = widget.locator('#W06');
   await expect(
     case06.getByRole('textbox', { name: 'Task description', exact: true }),

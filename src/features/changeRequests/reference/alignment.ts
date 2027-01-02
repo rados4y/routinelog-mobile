@@ -4,7 +4,7 @@ export const alignmentReview = {
   method:
     'All app views were reviewed against the agreed compact layouts, the R2 widget actions and the later circle-status proposal. Synthetic data values are illustrative. Browser captures verify app layout; real widget primitives were serialized and rendered at 180×110, 260×145, 360×260, 360×480 and 400×500. This is not a physical Android launcher test.',
   corrections:
-    'Corrected four remaining density differences: grouped routine rows with inline Add; grouped weekday/date-led note entries; a flatter routine form with Save/Cancel together; left-aligned Insights metrics and a shorter chart. The permanent category colours and circular habit/square task status controls remain as approved.',
+    'Corrected four remaining density differences: grouped routine rows with inline Add; grouped weekday/date-led note entries; a flatter routine form with Save/Cancel together; left-aligned Insights metrics and a shorter chart. The permanent category colours and circular habit/square task status controls remain as approved. Routine/task dividers are now shown only between visible rows, with none after a singleton or final row; section outlines remain.',
   views: [
     [
       'T · Today',

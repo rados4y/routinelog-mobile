@@ -70,7 +70,7 @@ for (const screen of screens)
     `Missing cases for ${screen.id}`,
   );
 assert.equal(new Set(widgets.map((c) => c.id)).size, widgets.length);
-assert.equal(widgets.length, 24);
+assert.equal(widgets.length, 26);
 for (const decision of registry.decisions) {
   assert(decision.userText && decision.scope.length);
   for (const id of decision.scope)

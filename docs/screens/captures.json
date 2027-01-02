@@ -18,11 +18,12 @@
     "reference.png",
     "routine-expanded.png",
     "routine-stats.png",
+    "routines-single-item.png",
     "routines.png",
     "settings.png",
     "task-edit.png",
     "today-results.png",
+    "today-single-items.png",
     "today.png"
-  ],
-  "applicationCommit": "5e3fcc12bf84f15ff789fc8cb0a63d14fb031ebc"
+  ]
 }

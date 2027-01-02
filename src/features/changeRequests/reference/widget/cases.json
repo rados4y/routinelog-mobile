@@ -323,5 +323,35 @@
     "routines": [],
     "tasks": [],
     "appScreen": "unavailable"
+  },
+  {
+    "id": "W30",
+    "group": 1,
+    "title": "Single rows: no trailing separator",
+    "caption": "One routine and one task have no row divider. Only the section backgrounds distinguish the groups. Rounded edges and status actions stay unchanged.",
+    "routines": [["Daily rehub", "pending", null, null, null, "Sport"]],
+    "tasks": [
+      {
+        "name": "Collect the prescription"
+      }
+    ]
+  },
+  {
+    "id": "W31",
+    "group": 1,
+    "title": "Multiple rows: internal separators only",
+    "caption": "Two rows have exactly one separator between them. Filtering or removing items recalculates the final visible row; no line follows the last routine or task.",
+    "routines": [
+      ["Daily rehub", "pending", null, null, null, "Sport"],
+      ["Mobility 15 min", "pending", "optional", null, null, "Sport"]
+    ],
+    "tasks": [
+      {
+        "name": "Collect the prescription"
+      },
+      {
+        "name": "Call the garage"
+      }
+    ]
   }
 ]

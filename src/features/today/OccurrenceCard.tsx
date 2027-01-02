@@ -24,10 +24,12 @@ export function OccurrenceCard({
   occurrence,
   future,
   focusRequest,
+  showDivider,
 }: {
   occurrence: Occurrence;
   future: boolean;
   focusRequest?: number;
+  showDivider: boolean;
 }) {
   const { routine, status, overdue, date, windowProgress } = occurrence;
   const [name, setName] = useState<string | null>(null);
@@ -59,7 +61,11 @@ export function OccurrenceCard({
     <View
       ref={card}
       testID={`occurrence-${routine.id}`}
-      style={[styles.card, Boolean(focusRequest) && expanded && styles.focused]}
+      style={[
+        styles.card,
+        { borderBottomWidth: showDivider ? 1 : 0 },
+        Boolean(focusRequest) && expanded && styles.focused,
+      ]}
     >
       <View style={styles.row}>
         <Pressable
@@ -191,7 +197,6 @@ export function OccurrenceCard({
 }
 const styles = StyleSheet.create({
   card: {
-    borderBottomWidth: 1,
     borderColor: colors.border,
     paddingVertical: 2,
   },

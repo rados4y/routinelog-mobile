@@ -1,5 +1,5 @@
 import { sectionParts } from './reference/parts';
-export const guideVersion = '2027-01-01';
+export const guideVersion = '2027-01-02';
 export const repositoryUrl = 'https://github.com/rados4y/routinelog-mobile';
 export interface GuideSection {
   id: string;
@@ -44,7 +44,7 @@ export const screens: GuideScreen[] = [
       section(
         'T3',
         'Routine rows',
-        'Routines section has a heading, done/total count and +. Dense rows and reduced section spacing keep more content visible. Rows expand for quick name editing and additional actions; the separate status control cycles results.',
+        'Routines section has a heading, done/total count and +. Dense rows and reduced section spacing keep more content visible. Dividers appear only between visible rows, never after the final or only item. Rows expand for quick name editing and additional actions; the separate status control cycles results.',
       ),
       section(
         'T4',
@@ -64,7 +64,7 @@ export const screens: GuideScreen[] = [
       section(
         'T7',
         'Daily tasks',
-        'Single-line task rows expand into a one-line editor and one action row: Save/Close, confirmed Delete and Postpone. Full descriptions are preserved. Unfinished tasks appear on every later date, oldest due first, without changing their original date or creating copies. Amber clock and days-late labels mark overdue tasks. Completing one removes later appearances; the completed record stays on its assigned date. Postpone moves it to the day after the later of today and its assigned date, with guarded Undo and Notion Date sync. Tasks do not change routine statistics. Future completion is blocked.',
+        'Task row dividers appear only between visible tasks, never after the final or only task. Single-line task rows expand into a one-line editor and one action row: Save/Close, confirmed Delete and Postpone. Full descriptions are preserved. Unfinished tasks appear on every later date, oldest due first, without changing their original date or creating copies. Amber clock and days-late labels mark overdue tasks. Completing one removes later appearances; the completed record stays on its assigned date. Postpone moves it to the day after the later of today and its assigned date, with guarded Undo and Notion Date sync. Tasks do not change routine statistics. Future completion is blocked.',
       ),
     ],
   },
@@ -84,7 +84,7 @@ export const screens: GuideScreen[] = [
       section(
         'R2',
         'Routine cards',
-        'Grouped compact rows with single-line names, category icons, frequency/time and paused state; direct pencil edit. Tap a row to expand recent results and actions.',
+        'Grouped compact rows with dividers only between visible items, single-line names, category icons, frequency/time and paused state; direct pencil edit. Tap a row to expand recent results and actions.',
       ),
       section(
         'R3',
@@ -291,7 +291,7 @@ export const screens: GuideScreen[] = [
       section(
         'W2',
         'Routine rows',
-        'Routines heading with +. Tap a habit name to open its own statistics in the app, even outside its schedule. The separate circular status control cycles today only. Left rails always retain category colours. Required pending circles have a solid grey outline; optional pending circles have a dashed purple outline. Done, skipped and not-done have filled green check, amber minus and red cross circles. The rows are compact, and completion works directly in the widget.',
+        'Routines heading with +. Tap a habit name to open its own statistics in the app, even outside its schedule. The separate circular status control cycles today only. Left rails always retain category colours. Required pending circles have a solid grey outline; optional pending circles have a dashed purple outline. Done, skipped and not-done have filled green check, amber minus and red cross circles. Dividers appear only between routines, never after the final or only routine. The rows are compact, and completion works directly in the widget.',
       ),
       section(
         'W3',
@@ -301,7 +301,7 @@ export const screens: GuideScreen[] = [
       section(
         'W4',
         'Task rows',
-        'Tasks heading + opens a compact translucent composer above the Android launcher. Enter/Done or the send button saves for the displayed day and returns to the widget. No task title, recurrence or checklist is added. Tap task text to open a prefilled edit overlay directly, preserving ID, assigned date and completion state, including completed or historical tasks. There are no expanded widget action bars or Postpone buttons. Unfinished tasks from earlier days appear in the same list with an amber clock and days-late badge. Status icons complete them directly today, removing later appearances. Stale or deleted task links cannot recreate a task; concurrent description edits require a conflict choice.',
+        'Task dividers appear only between visible tasks, never after the final or only task. Tasks heading + opens a compact translucent composer above the Android launcher. Enter/Done or the send button saves for the displayed day and returns to the widget. No task title, recurrence or checklist is added. Tap task text to open a prefilled edit overlay directly, preserving ID, assigned date and completion state, including completed or historical tasks. There are no expanded widget action bars or Postpone buttons. Unfinished tasks from earlier days appear in the same list with an amber clock and days-late badge. Status icons complete them directly today, removing later appearances. Stale or deleted task links cannot recreate a task; concurrent description edits require a conflict choice.',
       ),
     ],
   },

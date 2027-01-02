@@ -7,10 +7,12 @@ const clock =
 export function TaskWidgetRow({
   task,
   height,
+  showDivider,
   isToday,
 }: {
   task: TodayWidgetModel['tasks'][number];
   height: number;
+  showDivider: boolean;
   isToday: boolean;
 }) {
   const size = Math.min(24, Math.max(18, height - 14));
@@ -21,7 +23,7 @@ export function TaskWidgetRow({
         height,
         flexDirection: 'row',
         alignItems: 'center',
-        borderBottomWidth: 1,
+        borderBottomWidth: showDivider ? 1 : 0,
         borderBottomColor: '#e1e3e7',
       }}
     >

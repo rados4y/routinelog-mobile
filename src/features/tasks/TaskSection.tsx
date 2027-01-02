@@ -68,7 +68,7 @@ export function TaskSection({
             : 'No tasks yet. Tap + to add one.'}
         </Text>
       )}
-      {selected.map((task) => {
+      {selected.map((task, index) => {
         const delay = taskDelayDays(task, today);
         return (
           <View
@@ -77,7 +77,7 @@ export function TaskSection({
             style={{
               flexDirection: 'column',
               alignItems: 'stretch',
-              borderBottomWidth: 1,
+              borderBottomWidth: index < selected.length - 1 ? 1 : 0,
               borderBottomColor: colors.border,
               minHeight: 48,
             }}

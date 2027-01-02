@@ -122,10 +122,11 @@ export function TodayScreen() {
           {filter.panel}
           {occurrences.length ? (
             <View>
-              {occurrences.map((occurrence) => (
+              {occurrences.map((occurrence, index) => (
                 <OccurrenceCard
                   key={occurrence.routine.id}
                   occurrence={occurrence}
+                  showDivider={index < occurrences.length - 1}
                   future={selected > today}
                   focusRequest={
                     focus?.focus === 'routine' &&
