@@ -5,7 +5,7 @@
   "cases": "src/features/changeRequests/reference/scenarios.ts",
   "widgetCases": "src/features/changeRequests/reference/widget/cases.json",
   "referenceImplementation": {
-    "commit": "14a3360399d7d9adf703c1a25566229b4f380457",
+    "commit": "7a7c7e64a88601ccaae7d91f0a2d2a0249197471",
     "note": "Verified application/widget implementation. The consolidated reference and current captures are versioned in the documentation commit containing this registry."
   },
   "decisions": [
@@ -41,7 +41,7 @@
       ],
       "artifact": "src/features/changeRequests/reference/approved/priority-consistency.png",
       "sha256": "1fe67435d4f388005342457727f310658041d2ba6268a82b5a198cac8e7d0ba6",
-      "note": "Solid required circle, dashed purple optional circle, filled result circles, permanent category colour, square tasks.",
+      "note": "Category colours, solid result colours and routine-circle/task-square identity retained. Pending optional and overdue presentation superseded by option-c-context-r2.",
       "implementedCommit": "62705d2f3eaf58eefc899b75eaf8c29b5fad499a"
     },
     {
@@ -90,6 +90,34 @@
       "status": "implemented",
       "behavior": "Only visible non-final rows draw a divider; single-item and last-item rows do not. Rounded section outlines and status actions are unchanged.",
       "implementedCommit": "14a3360399d7d9adf703c1a25566229b4f380457"
+    },
+    {
+      "revision": "option-c-context-r2",
+      "kind": "approval",
+      "userText": "I am fine with UI changes for routines and tasks, please implement and update docs",
+      "scope": [
+        "W2.statusIcon",
+        "W2.optionalIndicator",
+        "W4.statusIcon",
+        "W4.overdueBadge",
+        "W4.taskRow",
+        "W4.name",
+        "T3.statusIcon",
+        "T3.optionalIndicator",
+        "T7.statusIcon",
+        "T7.overdueBadge",
+        "T7.taskRow",
+        "T7.name",
+        "D1.overdueDetails",
+        "Q1.overdueDetails"
+      ],
+      "source": "src/features/changeRequests/reference/proposals/option-c-context-r2.html",
+      "artifact": "src/features/changeRequests/reference/proposals/option-c-context-r2.png",
+      "sha256": "0418ab2c069d27e9d3512096c824f4eff95fc2c502f4521ec2b58fb0854235c9",
+      "status": "implemented",
+      "behavior": "Plain circle for required routines; plain circle plus purple diamond in the bottom-right corner for optional pending routines, replacing the dashed circle. Overdue tasks use the same corner for an amber clock on a square checkbox. Recorded results suppress pending markers. Category colours remain stable. Widget and matching app status rows illustrated.",
+      "note": "Approves R2 for implementation, including matching app/widget corner markers and two-line task names. Exact delay remains available in the task editor. Earlier preference-only instruction is superseded by this explicit implementation request.",
+      "implementedCommit": "7a7c7e64a88601ccaae7d91f0a2d2a0249197471"
     }
   ],
   "history": [
@@ -118,8 +146,8 @@
   ],
   "verification": {
     "automated": [
-      "npm run check: strict TypeScript, ESLint, 255 unit tests, Prettier and guide freshness",
-      "40 Playwright browser flows (including compact layout controls at 360 and 393px)",
+      "npm run check: strict TypeScript, ESLint, 259 unit tests, Prettier and guide freshness",
+      "43 Playwright browser flows (including compact layout controls at 360 and 393px)",
       "Locked Expo SDK dependency validation and public config",
       "Translucent composer prebuild generation",
       "Android source-map export and native widget/composer bundle verification",
@@ -134,45 +162,12 @@
         "Notes grouped compact date/excerpt rows",
         "Routine editor flat fields and shared Save/Cancel row",
         "Insights compact left-aligned metrics and proportional chart labels",
-        "Routine/task dividers only between visible rows, including filtered lists, singletons and widget sections"
+        "Routine/task dividers only between visible rows, including filtered lists, singletons and widget sections",
+        "R2: shared corner diamonds for optional pending routines, clocks for overdue tasks, two-line task names and exact delay only in editors"
       ],
       "reference": "src/features/changeRequests/reference/alignment.ts",
-      "applicationCommit": "14a3360399d7d9adf703c1a25566229b4f380457"
+      "applicationCommit": "7a7c7e64a88601ccaae7d91f0a2d2a0249197471"
     }
   },
-  "pendingProposals": [
-    {
-      "revision": "option-c-context-r2",
-      "title": "Option C · routines + tasks",
-      "status": "awaiting-approval",
-      "scope": [
-        "W2.statusIcon",
-        "W2.optionalIndicator",
-        "W4.statusIcon",
-        "W4.overdueBadge",
-        "W4.taskRow",
-        "W4.name",
-        "T3.statusIcon",
-        "T3.optionalIndicator",
-        "T7.statusIcon",
-        "T7.overdueBadge"
-      ],
-      "source": "src/features/changeRequests/reference/proposals/option-c-context-r2.html",
-      "artifact": "src/features/changeRequests/reference/proposals/option-c-context-r2.png",
-      "sha256": "0418ab2c069d27e9d3512096c824f4eff95fc2c502f4521ec2b58fb0854235c9",
-      "embed": true,
-      "userRequest": "I like Option C, but to make it consistent there should be also should icon on routines instead of current indication, extend example, no changes yet",
-      "proposal": "Plain circle for required routines; plain circle plus purple diamond in the bottom-right corner for optional pending routines, replacing the dashed circle. Overdue tasks use the same corner for an amber clock on a square checkbox. Recorded results suppress pending markers. Category colours remain stable. Widget and matching app status rows illustrated.",
-      "cases": [
-        "Required and optional routines with overdue, due-today and completed tasks",
-        "Optional weekly-target routine becomes required: diamond disappears",
-        "Optional routine completed: green check replaces pending circle and diamond",
-        "Past fixed-day missed, skipped and done results; status controls read-only",
-        "Long routine/task names and 123-day delay",
-        "Empty routine and task sections",
-        "360px and 260px widths; status transitions and task detail preview"
-      ],
-      "note": "Preference for C is a request to extend the mockup, not implementation approval. All production app/widget components and domain logic remain unchanged. Browser mockups, not Android device captures."
-    }
-  ]
+  "pendingProposals": []
 }

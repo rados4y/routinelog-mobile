@@ -1,4 +1,5 @@
 import { categoryColors } from '../../../../theme/colors';
+import { statusSvg } from '../../../../theme/habitStatus';
 import cases from './cases.json';
 
 const svg = (content, className = '') =>
@@ -62,10 +63,10 @@ function head(kind, c) {
 function habit(row, i, c) {
   const [name, status = 'pending', priority, , long, category = 'Sport'] = row;
   const optional = priority === 'optional' && status === 'pending';
-  return `<div class="row habit ${i === c.routines.length - 1 ? 'last-row' : ''} ${status === 'done' ? 'done' : ''} ${long ? 'long' : ''}"><button class="row-body" data-action="stats" data-index="${i}" aria-label="Habit statistics: ${esc(name)}"><span class="rail" style="--category:${categoryColors[category]}"></span><span class="name">${esc(name)}</span></button><button class="status ${optional ? 'optional' : ''}" data-state="${status}" data-action="habit-status" data-index="${i}" aria-label="${esc(name)}: ${status}" ${c.period ? 'disabled' : ''}><span class="shape">${status === 'done' ? icons.check : status === 'missed' ? '×' : status === 'skipped' ? '−' : ''}</span></button></div>`;
+  return `<div class="row habit ${i === c.routines.length - 1 ? 'last-row' : ''} ${status === 'done' ? 'done' : ''} ${long ? 'long' : ''}"><button class="row-body" data-action="stats" data-index="${i}" aria-label="Habit statistics: ${esc(name)}"><span class="rail" style="--category:${categoryColors[category]}"></span><span class="name">${esc(name)}</span></button><button class="status" data-state="${status}" data-action="habit-status" data-index="${i}" aria-label="${esc(name)}: ${status}${optional ? '. Optional' : ''}" ${c.period ? 'disabled' : ''}><span class="shared-status">${statusSvg(status, { optional, background: '#f9fafb' })}</span></button></div>`;
 }
 function task(t, i, c) {
-  return `<div class="row task ${i === c.tasks.length - 1 ? 'last-row' : ''} ${t.done ? 'done' : ''} ${t.late && !t.done ? 'late-row' : ''} ${t.long ? 'long' : ''}" data-task-id="${esc(t.id)}" data-due-date="${t.date}"><button class="row-body" data-action="edit-task" data-index="${i}" aria-label="Edit task: ${esc(t.name)}"><span class="name">${esc(t.name)}</span></button>${t.late && !t.done ? `<span class="late">${icons.clock}${t.late}d late</span>` : ''}<button class="status" data-action="task-status" data-index="${i}" aria-label="${esc(t.name)}: ${t.done ? 'done' : 'pending'}" ${c.period ? 'disabled' : ''}><span class="shape">${t.done ? icons.check : ''}</span></button></div>`;
+  return `<div class="row task ${i === c.tasks.length - 1 ? 'last-row' : ''} ${t.done ? 'done' : ''} ${t.long ? 'long' : ''}" data-task-id="${esc(t.id)}" data-due-date="${t.date}"><button class="row-body" data-action="edit-task" data-index="${i}" aria-label="Edit task: ${esc(t.name)}"><span class="name">${esc(t.name)}</span></button><button class="status" data-action="task-status" data-index="${i}" aria-label="${esc(t.name)}: ${t.done ? 'done' : 'pending'}${t.late && !t.done ? `. Overdue by ${t.late} days` : ''}" ${c.period ? 'disabled' : ''}><span class="shared-status">${statusSvg(t.done ? 'done' : 'pending', { task: true, overdue: t.late > 0, background: '#f9fafb' })}</span></button></div>`;
 }
 function note(c) {
   return `<div class="note">${icons.note}<button class="row-body" data-action="note" aria-label="Edit daily note"><span class="note-text"><span class="note-label" style="display:block">Daily note${tag('W3')}</span><span class="note-preview ${!c.note ? 'note-empty' : ''}" style="display:block">${esc(c.note || 'Tap to add a note')}</span></span></button><button class="iconbutton" data-action="note" aria-label="${c.note ? 'Edit note' : 'Add note'}">${c.note ? icons.edit : icons.plus}</button></div>`;
@@ -100,6 +101,12 @@ function draftValue(c) {
 function composer(c) {
   const n = c.composer === 'note';
   const text = draftValue(c);
+  const editedTask =
+    c.composer === 'edit-task' ? c.tasks[c.editIndex ?? 0] : null;
+  const timing =
+    editedTask?.late && !editedTask.done
+      ? `<p class="inline-error">${editedTask.late} days overdue · Due ${esc(editedTask.date)}</p>`
+      : '';
   const error = c.staleTask
     ? 'Task is unavailable or changed. Your draft is preserved.'
     : c.noteConflict
@@ -107,7 +114,7 @@ function composer(c) {
       : c.errorText || c.saveError
         ? 'Could not save. Your text is still here. Try again.'
         : '';
-  return `<div class="composer-dim"><div class="composer-card"><div class="handle"></div><div class="composer-top"><span>${n ? 'Daily note' : c.composer === 'edit-task' ? 'Edit task' : 'New task'} · ${esc(c.date || 'Thu 31 Dec')}</span><button data-action="close-composer" aria-label="Close composer">×</button></div>${error ? `<p class="inline-error" role="alert">${error}</p>` : ''}${n ? `<textarea aria-label="Note text">${esc(text)}</textarea><div class="note-save"><span>Enter adds a new line</span><button class="send" data-action="save" aria-label="Save note">${icons.check}</button></div>${c.noteConflict ? '<div class="conflict-actions"><button data-action="keep-mine">Use my draft</button><button data-action="load-newer">Load newer note</button></div>' : ''}` : `<div class="composer-input-row"><input aria-label="Task description" placeholder="Task description" value="${esc(text)}"><button class="send" data-action="save" aria-label="${c.composer === 'edit-task' ? 'Save task' : 'Add task'}" ${!text.trim() || c.staleTask ? 'disabled' : ''}>${icons.check}</button></div>`}</div></div>${keyboard()}`;
+  return `<div class="composer-dim"><div class="composer-card"><div class="handle"></div><div class="composer-top"><span>${n ? 'Daily note' : c.composer === 'edit-task' ? 'Edit task' : 'New task'} · ${esc(c.date || 'Thu 31 Dec')}</span><button data-action="close-composer" aria-label="Close composer">×</button></div>${timing}${error ? `<p class="inline-error" role="alert">${error}</p>` : ''}${n ? `<textarea aria-label="Note text">${esc(text)}</textarea><div class="note-save"><span>Enter adds a new line</span><button class="send" data-action="save" aria-label="Save note">${icons.check}</button></div>${c.noteConflict ? '<div class="conflict-actions"><button data-action="keep-mine">Use my draft</button><button data-action="load-newer">Load newer note</button></div>' : ''}` : `<div class="composer-input-row"><input aria-label="Task description" placeholder="Task description" value="${esc(text)}"><button class="send" data-action="save" aria-label="${c.composer === 'edit-task' ? 'Save task' : 'Add task'}" ${!text.trim() || c.staleTask ? 'disabled' : ''}>${icons.check}</button></div>`}</div></div>${keyboard()}`;
 }
 function app(c) {
   const name = c.routines[c.statsIndex ?? 0]?.[0] || 'Daily rehub';
@@ -115,7 +122,7 @@ function app(c) {
   if (c.appScreen === 'unavailable')
     return `<div class="app-preview"><div class="app-top">${back}<strong>Routine statistics</strong></div><div class="app-card"><h4>Routine unavailable</h4><p>This routine is no longer available.</p><p class="app-note">An old link does not change any routine result.</p></div></div>`;
   if (c.appScreen === 'today')
-    return `<div class="app-preview" data-app-date="${esc(c.date || 'Thu 31 Dec')}"><div class="app-top">${back}<strong>Today</strong></div><div class="app-date">${esc(c.date || 'Thu 31 Dec')} · selected from widget</div><div class="app-strip">${['27', '28', '29', '30', '31', '1', '2'].map((d) => `<span class="${d === (c.date?.includes('30') ? '30' : c.date?.includes('1 Jan') ? '1' : '31') ? 'active' : ''}">${d}</span>`).join('')}</div><div class="app-card"><h4>Routines</h4>${c.routines.length ? c.routines.map((r) => `<p>${r[1] === 'done' ? '✓' : r[1] === 'missed' ? '×' : '○'} ${esc(r[0])}</p>`).join('') : '<p>No routines</p>'}</div><div class="app-card"><h4>Tasks</h4>${c.tasks.length ? c.tasks.map((t) => `<p>${t.done ? '☑' : '□'} ${esc(t.name)}</p>`).join('') : '<p>No tasks</p>'}</div><div class="app-card"><h4>Daily note</h4><p>${esc(c.note || 'No note')}</p></div><div class="app-tabs"><b>Today</b><span>Routines</span><span>Notes</span><span>Insights</span></div></div>`;
+    return `<div class="app-preview" data-app-date="${esc(c.date || 'Thu 31 Dec')}"><div class="app-top">${back}<strong>Today</strong></div><div class="app-date">${esc(c.date || 'Thu 31 Dec')} · selected from widget</div><div class="app-strip">${['27', '28', '29', '30', '31', '1', '2'].map((d) => `<span class="${d === (c.date?.includes('30') ? '30' : c.date?.includes('1 Jan') ? '1' : '31') ? 'active' : ''}">${d}</span>`).join('')}</div><div class="app-card"><h4>Routines</h4>${c.routines.length ? c.routines.map((r) => `<p><span class="app-status">${statusSvg(r[1] || 'pending', { optional: r[2] === 'optional', background: '#fff' })}</span> ${esc(r[0])}</p>`).join('') : '<p>No routines</p>'}</div><div class="app-card"><h4>Tasks</h4>${c.tasks.length ? c.tasks.map((t) => `<p><span class="app-status">${statusSvg(t.done ? 'done' : 'pending', { task: true, overdue: t.late > 0, background: '#fff' })}</span> ${esc(t.name)}</p>`).join('') : '<p>No tasks</p>'}</div><div class="app-card"><h4>Daily note</h4><p>${esc(c.note || 'No note')}</p></div><div class="app-tabs"><b>Today</b><span>Routines</span><span>Notes</span><span>Insights</span></div></div>`;
   return `<div class="app-preview"><div class="app-top">${back}<strong>${esc(name)}</strong></div><div class="app-eyebrow">Last 30 days · existing habit statistics</div><div class="metrics">${[
     ['Done', '18'],
     ['Skipped', '2'],

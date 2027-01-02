@@ -70,7 +70,7 @@ for (const screen of screens)
     `Missing cases for ${screen.id}`,
   );
 assert.equal(new Set(widgets.map((c) => c.id)).size, widgets.length);
-assert.equal(widgets.length, 26);
+assert.equal(widgets.length, 28);
 for (const proposal of registry.pendingProposals) {
   assert(proposal.revision && proposal.status === 'awaiting-approval');
   assert(existsSync(proposal.source));

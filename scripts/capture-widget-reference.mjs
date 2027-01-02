@@ -107,7 +107,12 @@ const logs = [
 ];
 const tasks = [
   createTask('pending', '2026-10-17', 'Collect the prescription', now),
-  createTask('late', '2026-10-15', 'Call the garage', now),
+  createTask(
+    'late',
+    '2026-10-15',
+    'Zamontowanie kamery przy wejściu do garażu i konfiguracja',
+    now,
+  ),
   {
     ...createTask('done', '2026-10-17', 'Send the documents', now),
     done: true,

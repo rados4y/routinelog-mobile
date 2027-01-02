@@ -3,7 +3,7 @@
     "id": "W01",
     "group": 0,
     "title": "Required, optional, done and skipped",
-    "caption": "Left rails always show category. Solid grey circle = required pending; dashed purple circle = optional pending; green check = done; amber minus = skipped; red cross = not done. Tasks use square checkboxes.",
+    "caption": "Left rails always show category. Solid grey circle = required pending; grey circle + purple corner diamond = optional pending; green check = done; amber minus = skipped; red cross = not done. Tasks use square checkboxes.",
     "routines": [
       ["Daily rehub", "pending", null, null, null, "Sport"],
       ["Mobility 15 min", "pending", "optional", null, null, "Sport"],
@@ -57,7 +57,7 @@
     "id": "W05",
     "group": 1,
     "title": "Task pending, overdue and completed",
-    "caption": "Tasks have square checkboxes and no habit category rail. Overdue tasks keep an amber days-late badge. A task completed on its own due date stays visible with a green check.",
+    "caption": "Tasks have square checkboxes and no habit category rail. Overdue tasks have an amber corner clock on the checkbox; the editor shows exact days overdue. A task completed on its own due date stays visible with a green check.",
     "routines": [["Daily rehub", "pending", null, null, null, "Sport"]],
     "tasks": [
       {
@@ -353,5 +353,47 @@
         "name": "Call the garage"
       }
     ]
+  },
+  {
+    "id": "W32",
+    "group": 0,
+    "title": "Corner markers leave names clear",
+    "caption": "W2.optionalIndicator: diamond beside the plain routine circle. W4.overdueBadge: clock beside the task square. Category rails never encode urgency; long task names use two lines. Open the task for its exact 123-day delay.",
+    "routines": [
+      ["Daily rehub", "pending", "must"],
+      ["Mobility 15 min", "pending", "optional"]
+    ],
+    "tasks": [
+      {
+        "name": "Zamontowanie kamery przy wejściu do garażu i konfiguracja",
+        "late": 123,
+        "long": true,
+        "date": "2026-08-30"
+      },
+      {
+        "name": "Collect the prescription"
+      }
+    ]
+  },
+  {
+    "id": "W33",
+    "group": 0,
+    "title": "Results replace pending context",
+    "caption": "Done/skipped/not-done routine results and completed task squares do not retain pending diamond or clock markers. Existing status/date protections remain.",
+    "routines": [
+      ["Mobility 15 min", "done", "optional"],
+      ["Stretch", "skipped", "optional"],
+      ["Daily rehub", "missed", "must"]
+    ],
+    "tasks": [
+      {
+        "name": "Send the documents",
+        "done": true,
+        "late": 0,
+        "date": "2026-12-29"
+      }
+    ],
+    "date": "Tue 29 Dec",
+    "period": "past"
   }
 ]

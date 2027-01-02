@@ -4,6 +4,7 @@
   "scenarioClock": "2026-11-02T12:00:00Z",
   "images": [
     "calendar.png",
+    "context-markers.png",
     "date-picker.png",
     "editor.png",
     "frequency.png",
@@ -14,6 +15,7 @@
     "overdue-task.png",
     "quick-note.png",
     "quick-task-edit.png",
+    "quick-task-overdue.png",
     "quick-task.png",
     "reference.png",
     "routine-expanded.png",
@@ -22,6 +24,7 @@
     "routines.png",
     "settings.png",
     "task-edit.png",
+    "task-overdue-edit.png",
     "today-results.png",
     "today-single-items.png",
     "today.png"
